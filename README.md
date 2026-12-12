@@ -123,6 +123,7 @@ The optional [ASDN experiment](asdn/) selects measurements from competing foreca
 | [Tests](test_pvp.py) | Check conflicts, withdrawals and invalid records |
 | [Command-line workflow](test_record.py) | Test building and inspecting logs in a fresh directory |
 | [Engineering checks](ENGINEERING.md) | Review tested capabilities, limitations and next steps |
+| [Candidate verification](RELEASE.md) | Test a committed revision in a fresh local checkout and verify snapshot receipts |
 | [Contributing](CONTRIBUTING.md) | Suggest new methods with reproducible fixtures |
 
 The skill files are instructions for compatible coding agents. The examples run offline with Python alone. The full test suite (`python -m unittest -v`) and snapshot commands also require Git.

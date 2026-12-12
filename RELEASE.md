@@ -1,0 +1,20 @@
+# Candidate verification
+
+Run these checks only on a reviewed checkout. The test suite executes project code. The checker uses local Git objects and Python, makes no release, and requires no GitHub credentials. It never chooses a revision from a log or receipt.
+
+## Check the candidate
+
+1. Start in a clean Git checkout of the intended revision. Compare `git rev-parse HEAD` with the full commit ID obtained independently. Review the changes, tracked file list and any new example data. Keep private inputs and credentials out of the repository.
+2. For the full check use Python 3.12 with the development dependency `jsonschema==4.25.1` already installed in an isolated environment. Run `python check_release.py --schema`. With only the standard library and Git, `python check_release.py` omits the schema suite and reports `schema_tests` as null.
+3. Inspect the JSON on stdout and test diagnostics on stderr. Save any output outside the checkout. Exit code 2 indicates a failed check. A successful run records the commit, tree, protocol version, runtime, test counts and skips, three snapshot receipts and synthetic policy scores.
+4. Confirm that the commit still matches the intended revision. Inspect skipped tests and check the [hosted jobs](https://github.com/shengjianqi/ProposalVerificationProtocol/actions/workflows/check.yml) at that exact commit. The full schema and candidate checks run on the Windows Python 3.12 job. Both Linux jobs also run the reader and unit tests.
+
+The checker rejects a dirty source, including untracked files visible to Git. It creates a temporary local clone without hard links, checks out the selected commit, runs the suites and checks for changes again. The unit tests include installed skill commands in disposable projects, standalone ASDN sessions, revisions and PVP mapping. The checker separately exercises the example CLIs and verifies receipts against committed blobs. It pins both the original phase file digest and the ordered trace digest to guard against silent changes. An intentional change to those fixtures requires a compatibility review.
+
+## Review before any public release
+
+- Compare the protocol version, schema, reader and migration notes. Retain the earlier logs and test their replay. Check the [engineering comparison](ENGINEERING.md) for outstanding gaps.
+- Repeat the [quick start](README.md#try-the-counterexample) and [ASDN session](asdn/README.md#record-and-replay-a-synthetic-session) as a new user. Check host-specific skill discovery separately when claiming support in a live agent session.
+- Review provenance, redistribution permissions, known limitations and release notes with the project owner. No license or owner approval is inferred from a public checkout.
+
+A successful report records local observations. It cannot certify a scientific result, host discovery, repository ownership, remote CI status or permission to publish. This procedure does not create tags, upload assets, sign artifacts or grant reuse rights.

@@ -7,9 +7,9 @@ The reference is [APP 1.1.0 at caa9b4b](https://github.com/LionSR/AgenticPublica
 | Versioned protocol and repository layout | [Draft 0.1.0](PROTOCOL.md), [schema](schemas/pvp-0.1.0.schema.json), `python pvp.py --version` | Preserve existing fixtures and test migration before any incompatible version |
 | Preparation and reader workflows | [Record builder and inspector](record.py), [template](template/log.json), [worked example](README.md#build-a-record-from-scratch) and [installed workflow tests](test_manage_skill.py) | Verify discovery and invocation by actual host sessions |
 | Reproduction and validation | [CI workflow](.github/workflows/check.yml), [computed witness](examples/phase.json) and [dispute and withdrawal tests](test_record.py) | Repeat the documented commands against the final release candidate |
-| Traceable publication manifest | [Snapshot receipts](PROTOCOL.md#snapshot-receipts) bind a committed log and its replay to two digests. [Tests](test_snapshot.py) cover changes after publication | Integrate receipts into release checks. Origin and authorship require independent trust |
+| Traceable publication manifest | [Snapshot receipts](PROTOCOL.md#snapshot-receipts) bind a committed log and its replay to two digests. The [candidate check](check_release.py) verifies three receipts at the chosen commit | Origin and authorship require independent trust |
 | Agent installation and updates | [Offline project installer](README.md#install-project-skills) for Codex and Claude Code with checksum verification and removal | APP uses plugin marketplaces. PVP currently distributes project directories. Host loading remains unverified |
-| Release preparation and review | [Contribution guidance](CONTRIBUTING.md) | Establish a reproducible release checklist and document reuse permissions when decided by the owner |
+| Release preparation and review | [Checklist](RELEASE.md), [offline candidate checker](check_release.py) and [failure cases](test_release.py) | Document reuse permissions when decided by the owner. No tagged release is implied |
 
 ## Verification record
 
@@ -39,4 +39,4 @@ The [revision example](asdn/README.md#test-replacement-models-on-fresh-observati
 
 Seven [installer tests](test_manage_skill.py) exercise project-local installation in both directory layouts, isolated proposal and verification workflows, version drift, rollback, removal, local changes and redirected paths where supported. They run Python commands against installed files in temporary projects. Neither host is launched. These checks establish command behavior only. The pinned APP installation guide also covers marketplace registration and activation inside each host.
 
-Next, test release preparation against a clean checkout and integrate snapshot verification. Host discovery and owner decisions about reuse permissions remain open.
+The [candidate checker](RELEASE.md) tests a fresh local checkout, verifies committed receipts and compares the original phase file and replay digests. Five [tests](test_release.py) cover a detached shallow checkout, untracked and staged changes, source edits during validation, altered compatibility fields and empty test discovery. Host discovery and owner decisions about reuse permissions remain open.
