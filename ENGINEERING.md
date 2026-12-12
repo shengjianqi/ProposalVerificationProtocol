@@ -35,4 +35,6 @@ The [session example](asdn/README.md#record-and-replay-a-synthetic-session) ran 
 
 The optional [ASDN adapter](asdn/README.md#map-one-transition-to-pvp) maps an immediate session extension to an existing PVP proposal and external report format. Seven [mapping tests](test_bridge.py) cover zero and nonzero probability, inactive models, edited histories, replay, disputes, withdrawals and the command line. The reader, event schema and committed log prefixes remain unchanged. An adapter check can match the evidence to the supplied runs but cannot establish their origin.
 
-Next, test prospective changes to the model table without changing earlier forecasts. Skill installation, upgrades and removal in isolated workspaces remain open.
+The [revision example](asdn/README.md#test-replacement-models-on-fresh-observations) generates two new forecasts per active model after a zero-probability response. Eight [revision tests](test_revise.py) include both possible fresh responses, immutable parent forecasts, cross-session ID reuse, changed budgets, inactive models and the original adapter digest. The rule tests one change at a time and assumes fresh observations. It cannot infer the cause of a discrepancy.
+
+Next, test installation, upgrades and removal in isolated Codex and Claude Code workspaces. Release preparation and review remain open.

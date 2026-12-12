@@ -2,6 +2,7 @@
 import argparse
 from copy import deepcopy
 from fractions import Fraction as F
+import hashlib
 import json
 import re
 
@@ -11,6 +12,12 @@ from .demo import Experiment, Plan, plan, update
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def digest(obj):
+    data = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                      allow_nan=False).encode("ascii")
+    return hashlib.sha256(data).hexdigest()
 
 
 def unique(pairs):

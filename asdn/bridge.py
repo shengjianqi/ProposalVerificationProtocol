@@ -1,18 +1,12 @@
 """Map a synthetic ASDN transition to an optional PVP 0.1.0 report."""
 import argparse
 from fractions import Fraction
-import hashlib
 import json
 
 import pvp
 from record import inspect_claim
 from . import session
-
-
-def digest(obj):
-    data = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
-                      allow_nan=False).encode("ascii")
-    return hashlib.sha256(data).hexdigest()
+from .session import digest
 
 
 def proposal(before, claim):

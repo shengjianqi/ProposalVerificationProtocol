@@ -64,6 +64,25 @@ The predicate suffix binds the complete pre-observation run. The report ID and s
 
 The PVP reader treats this as an external `report` with `reported_only` set to true. Success confirms that the supplied records agree. It cannot establish provenance, timing, experimental independence or scientific validity. Anyone who controls all three files can regenerate a consistent history. This example uses synthetic data only.
 
+## Test replacement models on fresh observations
+
+Use the conflicting `run3.json` from the session example. Its last round has no posterior. Keep it intact and allocate two additional cost units explicitly.
+
+```sh
+python -m asdn.revise start run3.json rev0.json --budget 2
+python -m asdn.revise observe run3.json rev0.json rev1.json --id s4 --experiment Z --bit 0
+python -m asdn.revise observe run3.json rev1.json rev2.json --id s5 --experiment Y --bit 1
+python -m asdn.revise replay run3.json rev2.json --extends rev0.json
+```
+
+The rule `split.quarters.v1` takes the weights **immediately before** the conflict. For each positive-weight parent at zero-based index i, it creates two candidates named `m<i>.low` and `m<i>.high`. They predict a one on the conflicting experiment with probabilities 1/4 and 3/4 respectively. They split the parent's weight equally and retain its predictions on the other experiments. The replacement table must fit the same fraction limits as the original. The first action repeats the conflicting experiment. Subsequent actions use greedy selection among affordable measurements.
+
+The original one on Z motivates a revision and contributes no score to the new candidates. In `rev0.json` the six candidates have weights (3, 3, 9, 9, 1, 1)/26 and no observations. After the fresh zero on Z, the high group has total weight 1/4 and Y is selected. The final Y reading exhausts the new budget. The three original units and two new units together cost five.
+
+Each `asdn.revision.v1` file contains the parent digest, rule and a child run. Replay requires the original parent file, regenerates the replacement table and checks the complete child run. Reusing any parent observation ID fails. Retain the initial revision separately and supply it to `--extends` to bind the budget and any completed prefix. These checks cover one parent and one child. They cannot detect a duplicated measurement under a new ID or establish independence.
+
+The fixed pair of probabilities is a design choice. A conflict could arise from a recording error, an unsuitable experiment or a problem with several model assumptions. This narrow rule cannot distinguish those causes. If the observed frequency lies outside the two proposed rates, both replacements can still be wrong.
+
 ## What if all three models make the same mistake?
 
 Run `python -m asdn.compare --budget 6` from the repository root. This benchmark adds a third measurement Z. Every candidate predicts a zero on Z with certainty. The program enumerates both observation outcomes and random action choices with rational arithmetic. Budgets from 0 to 12 are accepted. All measurements cost one unit.
