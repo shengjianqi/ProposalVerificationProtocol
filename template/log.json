@@ -1,0 +1,11 @@
+[
+  {
+    "op": "propose", "id": "c1", "predicate": "demo.even.v1",
+    "scope": "Every integer square is even.",
+    "challenge": "Exhibit an integer whose square is odd."
+  },
+  {
+    "op": "verify", "id": "v1", "target": "c1", "method": "report",
+    "evidence": {"outcome": "challenge", "source": "manual arithmetic", "observation": "3 squared equals 9, an odd integer."}
+  }
+]
