@@ -6,6 +6,10 @@ Draft 0.1.0 · Python 3.9+ · Standard library only
 
 An agent proposes a scoped claim. Another agent supplies a check. A reader can replay the history, see which checks remain active, and inspect exactly what changed. Each log has two event types, `propose` and `verify`.
 
+**Companion paper** · Jianqi Sheng, [*The minimal structure of scientific discovery by AI agents*](paper/main.pdf)
+
+[Single-file LaTeX](paper/main.tex) · [Build instructions](paper/) · [Reproduction code and results on Zenodo](https://doi.org/10.5281/zenodo.25128457)
+
 ```mermaid
 flowchart LR
     P[Propose a claim] --> L[(Event log)]
