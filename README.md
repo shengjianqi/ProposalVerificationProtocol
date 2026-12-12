@@ -110,7 +110,7 @@ Install refuses an existing destination. Update and removal stop on changed, mis
 
 ## Resources
 
-The optional [ASDN experiment](asdn/) selects measurements from competing forecasts without requiring a written claim. Run `python -m asdn.demo` to inspect a synthetic two-round update. The PVP log format remains unchanged.
+The optional [ASDN experiment](asdn/) selects measurements from competing forecasts without requiring a written claim. Run `python -m asdn.demo` to inspect a synthetic two-round update. To follow a conflict through model revision and fresh measurements, [reproduce the complete example](asdn/README.md#reproduce-the-complete-example) with or without a PVP log.
 
 | Resource | Use |
 | --- | --- |

@@ -16,6 +16,30 @@ Each entry is the probability of a one. The selector maximizes the weighted vari
 
 The update assumes conditionally independent observations given the model and selected experiments. If no available experiment separates positive-weight models, the selector returns no plan. Agreement can reflect a shared modeling error. An observation assigned zero probability by every active model makes the update undefined and raises an error. The demonstration neither authenticates timestamps nor generates a new theory. Its JSON is a calculated trace, separate from the two PVP event types.
 
+## Reproduce the complete example
+
+Run these two commands from the repository root or the directory containing a standalone copy of `asdn/`. Choose a new directory name.
+
+```sh
+python -m asdn.workflow create experiment
+python -m asdn.workflow check experiment
+```
+
+The example saves each selected plan before supplying the next synthetic reading. The first three measurements X, Y, Z lead to a conflict. A replacement family receives two additional measurements Z, Y. The final weights in model order are (9, 3, 81, 27, 3, 1)/124. The example uses a preset outcome sequence for each experiment. Its cost is five units.
+
+For an optional PVP evidence trail, run the following pair in the full checkout.
+
+```sh
+python -m asdn.workflow create recorded --pvp
+python -m asdn.workflow check recorded --pvp
+python pvp.py recorded/checked.json --extends recorded/prior.json
+python -m asdn.bridge check recorded/run2.json recorded/run3.json recorded/checked.json control
+```
+
+Both versions produce the same seven snapshots, `run0.json` through `run3.json` and `rev0.json` through `rev2.json`. With `--pvp` the example also saves a proposal in `prior.json` before supplying the third reading and a challenge in `checked.json` afterward. The challenge remains an external report. No written claim is needed to choose an experiment.
+
+Creation refuses an existing directory. After an interrupted write, use a new path. Checking regenerates the example in memory, compares parsed JSON digests and rejects extra or missing files. Use the same flags for both commands. The printed SHA-256 values cover the parsed contents of each file, independent of formatting. This verifies the packaged example against the local code and table. It cannot authenticate timestamps or observations. For other input data use the individual commands below.
+
 ## Record and replay a synthetic session
 
 Run from the repository root with fresh output paths. Each command prints the current status, remaining budget and next frozen plan. Keep each plan before supplying its observation.

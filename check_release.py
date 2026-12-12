@@ -89,6 +89,13 @@ def exercise(root, temp, commit, schema):
     scores = cli("-m", "asdn.compare", "--budget", "6")["policies"]
     require(scores["greedy"]["detection"] == "0" and scores["guarded"]["detection"] == "5/9",
             "unexpected control comparison")
+    folder = temp / "recorded"
+    created = cli("-m", "asdn.workflow", "create", folder, "--pvp")
+    checked = cli("-m", "asdn.workflow", "check", folder, "--pvp")
+    require(created == checked and checked["cost"] == 5
+            and checked["experiments"] == list("XYZZY")
+            and checked["pvp"]["state"] == "challenged"
+            and checked["pvp"]["reported_only"] is True, "unexpected ASDN workflow")
     require(clean_head(root) == commit, "checkout changed during verification")
     return dict(format="pvp.candidate.v1", protocol_version=VERSION, commit=commit,
                 tree=git(root, "rev-parse", "HEAD^{tree}"), python=platform.python_version(),
