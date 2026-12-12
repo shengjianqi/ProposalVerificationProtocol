@@ -54,9 +54,13 @@ def update(frozen, outcome):
     return tuple(x/total for x in mass)
 
 
-def demo():
+def example_menu():
     lo, hi = F(1, 4), F(3, 4)
-    menu = (Experiment("X", 1, (lo, lo, hi)), Experiment("Y", 1, (lo, hi, lo)))
+    return (Experiment("X", 1, (lo, lo, hi)), Experiment("Y", 1, (lo, hi, lo)))
+
+
+def demo():
+    menu = example_menu()
     weights = (F(1, 3),) * 3
     rounds = []
     for observation in (0, 1):

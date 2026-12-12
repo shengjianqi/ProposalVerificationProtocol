@@ -29,4 +29,6 @@ The [snapshot rerun](https://github.com/shengjianqi/ProposalVerificationProtocol
 
 The optional [ASDN prototype](asdn/) uses competing binary forecasts to choose measurements. Five [tests](test_asdn.py) cover adaptive selection, cost, frozen predictions, indistinguishable models, impossible observations and invalid menus. The synthetic run selected X and then Y. The local suite ran 34 tests with one Windows symlink test skipped. The three schema checks passed. These tests do not establish scientific discovery or a performance advantage.
 
-Next, compare selection policies under a common budget and test shared model errors. Keep PVP integration separate from the experiment. Skill installation, upgrades and removal in isolated workspaces remain open.
+The [policy benchmark](asdn/README.md#what-if-all-three-models-make-the-same-mistake) compares four strategies at equal budgets. Run `python -m asdn.compare --budget 6`. Seven [comparison tests](test_compare.py) include independent probability calculations and a regression check of every published fraction. The local suite ran 41 tests on Python 3.12 with one symlink check skipped for lack of privileges. All three schema checks passed.
+
+Next, validate external model tables and replay forecast and observation records. Keep PVP integration separate from the experiment. Skill installation, upgrades and removal in isolated workspaces remain open.

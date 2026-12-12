@@ -27,6 +27,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest -v
+      - run: python -m asdn.demo
+      - run: python -m asdn.compare --budget 6
       - run: python pvp.py --version
       - run: python pvp.py examples/phase.json --at 2
       - run: python pvp.py examples/phase.json --extends examples/phase-start.json
