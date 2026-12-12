@@ -39,3 +39,11 @@ jobs:
         run: python check_schema.py -v
       - if: matrix.python == '3.12'
         run: python check_release.py --schema --revision "${{ github.sha }}"
+      - if: matrix.python == '3.12'
+        name: Validate project skills with the Agent Skills reference library
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/skill-check"
+          py="$RUNNER_TEMP/skill-check/Scripts/python.exe"
+          "$py" -m pip install "skills-ref @ git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref"
+          "$py" check_skills.py -v

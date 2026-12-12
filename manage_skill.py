@@ -57,6 +57,12 @@ def bundle(host, skill):
     front, separator, body = guide.partition("\n---\n")
     require(separator and front.startswith(f"---\nname: {skill}\n"),
             "unexpected skill metadata")
+    # Both PVP sources use a single plain description line. The independent
+    # reference check handles YAML parsing and the full metadata contract.
+    descriptions = [line.removeprefix("description:").strip()
+                    for line in front.splitlines() if line.startswith("description:")]
+    require(len(descriptions) == 1 and 1 <= len(descriptions[0]) <= 1024,
+            "expected one nonempty skill description of at most 1024 characters")
     body = body.replace("PROTOCOL.md", prefix+"PROTOCOL.md")
     body = body.replace("template/log.json", prefix+"template.json")
     body = project_commands(body, prefix)

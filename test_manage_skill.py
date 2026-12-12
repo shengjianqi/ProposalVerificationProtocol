@@ -106,6 +106,21 @@ class ProjectSkills(unittest.TestCase):
         self.manage("check")
         self.manage("remove")
 
+    def test_bad_source_description_cannot_replace_a_working_skill(self):
+        self.manage("install")
+        guide = (manager.ROOT / "skills" / self.skill / "SKILL.md").resolve()
+        original = Path.read_text
+        for description in ("", "description:   ", "description: " + "x"*1025):
+            def read(path, **kwargs):
+                if path == guide:
+                    return f"---\nname: {self.skill}\n{description}\n---\nBody\n"
+                return original(path, **kwargs)
+
+            with patch.object(Path, "read_text", read), self.assertRaisesRegex(
+                    ValueError, "description"):
+                manager.manage("update", "codex", self.skill, self.project)
+            self.manage("check")
+
     def test_preserves_local_edits(self):
         self.manage("install")
         path = self.folder / "SKILL.md"

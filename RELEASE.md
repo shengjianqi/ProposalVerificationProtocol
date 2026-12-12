@@ -15,6 +15,16 @@ The checker rejects a dirty source, including untracked files visible to Git. It
 
 The candidate also creates and checks the [five-reading example](asdn/README.md#reproduce-the-complete-example) in a temporary directory. It requires the expected measurement sequence, cost and reported challenge. For an inspectable copy, [create and verify a workflow receipt](asdn/README.md#verify-the-example-at-a-reviewed-commit) using an independently reviewed commit ID and output paths outside the checkout.
 
+## Validate skill metadata
+
+The [Agent Skills specification](https://agentskills.io/specification) recommends a [reference library](https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref) for checking skill metadata. The Windows CI job runs this separate development check in a temporary environment. To repeat it locally with Git and uv, review the pinned dependency first. The first run needs network access unless the dependencies are already cached.
+
+```sh
+uv run --isolated --python 3.12 --with "skills-ref @ git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref" python -B check_skills.py -v
+```
+
+The checks compare the source names and descriptions with those after installation and update in disposable Codex and Claude Code projects. They also require rejection of a missing description and a mismatched folder name. This tests metadata only. The installer and standard unit tests run offline without the library.
+
 ## Check Codex discovery
 
 With Git and a trusted native Codex CLI on PATH, optionally run `python check_codex.py`. This starts the local [Codex app server](https://developers.openai.com/codex/app-server/) over standard input and output. It creates a temporary Git project and separate home directories, omits account variables, and points proxy variables at a closed loopback address. These settings provide no network sandbox. Use a network-isolated environment if required. The probe only initializes the connection and lists skills. It sends no prompt and starts no model turn.
