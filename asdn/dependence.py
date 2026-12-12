@@ -34,9 +34,7 @@ def _score(run, rate):
         last[name] = bit
 
     remaining = run["remaining"]
-    schedule = run["table"]["schedule"]
-    index = len(run["rounds"])
-    forced = schedule[index] if index < len(schedule) else None
+    forced = session.scheduled_action(run["table"], run["rounds"])
     options = {name: conditional(action) for name, action in menu.items()}
     status, selected = session.next_step(weights, options, remaining, forced)
     return dict(status=status, first_impossible=None, likelihood=str(likelihood),

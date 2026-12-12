@@ -7,6 +7,7 @@ import json
 import re
 
 from .demo import Experiment, Plan, plan, update
+from .frontier import TABLE_FORMAT, policy_table
 
 
 def require(condition, message):
@@ -56,6 +57,13 @@ def vector(values, count):
 
 
 def parse_table(table):
+    if isinstance(table, dict) and table.get("format") == TABLE_FORMAT:
+        expected = policy_table(table.get("budget"), table.get("vertex"))
+        require(table == expected and digest(table) == digest(expected),
+                "frontier table does not match benchmark")
+        table = dict(format="asdn.table.v1", models=expected["models"],
+                     weights=expected["weights"], budget=expected["budget"],
+                     menu=expected["menu"], schedule=[])
     fields(table, "format models weights budget schedule menu")
     require(table["format"] == "asdn.table.v1", "unsupported table")
     for key in ("models", "menu", "schedule"):
@@ -98,20 +106,38 @@ def next_step(weights, options, remaining, forced):
     return "pending", selected
 
 
+def tree_node(table, rounds):
+    """Follow a validated benchmark tree using only completed observations."""
+    node = table["tree"]
+    for row in rounds:
+        node = node[1 + row["observation"]["bit"]]
+    return node
+
+
+def scheduled_action(table, rounds):
+    if table["format"] == TABLE_FORMAT:
+        node = tree_node(table, rounds)
+        return node[0] if isinstance(node, list) else None
+    index = len(rounds)
+    schedule = table["schedule"]
+    return schedule[index] if index < len(schedule) else None
+
+
 def build(table, observations=()):
     """Derive the entire run from the initial table and ordered observations."""
     table = deepcopy(table)
     weights, options = parse_table(table)
-    remaining, schedule = table["budget"], table["schedule"]
+    remaining = table["budget"]
     rounds, seen = [], set()
     for index in range(len(observations) + 1):
         pending = None
-        forced = schedule[index] if index < len(schedule) else None
+        forced = scheduled_action(table, rounds)
         status, selected = next_step(weights, options, remaining, forced)
         if selected is not None:
             action = selected.experiment
+            rule = "scheduled" if forced else "greedy"
             pending = dict(experiment=action.name, cost=action.cost,
-                           rule="scheduled" if forced else "greedy",
+                           rule="frontier" if table["format"] == TABLE_FORMAT else rule,
                            prior=list(map(str, weights)),
                            p_one=list(map(str, action.predictions)),
                            variance_per_cost=str(selected.disagreement_per_cost))
@@ -161,6 +187,10 @@ def main():
     start = commands.add_parser("start")
     start.add_argument("table")
     start.add_argument("output")
+    policy = commands.add_parser("start-frontier")
+    policy.add_argument("output")
+    policy.add_argument("--budget", required=True, type=int)
+    policy.add_argument("--vertex", required=True, type=int)
     observe = commands.add_parser("observe")
     observe.add_argument("session")
     observe.add_argument("output")
@@ -174,6 +204,8 @@ def main():
     try:
         if args.command == "start":
             result = build(read(args.table))
+        elif args.command == "start-frontier":
+            result = build(policy_table(args.budget, args.vertex))
         elif args.command == "observe":
             old = replay(read(args.session))
             obs = dict(id=args.id, experiment=args.experiment, bit=int(args.bit))
@@ -186,7 +218,10 @@ def main():
             with open(args.output, "x", encoding="utf8") as stream:
                 json.dump(result, stream, indent=2)
                 stream.write("\n")
-        print(json.dumps({k: result[k] for k in ("status", "remaining", "pending")}))
+        summary = {k: result[k] for k in ("status", "remaining", "pending")}
+        if result["table"]["format"] == TABLE_FORMAT and result["pending"] is None:
+            summary["decision"] = tree_node(result["table"], result["rounds"])
+        print(json.dumps(summary))
     except (OSError, ValueError, RecursionError) as error:
         parser.error(str(error))
 

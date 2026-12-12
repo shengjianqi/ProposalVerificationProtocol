@@ -8,6 +8,7 @@ from .compare import CONTROL, MENU, SHIFT, compare
 
 
 MAX_TRIALS = 8
+TABLE_FORMAT = "asdn.frontier.v1"
 
 
 def upper_boundary(points):
@@ -69,6 +70,19 @@ def detection_limit(vertices, cap):
         if cap < u:
             return y + (cap-x)*(v-y)/(u-x)
     return vertices[-1][1]
+
+
+def policy_table(budget, vertex):
+    """Freeze one deterministic benchmark tree and its complete forecast menu."""
+    plans = frontier(budget)
+    if type(vertex) is not int or not 0 <= vertex < len(plans):
+        raise ValueError(f"expected a vertex index from 0 to {len(plans)-1}")
+    (error, detection), tree = tuple(plans.items())[vertex]
+    return dict(format=TABLE_FORMAT, models=list("ABC"), weights=["1/3"]*3,
+                budget=budget, vertex=vertex, tree=json.loads(json.dumps(tree)),
+                error=str(error), detection=str(detection), shifted_p_one_Z=str(SHIFT),
+                menu=[dict(name=a.name, cost=a.cost, p_one=list(map(str, a.predictions)))
+                      for a in MENU])
 
 
 def report(budget, trees=False):

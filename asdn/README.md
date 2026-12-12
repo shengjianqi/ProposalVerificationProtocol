@@ -196,3 +196,18 @@ Each array gives a measurement followed by its zero and one branches. Letters A 
 The program builds the upper boundary of attainable (error, detection) pairs for budgets 0 through 8. It considers every first action. For X and Y it combines the two continuation trees with their predictive probabilities. For Z a hit contributes only to detection and a zero continues the tree. These operations are affine in each continuation's scores, so mixtures of child trees produce mixtures of their combined scores. Discarding dominated points and retaining only the upper convex boundary therefore suffices at every step.
 
 Each vertex has a deterministic tree, available with `--trees`. Between adjacent vertices choose one tree at random before the first measurement. For an error cap a between x and u, use the tree at u with probability (a − x)/(u − x). The reported `detection_gap` subtracts baseline detection from the maximum at the baseline error cap. This calculation assumes known independent response laws and a fixed menu. It does not fit those laws or select a preferred error cap.
+
+## Follow a decision tree one reading at a time
+
+Choose a zero-based vertex from the preceding benchmark before collecting any observations. Vertex 0 minimizes error and then maximizes detection at that error. The following synthetic run takes the right branch after X.
+
+```sh
+python -m asdn.session start-frontier tree0.json --budget 2 --vertex 0
+python -m asdn.session observe tree0.json tree1.json --id x1 --experiment X --bit 1
+python -m asdn.session observe tree1.json tree2.json --id z1 --experiment Z --bit 1
+python -m asdn.session replay tree2.json --extends tree1.json
+```
+
+The first file freezes the complete tree, including the alternative branch that would select Y after a zero on X. Inspect the pending plan before supplying each bit. The final command reports `model_conflict` and decision `hit`. A zero on Z instead gives `budget_exhausted` and decision `C`. Use a fresh output file for each branch. The [PVP mapping](#map-one-transition-to-pvp) accepts the last two snapshots. The conflict can also start a [new comparison](#test-replacement-models-on-fresh-observations).
+
+This mode embeds an `asdn.frontier.v1` table in the usual `asdn.run.v1` session. Replay regenerates the specified vertex and checks the menu, weights, tree, error, detection and shifted probability before following any branch. The plan rule is `frontier`. The output probabilities describe repeated synthetic runs under the benchmark laws. The terminal decision describes this path alone. Keep a trusted initial snapshot and the checkout revision. Regeneration cannot prove when the vertex was selected. Older readers that only support `asdn.table.v1` reject the new table. Existing schedules and their replay behavior are unchanged.
