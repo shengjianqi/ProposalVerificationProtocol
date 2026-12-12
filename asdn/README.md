@@ -168,3 +168,31 @@ Greedy has the lowest classification error among these four policies, yet never 
 For this particular menu, maximizing model information gain makes the same choices as greedy variance. All X and Y conditional entropies equal the binary entropy of 1/4. Both criteria therefore prefer the predictive mean closer to 1/2, with ties resolved in menu order. Z has zero information gain under the candidate family. This equivalence need not hold for other menus.
 
 The [tests](../test_compare.py) also calculate the cycle and uniform error probabilities directly from joint likelihoods, without using posterior updates. These are exact probabilities for the stated assumptions, with no claim about performance on observed data.
+
+## Can detection improve at the same error?
+
+Run these commands to find the highest possible detection probability at each baseline's classification error in the same synthetic worlds.
+
+```sh
+python -m asdn.frontier --budget 2 --trees
+python -m asdn.frontier --budget 6
+```
+
+With two trials the minimum error is 3/8. Greedy attains it with zero detection. The first tree in the output achieves the same error and detection 5/36.
+
+```json
+["X", ["Y", "A", "B"], ["Z", "C", "hit"]]
+```
+
+Each array gives a measurement followed by its zero and one branches. Letters A through C are final model choices. A hit ends the run. After X returns zero, use Y. After X returns one, C has posterior weight 3/5 and remains a most likely model after either outcome of any remaining measurement. Spending that trial on Z preserves the minimum error. The chance of a hit is (5/12)(1/3).
+
+| Six-trial baseline | Error cap | Baseline detection | Maximum detection |
+| --- | ---: | ---: | ---: |
+| cycle | 11/32 | 5/9 | 5405/6804 |
+| uniform | 93391/279936 | 269297/531441 | 19970285/25509168 |
+| greedy | 419/2048 | 0 | 33185/82944 |
+| guarded | 35/128 | 5/9 | 2635/3888 |
+
+The program builds the upper boundary of attainable (error, detection) pairs for budgets 0 through 8. It considers every first action. For X and Y it combines the two continuation trees with their predictive probabilities. For Z a hit contributes only to detection and a zero continues the tree. These operations are affine in each continuation's scores, so mixtures of child trees produce mixtures of their combined scores. Discarding dominated points and retaining only the upper convex boundary therefore suffices at every step.
+
+Each vertex has a deterministic tree, available with `--trees`. Between adjacent vertices choose one tree at random before the first measurement. For an error cap a between x and u, use the tree at u with probability (a − x)/(u − x). The reported `detection_gap` subtracts baseline detection from the maximum at the baseline error cap. This calculation assumes known independent response laws and a fixed menu. It does not fit those laws or select a preferred error cap.
