@@ -36,6 +36,32 @@ Each `schedule` entry fixes a measurement by name or uses `null` for greedy choi
 
 Each `asdn.run.v1` file includes the table, completed rounds and pending plan. The per-model Brier loss is (forecast probability of one − observed bit)². Replay recomputes every derived field. It rejects repeated observation IDs, mismatched actions and outcomes after a stop. Output files are created exclusively. Keep a trusted earlier run separately and use `--extends` to compare its table and completed rounds. The same inputs determine its pending plan. Replay alone cannot detect a consistently regenerated history, verify the time of a forecast, authenticate an observation or identify reused data given a fresh ID. Use small tables and short runs because exact fractions grow with the history.
 
+## How much do repeated readings tell us?
+
+A fresh ID can label a copy. The optional sensitivity check below asks how the same synthetic history would score under three assumptions about dependence. Use fresh output paths.
+
+```sh
+python -m asdn.session start asdn/examples/repeats.json x0.json
+python -m asdn.session observe x0.json x1.json --id r1 --experiment X --bit 1
+python -m asdn.session observe x1.json x2.json --id r2 --experiment X --bit 1
+python -m asdn.session observe x2.json x3.json --id r3 --experiment X --bit 1
+python -m asdn.dependence x3.json
+```
+
+For each experiment, draw its first response from the model. At each repeat independently choose to copy the last observed bit for that experiment with probability c. Otherwise draw a fresh response. Even if another experiment intervened, the next probability of one is c times the last bit plus (1 − c) times the original forecast.
+
+| Copy probability | Probability of the observed path | Posterior weight of high | Next greedy choice |
+| ---: | ---: | ---: | --- |
+| 0 | 7/32 | 27/28 | X |
+| 1/2 | 43/128 | 147/172 | Y |
+| 1 | 1/2 | 3/4 | Y |
+
+With equal initial weights, the first one on X gives odds of 3 to 1 for high. If c is 1/2, the next two ones each multiply the odds by only 7/5. The forecast difference for another X shrinks from 1/2 to 1/4. Y has yet to be tried and its difference remains 1/3, so it takes priority at equal cost.
+
+The checker first replays the source and includes its digest in the report. It holds the recorded actions fixed, recomputes the likelihood of the bits and the model weights, then applies the original schedule and remaining budget to conditional forecasts. If the path becomes impossible, the report gives the first conflicting observation ID and no posterior or next choice for that assumption. The next choice is hypothetical. The source session and its pending plan stay unchanged.
+
+These settings describe three possible data sources. The check cannot identify a copied reading, establish independence or correct arbitrary correlations. The likelihood is conditional on using the recorded decision rule, even when another rule would have chosen different actions. Compare the [independent enumeration](../test_dependence.py) of all sixteen outcomes of X, Y, X, X.
+
 ## Map one transition to PVP
 
 This optional adapter runs from the PVP checkout. The session commands above still work with the ASDN package alone. Use the frozen `run2.json` and its immediate successor `run3.json` from the example. For a prospective check, perform the first block before taking the third observation and retain the two inputs to the check independently.

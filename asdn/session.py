@@ -87,6 +87,17 @@ def choose(weights, options, remaining, forced):
     return plan(weights, [e for e in options.values() if e.cost <= remaining])
 
 
+def next_step(weights, options, remaining, forced):
+    if weights is None:
+        return "model_conflict", None
+    if remaining < min(e.cost for e in options.values()):
+        return "budget_exhausted", None
+    selected = choose(weights, options, remaining, forced)
+    if selected is None:
+        return ("schedule_unaffordable" if forced else "no_disagreement"), None
+    return "pending", selected
+
+
 def build(table, observations=()):
     """Derive the entire run from the initial table and ordered observations."""
     table = deepcopy(table)
@@ -95,23 +106,15 @@ def build(table, observations=()):
     rounds, seen = [], set()
     for index in range(len(observations) + 1):
         pending = None
-        if weights is None:
-            status = "model_conflict"
-        elif remaining < min(e.cost for e in options.values()):
-            status = "budget_exhausted"
-        else:
-            forced = schedule[index] if index < len(schedule) else None
-            selected = choose(weights, options, remaining, forced)
-            if selected is None:
-                status = "schedule_unaffordable" if forced else "no_disagreement"
-            else:
-                status = "pending"
-                action = selected.experiment
-                pending = dict(experiment=action.name, cost=action.cost,
-                               rule="scheduled" if forced else "greedy",
-                               prior=list(map(str, weights)),
-                               p_one=list(map(str, action.predictions)),
-                               variance_per_cost=str(selected.disagreement_per_cost))
+        forced = schedule[index] if index < len(schedule) else None
+        status, selected = next_step(weights, options, remaining, forced)
+        if selected is not None:
+            action = selected.experiment
+            pending = dict(experiment=action.name, cost=action.cost,
+                           rule="scheduled" if forced else "greedy",
+                           prior=list(map(str, weights)),
+                           p_one=list(map(str, action.predictions)),
+                           variance_per_cost=str(selected.disagreement_per_cost))
         if index == len(observations):
             return dict(format="asdn.run.v1", table=table, rounds=rounds,
                         remaining=remaining, status=status, pending=pending)
