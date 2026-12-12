@@ -9,6 +9,7 @@ import unittest
 
 from asdn import revise, session
 from asdn.workflow import workflow
+from check_release import validate_workflow
 
 
 ROOT = Path(__file__).resolve().parent
@@ -81,6 +82,20 @@ class Workflow(unittest.TestCase):
         self.cli("-m", "asdn.workflow", "create", self.folder, "--pvp", ok=False)
         self.cli("-m", "asdn.workflow", "check", self.folder, ok=False)
         self.assertEqual(before, {p.name: p.read_bytes() for p in self.folder.iterdir()})
+
+    def test_release_pin_checks_history_even_when_both_outputs_agree(self):
+        summary = workflow(self.folder, create=True, pvp=True)
+        path = self.folder / "run0.json"
+        data = session.read(path)
+        path.write_text(json.dumps(data, sort_keys=True), encoding="utf8")
+        validate_workflow(summary, self.folder)
+        data["pending"]["cost"] = True
+        path.write_text(json.dumps(data), encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "snapshot changed: run0"):
+            validate_workflow(summary, self.folder)
+        summary["sha256"]["run0.json"] = session.digest(data)
+        with self.assertRaisesRegex(ValueError, "summary changed"):
+            validate_workflow(summary, self.folder)
 
     def test_reject_extras_missing_files_and_changed_log(self):
         workflow(self.folder, create=True, pvp=True)

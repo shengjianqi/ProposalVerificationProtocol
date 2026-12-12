@@ -15,6 +15,8 @@ The checker rejects a dirty source, including untracked files visible to Git. It
 
 The candidate also creates and checks the [five-reading example](asdn/README.md#reproduce-the-complete-example) in a temporary directory. It requires the expected measurement sequence, cost and reported challenge. For an inspectable copy, [create and verify a workflow receipt](asdn/README.md#verify-the-example-at-a-reviewed-commit) using an independently reviewed commit ID and output paths outside the checkout.
 
+The checker pins the complete example summary from [1bd3e59](https://github.com/shengjianqi/ProposalVerificationProtocol/commit/1bd3e59adcf13abd99eeeef399004f1a0366cbac) and independently hashes the nine generated JSON files. It uses sorted keys, compact separators, ASCII escapes and no trailing newline. This catches coordinated changes to the generator and replay logic even when both produce the same new result. If the check fails, compare the affected inputs and outputs with the pinned revision before considering any change to the compatibility baseline.
+
 ## Validate skill metadata
 
 The [Agent Skills specification](https://agentskills.io/specification) recommends a [reference library](https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref) for checking skill metadata. The Windows CI job runs this separate development check in a temporary environment. To repeat it locally with Git and uv, review the pinned dependency first. The first run needs network access unless the dependencies are already cached.

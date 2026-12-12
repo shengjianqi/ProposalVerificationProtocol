@@ -1,6 +1,7 @@
 """Test a reviewed local HEAD in a disposable checkout. Never publish or tag."""
 import argparse
 from contextlib import contextmanager
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,8 @@ VERSION = "0.1.0"
 # Committed source and replay of the original phase example.
 PHASE_SOURCE = "1a9d5812cb38ca500cdce0aa5f61d65ab1e8b73a59760b2b97f0c68f33962811"
 PHASE_TRACE = "36a22a244c3dc20a2c95ceadf54ffe3f456bfbd1c2d45e376a047f28c502e733"
+# Full synthetic workflow summary at 1bd3e59, including all nine content hashes.
+WORKFLOW_DIGEST = "bf6fe64a664ad80c2e31953e19507a07a73c2411e80323685c88fd61a1622fd9"
 
 
 def require(condition, message):
@@ -61,6 +64,22 @@ def validate_phase(receipt, commit):
             "phase example or replay changed, review compatibility")
 
 
+def validate_workflow(summary, folder):
+    def digest(value):
+        data = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                          allow_nan=False).encode("ascii")
+        return hashlib.sha256(data).hexdigest()
+
+    require(digest(summary) == WORKFLOW_DIGEST,
+            "workflow summary changed, review compatibility")
+    # Read only the names covered by the pinned summary.
+    for name, expected in summary["sha256"].items():
+        path = folder / name
+        require(path.is_file() and not path.is_symlink() and
+                digest(json.loads(path.read_text(encoding="utf8"))) == expected,
+                f"workflow snapshot changed: {name}")
+
+
 def exercise(root, temp, commit, schema):
     def cli(*args):
         return json.loads(run(root, sys.executable, *args).stdout)
@@ -93,6 +112,7 @@ def exercise(root, temp, commit, schema):
     folder = temp / "recorded"
     created = cli("-m", "asdn.workflow", "create", folder, "--pvp")
     checked = cli("-m", "asdn.workflow", "check", folder, "--pvp")
+    validate_workflow(checked, folder)
     require(created == checked and checked["cost"] == 5
             and checked["experiments"] == list("XYZZY")
             and checked["pvp"]["state"] == "challenged"
