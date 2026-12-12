@@ -1,6 +1,8 @@
 """Regression checks for the release checker using disposable Git repositories."""
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -47,8 +49,32 @@ class Candidate(unittest.TestCase):
             return root
 
         with patch.object(release, "exercise", inspect):
-            isolated = release.check(shallow, True)
+            isolated = release.check(shallow, True, self.head)
         self.assertFalse(isolated.exists())
+
+    def test_revision_mismatch_precedes_clone_and_execution(self):
+        with patch.object(release.tempfile, "TemporaryDirectory") as clone, \
+                patch.object(release, "exercise") as exercise:
+            for revision in ("", "HEAD", self.head[:12], "0"*len(self.head)):
+                with self.subTest(revision=revision), self.assertRaisesRegex(
+                        ValueError, "full commit ID"):
+                    release.check(self.source, False, revision)
+            clone.assert_not_called()
+            exercise.assert_not_called()
+
+    def test_cli_rejects_an_earlier_reviewed_commit(self):
+        shutil.copyfile(release.__file__, self.source / "check_release.py")
+        release.git(self.source, "add", "check_release.py")
+        release.git(self.source, "-c", "user.name=Fixture", "-c",
+                    "user.email=test@example.invalid", "-c", "commit.gpgsign=false",
+                    "commit", "-qm", "new head")
+        proc = subprocess.run([sys.executable, "-B", "check_release.py",
+                               "--revision", self.head], cwd=self.source,
+                              capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("full commit ID", proc.stderr)
+        self.assertEqual(proc.stdout, "")
+        self.assertNotIn("Traceback", proc.stderr)
 
     def test_detects_source_change_during_run(self):
         def change(*args):

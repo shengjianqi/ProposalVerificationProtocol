@@ -122,8 +122,8 @@ def candidate(source, revision=None):
     require(clean_head(source) == commit, "source changed during verification")
 
 
-def check(source, schema):
-    with candidate(source) as (root, temp, commit):
+def check(source, schema, revision=None):
+    with candidate(source, revision) as (root, temp, commit):
         return exercise(root, temp, commit, schema)
 
 
@@ -131,11 +131,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--schema", action="store_true",
                         help="also run the schema suite with preinstalled jsonschema")
+    parser.add_argument("--revision", help="require this independently reviewed full HEAD ID")
     args = parser.parse_args()
     try:
         source = Path(__file__).resolve().parent
         require(Path.cwd().resolve() == source, "run from the repository root")
-        result = check(source, args.schema)
+        result = check(source, args.schema, args.revision)
         print(json.dumps(result, indent=2, sort_keys=True))
     except (ValueError, OSError, KeyError, IndexError, TypeError, RuntimeError) as error:
         parser.error(str(error))

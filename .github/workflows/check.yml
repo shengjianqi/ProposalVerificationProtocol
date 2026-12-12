@@ -38,4 +38,4 @@ jobs:
       - if: matrix.python == '3.12'
         run: python check_schema.py -v
       - if: matrix.python == '3.12'
-        run: python check_release.py --schema
+        run: python check_release.py --schema --revision "${{ github.sha }}"
