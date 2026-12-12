@@ -5,10 +5,10 @@ The reference is [APP 1.1.0 at caa9b4b](https://github.com/LionSR/AgenticPublica
 | APP reference capability | PVP evidence | Remaining work |
 | --- | --- | --- |
 | Versioned protocol and repository layout | [Draft 0.1.0](PROTOCOL.md), [schema](schemas/pvp-0.1.0.schema.json), `python pvp.py --version` | Preserve existing fixtures and test migration before any incompatible version |
-| Preparation and reader workflows | [Record builder and inspector](record.py), [template](template/log.json) and [worked example](README.md#build-a-record-from-scratch) | Verify the same workflow from installed skills outside the project |
+| Preparation and reader workflows | [Record builder and inspector](record.py), [template](template/log.json), [worked example](README.md#build-a-record-from-scratch) and [installed workflow tests](test_manage_skill.py) | Verify discovery and invocation by actual host sessions |
 | Reproduction and validation | [CI workflow](.github/workflows/check.yml), [computed witness](examples/phase.json) and [dispute and withdrawal tests](test_record.py) | Repeat the documented commands against the final release candidate |
 | Traceable publication manifest | [Snapshot receipts](PROTOCOL.md#snapshot-receipts) bind a committed log and its replay to two digests. [Tests](test_snapshot.py) cover changes after publication | Integrate receipts into release checks. Origin and authorship require independent trust |
-| Agent installation and updates | [Local skill files](skills/) | Verify install and update paths in isolated Codex and Claude Code environments |
+| Agent installation and updates | [Offline project installer](README.md#install-project-skills) for Codex and Claude Code with checksum verification and removal | APP uses plugin marketplaces. PVP currently distributes project directories. Host loading remains unverified |
 | Release preparation and review | [Contribution guidance](CONTRIBUTING.md) | Establish a reproducible release checklist and document reuse permissions when decided by the owner |
 
 ## Verification record
@@ -37,4 +37,6 @@ The optional [ASDN adapter](asdn/README.md#map-one-transition-to-pvp) maps an im
 
 The [revision example](asdn/README.md#test-replacement-models-on-fresh-observations) generates two new forecasts per active model after a zero-probability response. Eight [revision tests](test_revise.py) include both possible fresh responses, immutable parent forecasts, cross-session ID reuse, changed budgets, inactive models and the original adapter digest. The rule tests one change at a time and assumes fresh observations. It cannot infer the cause of a discrepancy.
 
-Next, test installation, upgrades and removal in isolated Codex and Claude Code workspaces. Release preparation and review remain open.
+Seven [installer tests](test_manage_skill.py) exercise project-local installation in both directory layouts, isolated proposal and verification workflows, version drift, rollback, removal, local changes and redirected paths where supported. They run Python commands against installed files in temporary projects. Neither host is launched. These checks establish command behavior only. The pinned APP installation guide also covers marketplace registration and activation inside each host.
+
+Next, test release preparation against a clean checkout and integrate snapshot verification. Host discovery and owner decisions about reuse permissions remain open.

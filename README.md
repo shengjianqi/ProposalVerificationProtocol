@@ -77,6 +77,37 @@ python snapshot.py verify examples/phase.json phase.snapshot.json
 
 Both commands print the same JSON receipt. It records the Git commit, log path, protocol version, event count and SHA-256 digests of the committed bytes and replay result. Save the commit ID independently. After new events are committed, verify the old receipt with `--revision` and that full ID. A matching receipt checks reproducibility relative to the selected commit. It cannot establish the author's identity or validate a reported observation. See [snapshot semantics](PROTOCOL.md#snapshot-receipts).
 
+## Install project skills
+
+Use a reviewed local checkout and an existing, trusted project directory. From the PVP root replace `PROJECT` with that directory and choose the host. The examples use the [Codex project skill location](https://developers.openai.com/api/reference/cli) and the [Claude Code project skill location](https://code.claude.com/docs/en/skills).
+
+```sh
+python manage_skill.py install codex propose-claim PROJECT
+python manage_skill.py install codex verify-claim PROJECT
+python manage_skill.py install claude propose-claim PROJECT
+python manage_skill.py install claude verify-claim PROJECT
+```
+
+Each command installs one self-contained directory under `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. The package includes the guide, protocol, starter log, builder, reader and a checksum receipt. The manager operates offline. It does not start an agent or change global settings. Review the installed files before enabling them in a trusted project session. Ask the agent to propose a scoped claim or check an existing claim. Use the project root for working files.
+
+For example, check an installed Codex reader independently from the target project root.
+
+```sh
+python -B .agents/skills/verify-claim/pvp.py .agents/skills/verify-claim/template.json
+```
+
+Expect a final `challenged` state with `reported_only` set to true. Use `-B` to avoid generating bytecode inside the package. Save all logs outside skill directories.
+
+For maintenance run the following from the checkout you want to use. Substitute the same host, skill name and project as for installation.
+
+| Command | Effect |
+| --- | --- |
+| `python manage_skill.py check codex verify-claim PROJECT` | Check the local receipt and compare every packaged file with this checkout. |
+| `python manage_skill.py update codex verify-claim PROJECT` | Replace an intact installation with files from the reviewed checkout. Repeat for each desired skill. |
+| `python manage_skill.py remove codex verify-claim PROJECT` | Remove only the named, intact installation. Project data and sibling skills remain in place. |
+
+Install refuses an existing destination. Update and removal stop on changed, missing or extra files, including bytecode, and on redirected skill paths. Back up local changes independently before resolving a mismatch. The receipt detects accidental changes. It cannot authenticate its own contents or the checkout. Use one writer at a time. Updates stage files beside the destination and attempt rollback on activation failure. After an interruption inspect any remaining `.pvp-*` staging folder for a backup before proceeding.
+
 ## Resources
 
 The optional [ASDN experiment](asdn/) selects measurements from competing forecasts without requiring a written claim. Run `python -m asdn.demo` to inspect a synthetic two-round update. The PVP log format remains unchanged.
