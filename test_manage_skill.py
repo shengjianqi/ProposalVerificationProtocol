@@ -1,6 +1,7 @@
 """Exercise only disposable project directories, without launching an agent."""
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -63,6 +64,26 @@ class ProjectSkills(unittest.TestCase):
                     manager.manage(action, host, skill, self.project)
                 self.assertFalse((self.project / paths[skill]).exists())
             self.assertTrue((self.project / log).is_file())
+
+    def test_installed_protocol_from_project_root(self):
+        for host, directory in manager.HOSTS.items():
+            for skill in manager.SKILLS:
+                with self.subTest(host=host, skill=skill):
+                    manager.manage("install", host, skill, self.project)
+                    prefix = f"{directory}/skills/{skill}/"
+                    folder = self.project / prefix
+                    doc = (folder / "PROTOCOL.md").read_text(encoding="utf8")
+                    self.assertIn(f"python -B {prefix}pvp.py --version", doc)
+                    self.assertIn(f"python -B {prefix}record.py init NEW", doc)
+                    self.assertNotRegex(doc, r"python (?:pvp|record)\.py")
+                    self.assertIn("from the PVP source checkout", doc)
+                    for path in ("examples/phase.json", "test_pvp.py", "schemas/pvp-"):
+                        self.assertIn("PVP source checkout, `" + path, doc)
+                    for link in re.findall(r"\]\(([^)]+)\)", doc):
+                        self.assertTrue((folder / link).is_file(), link)
+                    trace = self.command(prefix + "pvp.py", prefix + "template.json")
+                    self.assertEqual(trace[-1]["state"], "challenged")
+                    manager.manage("check", host, skill, self.project)
 
     def test_cli_and_changed_source(self):
         self.manage("install")

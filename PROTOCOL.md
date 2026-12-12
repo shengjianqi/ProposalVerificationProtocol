@@ -40,6 +40,8 @@ The comparison detects edits relative to the supplied baseline. Anyone able to r
 
 ## Snapshot receipts
 
+Run the commands in this section from the PVP source checkout. Installed project skills omit the snapshot utility.
+
 A receipt describes an entire log at a selected Git commit. It is a separate JSON file and never enters the event array. Use Git and a local checkout containing the commit and its objects. The caller supplies the log path relative to the checkout root and selects a trusted commit independently. The default is HEAD. For older revisions use `--revision` followed by a full lowercase commit ID. A shallow clone may lack that revision. Neither command downloads missing objects.
 
 - `python snapshot.py create LOG RECEIPT` replays the committed blob and the working file. Creation requires the same parsed events in both files. The output path must be new.
