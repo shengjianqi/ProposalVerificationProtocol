@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/shengjianqi/ProposalVerificationProtocol/main/schemas/pvp-0.1.0.schema.json",
+  "title": "Proposal Verification Protocol 0.1.0 event log",
+  "description": "Structural checks only. Replay the original bytes to validate references and method semantics.",
+  "type": "array",
+  "items": {
+    "oneOf": [
+      {"$ref": "#/$defs/proposal"},
+      {"$ref": "#/$defs/verification"}
+    ]
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "proposal": {
+      "type": "object",
+      "required": ["op", "id", "predicate", "scope", "challenge"],
+      "additionalProperties": false,
+      "properties": {
+        "op": {"const": "propose"},
+        "id": {"$ref": "#/$defs/text"},
+        "predicate": {"$ref": "#/$defs/text"},
+        "scope": {"$ref": "#/$defs/text"},
+        "challenge": {"$ref": "#/$defs/text"}
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": ["op", "id", "target", "method", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "op": {"const": "verify"},
+        "id": {"$ref": "#/$defs/text"},
+        "target": {"$ref": "#/$defs/text"},
+        "method": {"type": "string"},
+        "evidence": {"type": "object"}
+      },
+      "oneOf": [
+        {"properties": {
+          "method": {"const": "report"},
+          "evidence": {"$ref": "#/$defs/report"}
+        }},
+        {"properties": {
+          "method": {"const": "withdraw"},
+          "evidence": {"$ref": "#/$defs/withdraw"}
+        }},
+        {"properties": {
+          "method": {"const": "ghz.witness.v1"},
+          "evidence": {"$ref": "#/$defs/witness"}
+        }}
+      ]
+    },
+    "report": {
+      "type": "object",
+      "required": ["outcome", "source", "observation"],
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {"enum": ["support", "challenge", "inconclusive"]},
+        "source": {"$ref": "#/$defs/text"},
+        "observation": {"$ref": "#/$defs/text"}
+      }
+    },
+    "withdraw": {
+      "type": "object",
+      "required": ["check", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "check": {"$ref": "#/$defs/text"},
+        "reason": {"$ref": "#/$defs/text"}
+      }
+    },
+    "witness": {
+      "type": "object",
+      "required": ["N", "numerator", "denominator"],
+      "additionalProperties": false,
+      "properties": {
+        "N": {"type": "integer", "minimum": 2, "maximum": 64},
+        "numerator": {"type": "integer", "minimum": 1, "maximum": 1000000000},
+        "denominator": {"type": "integer", "minimum": 1, "maximum": 1000000000}
+      }
+    }
+  }
+}

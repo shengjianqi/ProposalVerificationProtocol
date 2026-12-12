@@ -56,6 +56,7 @@ Copy [the starter log](template/log.json) into your own working directory. Give 
 | [Propose a claim](skills/propose-claim/SKILL.md) | State scope, assumptions and a possible challenge |
 | [Verify a claim](skills/verify-claim/SKILL.md) | Run a check and preserve negative or inconclusive outcomes |
 | [Reference implementation](pvp.py) | Replay a whole log or a prefix as JSON |
+| [JSON Schema](schemas/pvp-0.1.0.schema.json) | Check the structure of a draft 0.1.0 log before replay |
 | [Tests](test_pvp.py) | Check conflicts, withdrawals and invalid records |
 | [Engineering checks](ENGINEERING.md) | Review tested capabilities, limitations and next steps |
 | [Contributing](CONTRIBUTING.md) | Suggest new methods with reproducible fixtures |

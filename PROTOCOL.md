@@ -2,6 +2,12 @@
 
 Draft 0.1.0 defines an ordered UTF-8 JSON array. The protocol version is pinned by the reader and the Git revision containing the log. For reproducibility cite both the revision and prefix length. The two operations modify the record. Reading a snapshot has no effect on it.
 
+## Version and validation
+
+Run `python pvp.py --version` to identify the reader's protocol version. Draft 0.1.0 logs remain bare arrays. The [JSON Schema](schemas/pvp-0.1.0.schema.json) uses Draft 2020-12 and local references. Editors can use it to check required fields, types, method-specific evidence, and individual numeric bounds. Supplying this schema requires no migration of existing logs. Do not insert a schema declaration or a version event into the array.
+
+Always replay the original file with `python pvp.py PATH` before relying on it. Structural validation cannot detect duplicate keys after parsing, enforce event order and active references, compare the numerator with the denominator, or check predicate compatibility. The reader also checks surrounding whitespace and requires integer tokens for witness fields. JSON Schema accepts the value `2.0` as integral, while the reader rejects that spelling. Unknown methods fail closed. If the protocol changes, keep the original log and reader revision together and replay under the matching version before any conversion.
+
 ## Common rules
 
 Each event has a unique string `id` within the log. All strings are nonempty and have no surrounding whitespace. Duplicate fields, unknown fields, missing fields, invalid types, and references to later records are errors. The reader never runs instructions or retrieves URLs from a record. An empty log is valid.

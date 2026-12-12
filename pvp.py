@@ -1,9 +1,12 @@
-"""Proposal Verification Protocol 0.1.0. Offline reference reader."""
+"""Offline reference reader for the Proposal Verification Protocol."""
 import argparse
 from fractions import Fraction
 import json
 from pathlib import Path
 import sys
+
+
+PROTOCOL_VERSION = "0.1.0"
 
 
 def require(condition, reason):
@@ -120,6 +123,7 @@ def replay_extension(records, baseline_path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"PVP {PROTOCOL_VERSION}")
     parser.add_argument("log", help="JSON event array")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--at", type=int, help="read the first N events")
