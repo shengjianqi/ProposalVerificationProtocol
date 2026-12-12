@@ -1,0 +1,10 @@
+{
+  "op": "verify",
+  "id": "correct-weighting",
+  "target": "pooled",
+  "method": "withdraw",
+  "evidence": {
+    "check": "batch-means",
+    "reason": "The first calculation weights batches equally. The claim weights readings equally and the batches have different sizes."
+  }
+}

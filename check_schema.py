@@ -23,6 +23,7 @@ class ContractTests(unittest.TestCase):
 
     def test_valid_logs(self):
         logs = [[], [self.claim, self.report, self.withdraw]]
+        logs.append([read(path) for path in sorted((ROOT / "examples/averages").glob("*.json"))])
         for directory in ("examples", "template"):
             logs.extend(read(path) for path in sorted((ROOT / directory).glob("*.json")))
         for log in logs:

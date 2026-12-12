@@ -1,0 +1,7 @@
+{
+  "op": "propose",
+  "id": "pooled",
+  "predicate": "demo.pooled_mean_5.v1",
+  "scope": "The arithmetic mean of the four readings in batches A=[2] and B=[8,8,8] is 5. Each reading has equal weight.",
+  "challenge": "Add all four readings and divide by four. A value other than 5 contradicts this claim."
+}

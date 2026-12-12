@@ -1,0 +1,11 @@
+{
+  "op": "verify",
+  "id": "batch-means",
+  "target": "pooled",
+  "method": "report",
+  "evidence": {
+    "outcome": "support",
+    "source": "Synthetic example, equal batch weights",
+    "observation": "The two batch means are 2 and 8. Their midpoint is (2 + 8) / 2 = 5."
+  }
+}

@@ -5,8 +5,8 @@ The reference is [APP 1.1.0 at caa9b4b](https://github.com/LionSR/AgenticPublica
 | APP reference capability | PVP evidence | Remaining work |
 | --- | --- | --- |
 | Versioned protocol and repository layout | [Draft 0.1.0](PROTOCOL.md), [schema](schemas/pvp-0.1.0.schema.json), `python pvp.py --version` | Preserve existing fixtures and test migration before any incompatible version |
-| Preparation and reader workflows | [Template](template/log.json), [agent guide](AGENTS.md) and two local skills | Exercise initialization, proposal, verification and reuse from a fresh checkout |
-| Reproduction and validation | [CI workflow](.github/workflows/check.yml), `python -m unittest -v` and [computed witness](examples/phase.json) | Independently exercise conflicts and withdrawals end to end |
+| Preparation and reader workflows | [Record builder and inspector](record.py), [template](template/log.json) and [worked example](README.md#build-a-record-from-scratch) | Verify the same workflow from installed skills outside the project |
+| Reproduction and validation | [CI workflow](.github/workflows/check.yml), [computed witness](examples/phase.json) and [dispute and withdrawal tests](test_record.py) | Repeat the documented commands against the final release candidate |
 | Traceable publication manifest | [Snapshot receipts](PROTOCOL.md#snapshot-receipts) bind a committed log and its replay to two digests. [Tests](test_snapshot.py) cover changes after publication | Integrate receipts into release checks. Origin and authorship require independent trust |
 | Agent installation and updates | [Local skill files](skills/) | Verify install and update paths in isolated Codex and Claude Code environments |
 | Release preparation and review | [Contribution guidance](CONTRIBUTING.md) | Establish a reproducible release checklist and document reuse permissions when decided by the owner |
@@ -23,4 +23,6 @@ The [first hosted run](https://github.com/shengjianqi/ProposalVerificationProtoc
 
 The [first snapshot run](https://github.com/shengjianqi/ProposalVerificationProtocol/actions/runs/48970849057) exposed a Windows path mismatch in temporary checkouts. Snapshot verification now resolves the checkout root before comparing paths. A separate test rejects redirected log files on systems supporting symlinks.
 
-Next, exercise a complete workflow from an empty log through independent reuse, including disputes and withdrawals.
+The [snapshot rerun](https://github.com/shengjianqi/ProposalVerificationProtocol/actions/runs/48970964200) passed all three jobs. The record builder was then tested in a clean export. All 11 reader and builder commands in the quick start completed. The averages example progressed from open to supported, disputed and challenged. Its remaining evidence was labeled as a report. Local Python 3.12 ran 29 tests with one symlink test skipped for lack of OS privileges. The three schema checks passed.
+
+Next, make the two agent skills usable from a separate workspace and verify installation, updates and removal without touching existing user skills.

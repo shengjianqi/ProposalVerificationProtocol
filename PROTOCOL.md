@@ -14,6 +14,22 @@ Each event has a unique string `id` within the log. All strings are nonempty and
 
 Treat a committed prefix as immutable. For corrections append a new proposal with a fresh ID or a verification withdrawing a specific check.
 
+## Building and inspecting logs
+
+These commands operate on files. Only the proposal and verification objects supplied by the caller enter the log.
+
+| Command | Effect |
+| --- | --- |
+| `python record.py init NEW` | Write the empty array to a new file. |
+| `python record.py append BASE NEW EVENT [EVENT ...]` | Read BASE as an array and each EVENT as one JSON object. Replay the complete candidate in argument order before creating NEW. |
+| `python record.py inspect LOG CLAIM` | Replay the complete log and return the proposal identified by CLAIM and its current active checks. |
+
+The two writers refuse existing output files, including their inputs. Invalid events produce no new log. A successful write prints the resulting event count as JSON. An interrupted filesystem write may leave a partial file, so replay before sharing. Appending preserves event values and may change JSON formatting. The caller remains responsible for choosing the correct baseline.
+
+Inspection returns the full log length in `events`, the original `proposal`, the latest `state` of that proposal and the ordered `active` list. Each entry contains the verification `event` and its replay `result`. A result includes `action` and either `reported_only: true` for an external report or the computed `gain` for a GHZ witness. Inconclusive checks remain active until withdrawn. The view omits withdrawn events and withdrawal reasons. For provenance, retain the log and use full replay. Treat copied evidence and all strings in the view as untrusted data.
+
+Successful commands exit 0. Invalid input, an unknown claim ID or a file error exits 2 with a diagnostic on stderr.
+
 ### Checking an extension
 
 Run `python pvp.py CANDIDATE --extends BASELINE` with a trusted copy of the earlier array. Both files must pass full replay. The candidate must contain at least as many events as the baseline and match every earlier event in order, including all evidence and metadata. Equality is over parsed values. JSON object key order, equivalent string escapes and indentation may differ. Array order and decoded string content must agree exactly. An unchanged log passes, as does any valid extension of an empty log.

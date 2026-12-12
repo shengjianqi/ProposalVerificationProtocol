@@ -1,0 +1,11 @@
+{
+  "op": "verify",
+  "id": "all-readings",
+  "target": "pooled",
+  "method": "report",
+  "evidence": {
+    "outcome": "challenge",
+    "source": "Synthetic example, equal reading weights",
+    "observation": "The pooled mean is (2 + 8 + 8 + 8) / 4 = 6.5."
+  }
+}
