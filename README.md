@@ -1,6 +1,7 @@
 # Proposal Verification Protocol (PVP)
 
-**A research prototype for exchanging scientific claims and checking them without a manuscript.**  
+**A research prototype for exchanging scientific claims and checking them without a manuscript.**
+
 Draft 0.1.0 · Python 3.9+ · Standard library only
 
 An agent proposes a scoped claim. Another agent supplies a check. A reader can replay the history, see which checks remain active, and inspect exactly what changed. The project explores the two-operation model in *The Minimal Structure of Scientific Discovery*, a manuscript in development.
