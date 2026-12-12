@@ -40,6 +40,20 @@ Both versions produce the same seven snapshots, `run0.json` through `run3.json` 
 
 Creation refuses an existing directory. After an interrupted write, use a new path. Checking regenerates the example in memory, compares parsed JSON digests and rejects extra or missing files. Use the same flags for both commands. The printed SHA-256 values cover the parsed contents of each file, independent of formatting. This verifies the packaged example against the local code and table. It cannot authenticate timestamps or observations. For other input data use the individual commands below.
 
+## Verify the example at a reviewed commit
+
+Use a clean, reviewed PVP checkout and Git. The check executes code from the current commit. Obtain the full commit ID independently, confirm it equals `git rev-parse HEAD` and replace `COMMIT` below with that ID. Keep the generated example and receipt outside the checkout, in separate locations. Start with unused paths.
+
+```sh
+python -m asdn.workflow create ../recorded --pvp
+python -m asdn.receipt create ../workflow.json --revision COMMIT --folder ../recorded
+python -m asdn.receipt verify ../workflow.json --revision COMMIT --folder ../recorded
+```
+
+Both receipt commands require the supplied ID to match the clean local HEAD. Each regenerates and checks the nine files in a disposable local clone. With `--folder` it also checks the specified files against that reconstruction. Omit this option to reproduce the packaged example without receiving a copy of the nine files. The verifier never uses a path, revision or command from the receipt.
+
+The `asdn.receipt.v1` JSON contains the commit ID, Git tree ID and complete workflow summary with parsed file digests. Verification recomputes the whole object. A matching receipt establishes that the reviewed revision reproduces the stated synthetic example. It cannot establish who ran it, approval to publish, the timing of observations or their independence. For one committed PVP event log use the separate [snapshot command](../PROTOCOL.md#snapshot-receipts).
+
 ## Record and replay a synthetic session
 
 Run from the repository root with fresh output paths. Each command prints the current status, remaining budget and next frozen plan. Keep each plan before supplying its observation.

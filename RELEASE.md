@@ -11,7 +11,7 @@ Run these checks only on a reviewed checkout. The test suite executes project co
 
 The checker rejects a dirty source, including untracked files visible to Git. It creates a temporary local clone without hard links, checks out the selected commit, runs the suites and checks for changes again. The unit tests include installed skill commands in disposable projects, standalone ASDN sessions, revisions and PVP mapping. The checker separately exercises the example CLIs and verifies receipts against committed blobs. It pins both the original phase file digest and the ordered trace digest to guard against silent changes. An intentional change to those fixtures requires a compatibility review.
 
-The candidate also creates and checks the [five-reading example](asdn/README.md#reproduce-the-complete-example) in a temporary directory. It requires the expected measurement sequence, cost and reported challenge. For an inspectable copy, run the example separately with an unused output path.
+The candidate also creates and checks the [five-reading example](asdn/README.md#reproduce-the-complete-example) in a temporary directory. It requires the expected measurement sequence, cost and reported challenge. For an inspectable copy, [create and verify a workflow receipt](asdn/README.md#verify-the-example-at-a-reviewed-commit) using an independently reviewed commit ID and output paths outside the checkout.
 
 ## Check Codex discovery
 

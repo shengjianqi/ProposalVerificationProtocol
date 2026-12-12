@@ -1,5 +1,6 @@
 """Test a reviewed local HEAD in a disposable checkout. Never publish or tag."""
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -103,8 +104,12 @@ def exercise(root, temp, commit, schema):
                 snapshots=receipts, synthetic_scores=scores)
 
 
-def check(source, schema):
+@contextmanager
+def candidate(source, revision=None):
+    """Use only the reviewed local HEAD, optionally pinned by the caller."""
     commit = clean_head(source)
+    if revision is not None:
+        require(commit == revision, "expected the full commit ID of the reviewed HEAD")
     with tempfile.TemporaryDirectory() as name:
         temp = Path(name).resolve()
         root = temp / "candidate"
@@ -112,9 +117,14 @@ def check(source, schema):
             "--", str(source), str(root))
         git(root, "checkout", "--detach", commit)
         require(clean_head(root) == commit, "candidate revision mismatch")
-        result = exercise(root, temp, commit, schema)
+        yield root, temp, commit
+        require(clean_head(root) == commit, "candidate changed during verification")
     require(clean_head(source) == commit, "source changed during verification")
-    return result
+
+
+def check(source, schema):
+    with candidate(source) as (root, temp, commit):
+        return exercise(root, temp, commit, schema)
 
 
 def main():
