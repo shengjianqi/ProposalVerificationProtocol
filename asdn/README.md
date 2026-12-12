@@ -36,6 +36,34 @@ Each `schedule` entry fixes a measurement by name or uses `null` for greedy choi
 
 Each `asdn.run.v1` file includes the table, completed rounds and pending plan. The per-model Brier loss is (forecast probability of one − observed bit)². Replay recomputes every derived field. It rejects repeated observation IDs, mismatched actions and outcomes after a stop. Output files are created exclusively. Keep a trusted earlier run separately and use `--extends` to compare its table and completed rounds. The same inputs determine its pending plan. Replay alone cannot detect a consistently regenerated history, verify the time of a forecast, authenticate an observation or identify reused data given a fresh ID. Use small tables and short runs because exact fractions grow with the history.
 
+## Map one transition to PVP
+
+This optional adapter runs from the PVP checkout. The session commands above still work with the ASDN package alone. Use the frozen `run2.json` and its immediate successor `run3.json` from the example. For a prospective check, perform the first block before taking the third observation and retain the two inputs to the check independently.
+
+```sh
+python record.py init empty.json
+python -m asdn.bridge propose run2.json control proposal.json
+python record.py append empty.json prior.json proposal.json
+python pvp.py prior.json --extends empty.json
+python record.py inspect prior.json control
+```
+
+The proposal asserts that every possible synthetic response to the specified experiment has positive probability under the frozen mixture. After recording the third observation, run the following commands.
+
+```sh
+python -m asdn.bridge report run2.json run3.json prior.json control report.json
+python record.py append prior.json checked.json report.json
+python pvp.py checked.json --extends prior.json
+python record.py inspect checked.json control
+python -m asdn.bridge check run2.json run3.json checked.json control
+```
+
+In this example the observed one on Z has probability zero. The result is a `challenge` to the mixture's support claim. A positive probability, including one, yields `inconclusive`. A single compatible response cannot establish that the mixture covers all possible responses. Models with zero prior weight at this step do not contribute to the mixture.
+
+The predicate suffix binds the complete pre-observation run. The report ID and source bind the complete successor. Each digest is the lowercase SHA-256 of the parsed run serialized with the [snapshot trace encoding](../PROTOCOL.md#snapshot-receipts). Keep both runs alongside the log. The adapter replays both sessions, checks exactly one new round, recomputes the probability from the frozen plan and compares the complete proposal and active report. It reports the overall claim state separately, so other evidence can still produce a dispute. A withdrawn or altered report fails this check.
+
+The PVP reader treats this as an external `report` with `reported_only` set to true. Success confirms that the supplied records agree. It cannot establish provenance, timing, experimental independence or scientific validity. Anyone who controls all three files can regenerate a consistent history. This example uses synthetic data only.
+
 ## What if all three models make the same mistake?
 
 Run `python -m asdn.compare --budget 6` from the repository root. This benchmark adds a third measurement Z. Every candidate predicts a zero on Z with certainty. The program enumerates both observation outcomes and random action choices with rational arithmetic. Budgets from 0 to 12 are accepted. All measurements cost one unit.
