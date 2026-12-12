@@ -30,7 +30,9 @@ def snapshot(path, revision, creating):
             "run from the repository root")
     require(not path.is_absolute() and ".." not in path.parts and not path.drive,
             "expected a repository-relative log path")
-    require(path.resolve() == Path.cwd() / path, "log path must not traverse symlinks")
+    # Windows may spell the checkout root with an 8.3 alias in TEMP.
+    # Resolve it on both sides while still rejecting redirects below the root.
+    require(path.resolve() == Path.cwd().resolve() / path, "log path must not traverse symlinks")
     head = git("rev-parse", "--verify", "HEAD", failure="no HEAD commit").decode("ascii").strip()
     if revision is None:
         revision = head

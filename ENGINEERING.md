@@ -21,4 +21,6 @@ The reader suite also passed locally on Python 3.14. All six check commands in t
 
 The [first hosted run](https://github.com/shengjianqi/ProposalVerificationProtocol/actions/runs/48969800322) passed on Linux with Python 3.9 and 3.14 and on Windows with Python 3.12. A local receipt for `examples/phase.json` at `da51e3a` reproduced the three-event trace. The reader still runs without Git. Snapshot creation, verification and their integration tests require Git.
 
+The [first snapshot run](https://github.com/shengjianqi/ProposalVerificationProtocol/actions/runs/48970849057) exposed a Windows path mismatch in temporary checkouts. Snapshot verification now resolves the checkout root before comparing paths. A separate test rejects redirected log files on systems supporting symlinks.
+
 Next, exercise a complete workflow from an empty log through independent reuse, including disputes and withdrawals.

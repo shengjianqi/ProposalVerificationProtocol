@@ -108,3 +108,13 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("repository-relative", result.stderr)
         self.assertFalse(self.manifest.exists())
+
+    def test_reject_redirected_log(self):
+        alias = self.repo / "alias.json"
+        try:
+            alias.symlink_to(self.log)
+        except OSError as exc:
+            self.skipTest(f"symlinks unavailable: {exc}")
+        self.log = alias
+        self.cli("create", error="symlinks")
+        self.assertFalse(self.manifest.exists())
