@@ -2,7 +2,7 @@
 
 Jianqi Sheng · Department of Physics, City University of Hong Kong
 
-[Read the manuscript (PDF)](main.pdf) · [View the LaTeX source](main.tex) · [Reproduce the calculations](https://doi.org/10.5281/zenodo.25128457)
+[Interactive example](https://shengjianqi.github.io/ProposalVerificationProtocol/) · [Read the manuscript (PDF)](main.pdf) · [View the LaTeX source](main.tex) · [Reproduce the calculations](https://doi.org/10.5281/zenodo.25128457)
 
 An agent can become confident in one model while overlooking an error shared by every candidate. The paper studies when to spend a limited experimental budget on testing a shared prediction. In one five-trial example, the agent stops comparing models as soon as further observations cannot change its decision. It uses the remaining trials to detect a shared error with probability 157/512 (30.7%) while retaining the best possible classification accuracy.
 

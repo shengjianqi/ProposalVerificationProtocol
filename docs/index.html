@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The minimal structure of scientific discovery by AI agents · Jianqi Sheng</title>
+<meta name="citation_title" content="The minimal structure of scientific discovery by AI agents">
+<meta name="citation_author" content="Sheng, Jianqi">
+<meta name="citation_publication_date" content="2026/12/12">
+<meta name="citation_pdf_url" content="https://shengjianqi.github.io/ProposalVerificationProtocol/main.pdf">
+<meta name="description" content="A five-trial example shows how an AI agent can detect an error shared by competing models while retaining optimal classification accuracy.">
+<link rel="canonical" href="https://shengjianqi.github.io/ProposalVerificationProtocol/">
+<meta name="citation_abstract_html_url" content="https://shengjianqi.github.io/ProposalVerificationProtocol/">
+<meta name="citation_author_institution" content="City University of Hong Kong">
+<meta name="citation_language" content="en">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shengjianqi.github.io/ProposalVerificationProtocol/">
+<meta property="og:title" content="The minimal structure of scientific discovery by AI agents">
+<meta property="og:description" content="An interactive five-trial example shows how an agent can test a shared prediction without losing classification accuracy.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#103c3a">
+<noscript><style>.tabs{display:none!important}</style></noscript>
+<style>
+:root{--ink:#142d36;--sage:#006856;--line:#cfdbd6;--red:#ac4926;--paper:#f9f9f4}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.52 system-ui,sans-serif}
+main{max-width:1080px;padding:0 32px 50px;margin:auto}a{color:var(--sage);text-underline-offset:4px}
+nav,footer,.by{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:15px}
+nav{padding:22px 0;border-bottom:1px solid var(--line)}nav a,.by a{font-weight:600}nav span,.links{display:flex;gap:21px;flex-wrap:wrap}
+small,.tag{font:bold 12px/1.4 ui-monospace,monospace;letter-spacing:1.3px;text-transform:uppercase}
+h1,h2,h3{font-family:Georgia,serif;font-weight:normal;letter-spacing:-.034em;line-height:1.04}
+h1{font-size:clamp(39px,5.75vw,69px);margin:36px 0 18px;max-width:920px;text-wrap:balance}
+.by{justify-content:flex-start;color:#3f585d}.by b{color:var(--ink)}
+.lede{font-size:clamp(18px,2.15vw,22px);max-width:835px;margin:28px 0}
+.stage{display:grid;grid-template-columns:1.55fr 1fr;background:white;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line);margin:30px 0}
+.panel{padding:29px}.score{background:#103c3a;color:#fff;padding:30px;display:flex;flex-direction:column;justify-content:center}
+.panel small{color:var(--sage)}.score small{color:#ade1ce}
+.panel p,.score p{font-size:15px;margin:10px 0 0}
+.tabs{display:flex;gap:6px;margin-top:16px}button{cursor:pointer;font:600 15px system-ui;color:var(--ink);background:#f5f6f3;padding:10px;border:1px solid var(--line);border-radius:8px;flex:1}
+button[aria-pressed=true]{background:var(--sage);color:white;border-color:var(--sage)}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #dd812f;outline-offset:3px}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.cells{margin:20px 0 14px}.cell{display:grid;align-content:center;justify-items:center;min-height:82px;color:#1b5366;background:#e6f1f3;border-radius:9px}
+.cell b{font:32px/1.2 Georgia,serif}.cell span{font:11px monospace;text-transform:uppercase;letter-spacing:.5px}
+.audit{background:#ffecdc;color:var(--red)}.score strong{font:clamp(58px,7vw,84px)/1.2 Georgia,serif;color:#c3f4cc;letter-spacing:-.04em}
+.track{display:flex;background:#46625f;height:13px;border-radius:5px;margin:7px 0 10px;overflow:hidden}
+.track span{display:block;opacity:.6}.track span.active{opacity:1}
+#part3{width:21.875%;background:#aff1c3}#part4{width:8.7890625%;background:#ffba81}
+.score p{color:#e3f2ed}.score hr{border:0;border-top:1px solid #537772;width:100%;margin:19px 0 4px}
+#explain{min-height:70px}.math{max-width:810px;margin:40px auto}.math h2{font-size:36px;margin:35px 0 14px}
+.math p{margin:14px 0}.formula{background:#e9f0e9;color:var(--sage);border-left:4px solid;padding:15px 18px;font:21px/1.5 Georgia,serif}
+table{width:100%;border-collapse:collapse;text-align:right;margin:20px 0;font-variant-numeric:tabular-nums;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:10px 5px}th:first-child,td:first-child{text-align:left}th{font-size:13px}tr.current{background:#e3f1e9}
+footer{border-top:1px solid var(--line);padding-top:22px}.note{font-size:15px;color:#476064}
+@media(max-width:770px){main{padding:0 18px 32px}.stage{grid-template-columns:1fr}.panel,.score{padding:20px}#explain{min-height:0}nav span,.links{gap:15px}.by{gap:6px}button{font-size:14px;padding:10px 5px}.cell{min-height:68px}.cell span{font-size:10px}table{font-size:13px}th{font-size:11px}.math h2{font-size:30px}.row{gap:4px}nav{font-size:14px}.formula{font-size:18px}}
+@media print{.stage{break-inside:avoid}.tabs{display:none}body{font-size:14px}.score,.score strong,.score p,.score small{color:#142d36}nav{display:none}}
+</style></head>
+<body><main>
+<nav><small>Research note &nbsp; / &nbsp; AI for science</small><span><a href="main.pdf">Read PDF ↗</a><a href="https://github.com/shengjianqi/ProposalVerificationProtocol/blob/main/paper/main.tex">LaTeX</a><a href="https://doi.org/10.5281/zenodo.25128457">Code &amp; results</a></span></nav>
+<h1>The minimal structure of scientific discovery by AI agents</h1>
+<div class="by"><b>Jianqi Sheng</b><span>Department of Physics, City University of Hong Kong</span></div>
+<p class="lede">An AI agent has five experiments. How many can it spend looking for an error that both models share, while still choosing between them as accurately as possible?</p>
+<section class="stage" aria-label="Explore the five-trial example">
+<div class="panel">
+<small>Choose when a majority forms</small>
+<p>The models predict a 25% or 75% chance of a 1. With equal prior odds, three identical outcomes settle the five-trial majority.</p>
+<div class="tabs" role="group" aria-label="First time one outcome occurs three times">
+<button aria-pressed="true" data-n="3">Trial 3</button><button aria-pressed="false" data-n="4">Trial 4</button><button aria-pressed="false" data-n="5">Trial 5</button></div>
+<div aria-live="polite">
+<div class="row cells" id="path"></div>
+<p id="explain">After three identical bits, two trials remain for testing shared predictions. With a majority on trial four, just one test remains. The table below gives all three cases.</p></div>
+</div>
+<div class="score"><small>Detection across all histories</small>
+<strong>30.7%</strong>
+<div class="track" aria-label="21.875 percentage points from trial 3 and 8.789 from trial 4"><span id="part3"></span><span id="part4"></span></div>
+<p>The adaptive policy detects a shared error with probability 157/512. A fixed allocation that preserves minimum classification error detects it with probability 0%.</p>
+<hr><p>Both policies have the same classification error of 53/512 (10.4%) when a candidate model is correct.</p></div>
+</section>
+<div class="math">
+<h2>Where the 30.7% comes from</h2>
+<p>Each ordinary trial yields an independent bit given the model. Under the alternative, ordinary trials look exactly the same, but one of two sites can reveal a signal that both candidates rule out. Each visit to that site detects it with probability one half. The agent checks the sites in random order and stops at the first signal.</p>
+<p>Two spare trials let the agent reach the affected site with certainty. With one spare trial, it has to pick the right site first. A fixed plan cannot spare even one trial without sometimes losing a decisive fifth observation.</p>
+<table><thead><tr><th>First majority</th><th>Group probability</th><th>Tests left</th><th>Detection in group</th></tr></thead>
+<tbody><tr id="r3"><td>Trial 3</td><td>7/16</td><td>2</td><td>1/2</td></tr><tr id="r4"><td>Trial 4</td><td>45/128</td><td>1</td><td>1/4</td></tr><tr id="r5"><td>Trial 5</td><td>27/128</td><td>0</td><td>0</td></tr></tbody></table>
+<p class="formula">(7/16 × 1/2) + (45/128 × 1/4) = 157/512 ≈ 30.7%</p>
+<p class="note">Each row groups all histories that first reach a majority on that trial. The buttons show one example per group. This exact probability applies to the specified synthetic problem. It measures detection under the alternative, separate from classification under the reference models.</p>
+<h2>When should the agent test earlier?</h2>
+<p>If finding a discrepancy is the whole task, the agent can finish comparing models before testing their common predictions. If it has to explain the discrepancy, a discovery on the last trial leaves no time to investigate. The paper derives conditions under which the timing and choice of tests can be optimized separately.</p>
+<h2>Abstract</h2>
+<p>An artificial intelligence (AI) agent that chooses experiments to distinguish competing models can become arbitrarily confident in one model while overlooking an error shared by all of them. We study an agent that uses past observations to allocate a finite budget between comparing proposed models and testing their shared predictions. We show that the agent can defer these tests until model comparison ends if detecting a discrepancy completes the task. In a five-trial example, the agent recognizes when further observations cannot change its decision and uses the remaining trials to detect a shared error with probability 30.7 per cent, preserving optimal classification accuracy. Every fixed allocation with that accuracy misses the error. If the agent must investigate a discrepancy after detection, testing earlier can be optimal. For equal costs and exchangeable waiting times independent of ordinary observations, we characterize when the agent can optimize test timing separately from test selection. This separation is exact for all classification tasks and all common nondecreasing probabilities of follow-up success precisely when one test sequence minimizes the mean probability of nondetection at every prefix. Otherwise, the largest possible underestimate of risk equals the failure penalty times the minimax regret over prefix lengths.</p>
+</div>
+<footer><span>Jianqi Sheng · Manuscript · December 2026</span><div class="links"><a href="main.pdf">Full paper</a><a href="https://doi.org/10.5281/zenodo.25128457">Software DOI</a><a href="https://github.com/shengjianqi/ProposalVerificationProtocol">GitHub</a></div></footer>
+</main>
+<script>
+const traces={3:['111','The final two bits cannot overturn the majority. Check both sites if necessary. Detection probability in this group is 50%.'],4:['1011','One slot remains. A random site is affected with probability 1/2, and detection there succeeds half the time. The chance of detection is 25%.'],5:['10101','After four trials the vote is tied. The fifth bit decides the majority, leaving no room for a check. The chance of detection is 0%.']};
+function show(n){
+ const [bits,text]=traces[n];
+ const row=document.getElementById('path');
+ row.replaceChildren();
+ for(let i=0;i<5;i++){
+  const item=document.createElement('div'),value=document.createElement('b'),label=document.createElement('span');
+  item.className='cell'+(i>=n?' audit':'');
+  value.textContent=i<n?bits[i]:'?';
+  label.textContent=i<n?'bit':'test';
+  item.append(value,label);row.append(item)
+ }
+ document.getElementById('explain').textContent=text;
+ for(const b of document.querySelectorAll('button')){
+  const active=Number(b.dataset.n)===n;
+  b.setAttribute('aria-pressed',String(active));
+  document.getElementById('r'+b.dataset.n).classList.toggle('current',active)
+ }
+ for(const i of [3,4])document.getElementById('part'+i).classList.toggle('active',n===i)
+}
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.n)));show(3);
+</script></body></html>

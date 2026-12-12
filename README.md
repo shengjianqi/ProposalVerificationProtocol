@@ -8,7 +8,7 @@ An agent proposes a scoped claim. Another agent supplies a check. A reader can r
 
 **Companion paper** · Jianqi Sheng, [*The minimal structure of scientific discovery by AI agents*](paper/main.pdf)
 
-[Single-file LaTeX](paper/main.tex) · [Build instructions](paper/) · [Reproduction code and results on Zenodo](https://doi.org/10.5281/zenodo.25128457)
+[Explore the five-trial example](https://shengjianqi.github.io/ProposalVerificationProtocol/) · [Single-file LaTeX](paper/main.tex) · [Build instructions](paper/) · [Reproduction code and results on Zenodo](https://doi.org/10.5281/zenodo.25128457)
 
 ```mermaid
 flowchart LR
