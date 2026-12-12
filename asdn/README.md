@@ -1,6 +1,6 @@
 # Autonomous Scientific Discovery Network
 
-This optional experiment asks whether predictive differences can select the next measurement without first registering a written claim. It runs independently of the PVP log format. The prototype has a fixed set of models, two possible measurements and synthetic outcomes. It uses no network service, external model or instrument.
+This optional experiment asks whether predictive differences can select the next measurement without first registering a written claim. It runs independently of the PVP log format. Each run uses a fixed set of models and synthetic outcomes. It uses no network service, external model or instrument.
 
 From the repository root run `python -m asdn.demo`. The JSON lists the prior weights, forecasts for outcome one, selection score, observed bit and posterior weights in each round.
 
@@ -15,6 +15,26 @@ Each entry is the probability of a one. The selector maximizes the weighted vari
 2. Y now scores 3/49, exceeding X at 3/98. After observing a synthetic one on Y, the weights are (3, 9, 1)/13. The demonstration ends after these two observations.
 
 The update assumes conditionally independent observations given the model and selected experiments. If no available experiment separates positive-weight models, the selector returns no plan. Agreement can reflect a shared modeling error. An observation assigned zero probability by every active model makes the update undefined and raises an error. The demonstration neither authenticates timestamps nor generates a new theory. Its JSON is a calculated trace, separate from the two PVP event types.
+
+## Record and replay a synthetic session
+
+Run from the repository root with fresh output paths. Each command prints the current status, remaining budget and next frozen plan. Keep each plan before supplying its observation.
+
+```sh
+python -m asdn.session start asdn/examples/menu.json run0.json
+python -m asdn.session observe run0.json run1.json --id s1 --experiment X --bit 0
+python -m asdn.session observe run1.json run2.json --id s2 --experiment Y --bit 1
+python -m asdn.session observe run2.json run3.json --id s3 --experiment Z --bit 1
+python -m asdn.session replay run3.json --extends run2.json
+```
+
+The [table](examples/menu.json) adds a scheduled control Z after two adaptive choices. All models assign probability zero to a one on Z. The last observation therefore costs one unit, has Brier loss one for every model and ends in `model_conflict` with no posterior. To test the alternative, repeat the last observation command with a new output path and `--bit 0`. That branch ends in `budget_exhausted` and retains weights (3, 9, 1)/13.
+
+For a custom `asdn.table.v1` file, keep the same fields and use UTF-8 JSON. Model order determines every vector. Identifiers use 1 to 64 ASCII letters, digits, underscores, periods or hyphens. Use quoted nonnegative fractions such as `"3/4"` or integers such as `"0"`, with up to 12 digits per component. Initial weights must sum to one. Costs are positive JSON integers and the budget is a nonnegative JSON integer.
+
+Each `schedule` entry fixes a measurement by name or uses `null` for greedy choice among affordable measurements. After the list ends, selection stays greedy. With no affordable action the session stops. If only an alternative action is affordable at a scheduled step, the session stops with `schedule_unaffordable`. A greedy step with only zero scores stops immediately with `no_disagreement`, even if a later control was planned.
+
+Each `asdn.run.v1` file includes the table, completed rounds and pending plan. The per-model Brier loss is (forecast probability of one − observed bit)². Replay recomputes every derived field. It rejects repeated observation IDs, mismatched actions and outcomes after a stop. Output files are created exclusively. Keep a trusted earlier run separately and use `--extends` to compare its table and completed rounds. The same inputs determine its pending plan. Replay alone cannot detect a consistently regenerated history, verify the time of a forecast, authenticate an observation or identify reused data given a fresh ID. Use small tables and short runs because exact fractions grow with the history.
 
 ## What if all three models make the same mistake?
 
