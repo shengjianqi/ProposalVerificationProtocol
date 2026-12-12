@@ -25,4 +25,8 @@ The [first snapshot run](https://github.com/shengjianqi/ProposalVerificationProt
 
 The [snapshot rerun](https://github.com/shengjianqi/ProposalVerificationProtocol/actions/runs/48970964200) passed all three jobs. The record builder was then tested in a clean export. All 11 reader and builder commands in the quick start completed. The averages example progressed from open to supported, disputed and challenged. Its remaining evidence was labeled as a report. Local Python 3.12 ran 29 tests with one symlink test skipped for lack of OS privileges. The three schema checks passed.
 
-Next, make the two agent skills usable from a separate workspace and verify installation, updates and removal without touching existing user skills.
+## Experimental model selection
+
+The optional [ASDN prototype](asdn/) uses competing binary forecasts to choose measurements. Five [tests](test_asdn.py) cover adaptive selection, cost, frozen predictions, indistinguishable models, impossible observations and invalid menus. The synthetic run selected X and then Y. The local suite ran 34 tests with one Windows symlink test skipped. The three schema checks passed. These tests do not establish scientific discovery or a performance advantage.
+
+Next, compare selection policies under a common budget and test shared model errors. Keep PVP integration separate from the experiment. Skill installation, upgrades and removal in isolated workspaces remain open.

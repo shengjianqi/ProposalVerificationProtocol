@@ -79,6 +79,8 @@ Both commands print the same JSON receipt. It records the Git commit, log path, 
 
 ## Resources
 
+The optional [ASDN experiment](asdn/) selects measurements from competing forecasts without requiring a written claim. Run `python -m asdn.demo` to inspect a synthetic two-round update. The PVP log format remains unchanged.
+
 | Resource | Use |
 | --- | --- |
 | [Agent guide](AGENTS.md) | Interpret records and describe uncertainty |
