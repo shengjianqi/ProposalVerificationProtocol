@@ -29,8 +29,11 @@ def fields(items):
 
 
 def read(path):
-    return json.loads(Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=fields,
-                      parse_constant=lambda x: require(False, f"invalid number: {x}"))
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=fields,
+                          parse_constant=lambda x: require(False, f"invalid number: {x}"))
+    except RecursionError as exc:
+        raise ValueError("JSON nesting exceeds reader limit") from exc
 
 
 def gain(claim, evidence):
@@ -101,17 +104,36 @@ def replay(records):
     return trace
 
 
+def replay_extension(records, baseline_path):
+    """Compare validated events, including evidence omitted from the trace."""
+    try:
+        baseline = read(baseline_path)
+        replay(baseline)
+    except (ValueError, OSError) as exc:
+        raise ValueError(f"invalid baseline: {exc}") from exc
+    trace = replay(records)
+    require(len(records) >= len(baseline), "candidate shorter than baseline")
+    for i, event in enumerate(baseline, 1):
+        require(records[i - 1] == event, f"changed event {i} in committed prefix")
+    return trace
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", help="JSON event array")
-    parser.add_argument("--at", type=int, help="read the first N events")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--at", type=int, help="read the first N events")
+    mode.add_argument("--extends", metavar="BASELINE",
+                      help="require a valid log preserving every baseline event")
     args = parser.parse_args()
     try:
         events = read(args.log)
         if args.at is not None:
             require(isinstance(events, list) and 0 <= args.at <= len(events), "invalid prefix")
             events = events[:args.at]
-        print(json.dumps(replay(events), indent=2))
+        trace = (replay_extension(events, args.extends)
+                 if args.extends is not None else replay(events))
+        print(json.dumps(trace, indent=2))
     except (ValueError, OSError) as exc:
         print(f"invalid log: {exc}", file=sys.stderr)
         return 2

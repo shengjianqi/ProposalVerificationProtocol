@@ -36,6 +36,16 @@ The claim is that a GHZ block always gives more local phase information than equ
 
 The checker calculates each ratio from the witness. It cannot certify an instrument or infer that the noise model holds in a lab. [Inspect the assumptions](PROTOCOL.md#phase-estimation).
 
+## Check that earlier evidence survived
+
+The [earlier log](examples/phase-start.json) ends with the favorable case. Compare it with the log containing the counterexample.
+
+```sh
+python pvp.py examples/phase.json --extends examples/phase-start.json
+```
+
+Expect a final state of `challenged` and gain `18/25`. Reversing the two paths rejects the truncated history with exit code 2. The comparison checks even a change to the original scope that would leave the displayed trace identical. Use a [trusted baseline](PROTOCOL.md#checking-an-extension) for your own records.
+
 ## Start a record
 
 Copy [the starter log](template/log.json) into your own working directory. Give each event a unique ID. Append new evidence and keep previous observations intact. The [protocol](PROTOCOL.md) defines the record and replay rules. A result marked `reported_only` comes from a declaration that the program has not independently checked.
@@ -47,6 +57,7 @@ Copy [the starter log](template/log.json) into your own working directory. Give 
 | [Verify a claim](skills/verify-claim/SKILL.md) | Run a check and preserve negative or inconclusive outcomes |
 | [Reference implementation](pvp.py) | Replay a whole log or a prefix as JSON |
 | [Tests](test_pvp.py) | Check conflicts, withdrawals and invalid records |
+| [Engineering checks](ENGINEERING.md) | Review tested capabilities, limitations and next steps |
 | [Contributing](CONTRIBUTING.md) | Suggest new methods with reproducible fixtures |
 
 The skill files are instructions for compatible coding agents. No plugin installation, account or network access is required for the example.

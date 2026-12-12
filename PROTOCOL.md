@@ -6,7 +6,15 @@ Draft 0.1.0 defines an ordered UTF-8 JSON array. The protocol version is pinned 
 
 Each event has a unique string `id` within the log. All strings are nonempty and have no surrounding whitespace. Duplicate fields, unknown fields, missing fields, invalid types, and references to later records are errors. The reader never runs instructions or retrieves URLs from a record. An empty log is valid.
 
-Treat a committed prefix as immutable. For corrections append a new proposal with a fresh ID or a verification withdrawing a specific check. A Git diff can reveal prefix edits. The program does not enforce append-only storage.
+Treat a committed prefix as immutable. For corrections append a new proposal with a fresh ID or a verification withdrawing a specific check.
+
+### Checking an extension
+
+Run `python pvp.py CANDIDATE --extends BASELINE` with a trusted copy of the earlier array. Both files must pass full replay. The candidate must contain at least as many events as the baseline and match every earlier event in order, including all evidence and metadata. Equality is over parsed values. JSON object key order, equivalent string escapes and indentation may differ. Array order and decoded string content must agree exactly. An unchanged log passes, as does any valid extension of an empty log.
+
+On success the reader prints the full candidate trace and exits 0. A failure exits 2 with a diagnostic on stderr and no trace. The historical view `--at N` cannot be combined with `--extends`. A historical view only checks event semantics through N, although the entire file must parse.
+
+The comparison detects edits relative to the supplied baseline. Anyone able to replace both files could change history undetected. Keep the baseline separately, for example at a previously reviewed Git commit. The reader neither authenticates authors nor prevents writes.
 
 ## Propose
 

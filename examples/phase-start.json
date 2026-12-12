@@ -1,0 +1,12 @@
+[
+  {
+    "op": "propose", "id": "gain", "predicate": "ghz.uniform_gain.v1",
+    "scope": "Equal probe count, independent dephasing, local quadrature readout",
+    "challenge": "Find N >= 2 and 0 < v <= 1 giving G <= 1."
+  },
+  {
+    "op": "verify", "id": "ideal", "target": "gain",
+    "method": "ghz.witness.v1",
+    "evidence": {"N": 2, "numerator": 1, "denominator": 1}
+  }
+]
