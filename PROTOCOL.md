@@ -22,6 +22,29 @@ On success the reader prints the full candidate trace and exits 0. A failure exi
 
 The comparison detects edits relative to the supplied baseline. Anyone able to replace both files could change history undetected. Keep the baseline separately, for example at a previously reviewed Git commit. The reader neither authenticates authors nor prevents writes.
 
+## Snapshot receipts
+
+A receipt describes an entire log at a selected Git commit. It is a separate JSON file and never enters the event array. Use Git and a local checkout containing the commit and its objects. The caller supplies the log path relative to the checkout root and selects a trusted commit independently. The default is HEAD. For older revisions use `--revision` followed by a full lowercase commit ID. A shallow clone may lack that revision. Neither command downloads missing objects.
+
+- `python snapshot.py create LOG RECEIPT` replays the committed blob and the working file. Creation requires the same parsed events in both files. The output path must be new.
+- `python snapshot.py verify LOG RECEIPT` recomputes the receipt from the selected commit and requires an exact field match. The current working file must replay successfully and retain the entire committed prefix. Later valid events are allowed. The receipt covers only the committed events at the selected revision.
+
+Both commands print a JSON object and exit 0 on success. An error exits 2 without a receipt on stdout. The verifier never takes a Git revision, filename or command from the receipt.
+
+| Field | Definition |
+| --- | --- |
+| `format` | Literal `pvp.snapshot.v1` |
+| `protocol_version` | Reader protocol version, currently `0.1.0` |
+| `commit` | Full commit ID in the selected local repository |
+| `path` | Slash-separated path from the Git root |
+| `events` | Integer length of the committed array |
+| `source_sha256` | Lowercase SHA-256 of the unmodified Git blob, including any original whitespace |
+| `trace_sha256` | Lowercase SHA-256 of the ordered replay result encoded as described below |
+
+The trace encoding is the ASCII byte string returned by Python's `json.dumps(trace, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False).encode("ascii")`. There is no final newline. For the three events in `examples/phase.json` at commit `da51e3a09aa0e0ab9ba4f5e0a6e2291a5e101daf`, the trace digest is `36a22a244c3dc20a2c95ceadf54ffe3f456bfbd1c2d45e376a047f28c502e733`. The source digest additionally covers data omitted by replay, such as scope and external report text.
+
+Obtain the repository and expected commit from a trusted source. A receipt provides no signature, approval or guarantee that a claim is true. Verify the reader separately when its provenance matters.
+
 ## Propose
 
 Supply exactly `op` set to `propose`, `id`, `predicate`, `scope`, and `challenge` as strings. The predicate identifies a proposition. Scope describes assumptions, units, resources and quantifiers. Challenge describes evidence that could undermine it. For a built-in predicate, its registered meaning controls. The scope and challenge are explanatory metadata and cannot redefine the predicate. Use a different identifier for a different proposition.

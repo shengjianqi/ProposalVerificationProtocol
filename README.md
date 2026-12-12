@@ -46,6 +46,17 @@ python pvp.py examples/phase.json --extends examples/phase-start.json
 
 Expect a final state of `challenged` and gain `18/25`. Reversing the two paths rejects the truncated history with exit code 2. The comparison checks even a change to the original scope that would leave the displayed trace identical. Use a [trusted baseline](PROTOCOL.md#checking-an-extension) for your own records.
 
+## Cite and verify a snapshot
+
+In a Git checkout, run these commands from its root with a new receipt filename.
+
+```sh
+python snapshot.py create examples/phase.json phase.snapshot.json
+python snapshot.py verify examples/phase.json phase.snapshot.json
+```
+
+Both commands print the same JSON receipt. It records the Git commit, log path, protocol version, event count and SHA-256 digests of the committed bytes and replay result. Save the commit ID independently. After new events are committed, verify the old receipt with `--revision` and that full ID. A matching receipt checks reproducibility relative to the selected commit. It cannot establish the author's identity or validate a reported observation. See [snapshot semantics](PROTOCOL.md#snapshot-receipts).
+
 ## Start a record
 
 Copy [the starter log](template/log.json) into your own working directory. Give each event a unique ID. Append new evidence and keep previous observations intact. The [protocol](PROTOCOL.md) defines the record and replay rules. A result marked `reported_only` comes from a declaration that the program has not independently checked.

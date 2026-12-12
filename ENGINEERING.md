@@ -7,7 +7,7 @@ The reference is [APP 1.1.0 at caa9b4b](https://github.com/LionSR/AgenticPublica
 | Versioned protocol and repository layout | [Draft 0.1.0](PROTOCOL.md), [schema](schemas/pvp-0.1.0.schema.json), `python pvp.py --version` | Preserve existing fixtures and test migration before any incompatible version |
 | Preparation and reader workflows | [Template](template/log.json), [agent guide](AGENTS.md) and two local skills | Exercise initialization, proposal, verification and reuse from a fresh checkout |
 | Reproduction and validation | [CI workflow](.github/workflows/check.yml), `python -m unittest -v` and [computed witness](examples/phase.json) | Independently exercise conflicts and withdrawals end to end |
-| Traceable publication manifest | `python pvp.py examples/phase.json --extends examples/phase-start.json` checks event continuity | Bind snapshots to version, digest and source revision. A baseline file alone does not prove origin |
+| Traceable publication manifest | [Snapshot receipts](PROTOCOL.md#snapshot-receipts) bind a committed log and its replay to two digests. [Tests](test_snapshot.py) cover changes after publication | Integrate receipts into release checks. Origin and authorship require independent trust |
 | Agent installation and updates | [Local skill files](skills/) | Verify install and update paths in isolated Codex and Claude Code environments |
 | Release preparation and review | [Contribution guidance](CONTRIBUTING.md) | Establish a reproducible release checklist and document reuse permissions when decided by the owner |
 
@@ -19,4 +19,6 @@ The [schema checks](check_schema.py) passed with Python 3.12 and jsonschema 4.25
 
 The reader suite also passed locally on Python 3.14. All six check commands in the workflow passed on a clean Git export of `e4ff590` using an isolated Python 3.12 environment with the schema dependency installed. Check the [Actions runs](https://github.com/shengjianqi/ProposalVerificationProtocol/actions/workflows/check.yml) for hosted results by commit.
 
-Next, bind replay snapshots to the protocol version, source revision and event contents.
+The [first hosted run](https://github.com/shengjianqi/ProposalVerificationProtocol/actions/runs/48969800322) passed on Linux with Python 3.9 and 3.14 and on Windows with Python 3.12. A local receipt for `examples/phase.json` at `da51e3a` reproduced the three-event trace. The reader still runs without Git. Snapshot creation, verification and their integration tests require Git.
+
+Next, exercise a complete workflow from an empty log through independent reuse, including disputes and withdrawals.

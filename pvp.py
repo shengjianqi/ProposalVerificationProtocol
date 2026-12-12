@@ -32,8 +32,12 @@ def fields(items):
 
 
 def read(path):
+    return decode(Path(path).read_bytes())
+
+
+def decode(data):
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=fields,
+        return json.loads(data.decode("utf-8-sig"), object_pairs_hook=fields,
                           parse_constant=lambda x: require(False, f"invalid number: {x}"))
     except RecursionError as exc:
         raise ValueError("JSON nesting exceeds reader limit") from exc
@@ -114,6 +118,11 @@ def replay_extension(records, baseline_path):
         replay(baseline)
     except (ValueError, OSError) as exc:
         raise ValueError(f"invalid baseline: {exc}") from exc
+    return compare_prefix(records, baseline)
+
+
+def compare_prefix(records, baseline):
+    """Replay the candidate and compare it with an already validated baseline."""
     trace = replay(records)
     require(len(records) >= len(baseline), "candidate shorter than baseline")
     for i, event in enumerate(baseline, 1):
