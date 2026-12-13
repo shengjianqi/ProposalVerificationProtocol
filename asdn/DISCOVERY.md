@@ -125,6 +125,28 @@ assert account["predicted"] == 2 and account["strict_replay"] is None
 
 Only the first arrival counts. A later correction cannot replace malformed JSON or a refusal. A late first arrival counts as late even if malformed. An explicit abstention, a malformed or late response and an empty closed log use the predeclared fallback with separate status codes. Report prediction coverage alongside any comparison of effective forecasts. Only valid predictions and explicit abstentions enter strict replay. Missing logs, altered commitments, incompatible bindings or invalid delivery times raise errors. Preserve affected tasks in the study ledger and investigate custody before inference. The hashes cannot prove arrival order or completeness. [Tests](../test_attempts.py) exercise retries, time limits and custody failures.
 
+## Separate system performance from submitted predictions
+
+[scoring.score](scoring.py) replays the attempt logs and binds one later reading to the issue, series, target interval and unit. The following example continues the synthetic attempt audit. Use a separate custodian to verify availability, provenance, the adjudication version and independently archived commitments. The target must stay outside the input ledger.
+
+```python
+from asdn.scoring import score
+
+target = dict(issue_sha256=issued, series="site-A", unit="degC", value="1.5",
+              start=request["target_start"], end=request["target_end"],
+              available="2025-01-07T00:00:00Z", source_sha256="d"*64)
+scored = score(request, ledger, manifest, logs, issue_hash=issued,
+               first_hashes=first, trace_hashes=closed, outcome=target)
+assert scored["submitted_gaps"]["agent_change"] is None
+assert scored["submitted_gaps"]["augmented_difference"] == "1"
+```
+
+System margins use the predeclared fallback and the three absolute-error comparisons below. A submitted gap is the absolute difference between two actual predictions. It is null if either prediction was absent, even if both fallback values are known. A nonzero gap can be too small to matter or already reproduced by another reference.
+
+For sensitivity analysis, allow each absent forecast to take any real value independently. Its possible absolute errors then span zero to infinity. Each margin is a signed sum of errors plus a constant. Set missing errors to zero at a finite bound. A missing term with negative sign makes the lower bound unbounded, and a positive sign makes the upper bound unbounded. A null endpoint in `completion_bounds` marks that side as unbounded. These are mathematical ranges over hypothetical completions, not confidence intervals. A missing outcome cannot be replaced by a missing forecast. Record missing outcomes separately.
+
+In the [tests](../test_scoring.py) both methods predict 3 locally and 5 with extra information. For an outcome of 5, losing just the fixed augmented reply and substituting 15.375 makes all three system margins positive. No different augmented forecast was submitted. Report coverage and retain the original denominator before interpreting any system advantage.
+
 ## Compare fixed forecasts on the same history
 
 [lagged.predict](lagged.py) takes the first output of `prepare` for one local series and optionally one external series. Each must contain exactly 34 consecutive periods of the same duration as the target. The latest observation ends three periods before the target ends. For a daily target starting 12 hours after the cutoff, the most recent input ends 36 hours before the cutoff. Prepare just the planned windows and keep missing records missing. The caller must verify the two series use the same physical quantity and scale.
