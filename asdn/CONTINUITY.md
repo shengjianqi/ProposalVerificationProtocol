@@ -76,6 +76,6 @@ The custodian must keep the latest accepted head separately, supply trusted publ
 
 The packaged reader replayed all 12 local solar events at head `045663c58bb3b840fb0f3d5f4be1a8e5c50f78299044f5cbf1d55ac5133a0d44`. Its handoff matched the study's saved SHA-256 digest `d01313e4d081e561cf05cb4065fd40664044e0839267225c0689d649520cf7a0`. These identifiers document a local consistency check. Readers can reproduce the numerical comparisons and test the software independently. Authenticating the original exchanges would require additional records.
 
-## The next test
+## Follow-up
 
-We plan to freeze a proposed strategy before choosing a new project. We will compare an agent starting fresh, one with the prior record and one with that same record plus the strategy. We will track whether the rule applies, whether it changes a decision, and which errors it introduces or prevents. No advantage from strategy transfer, human labor savings, or independent validation has been established.
+We subsequently compared a fresh start, access to the prior record and access to that record plus a frozen strategy. We also [tested when new measurements changed a successor's plan](SUCCESSION.md). These studies have yet to establish a benefit from transferring a strategy, human labor savings or independent validation.

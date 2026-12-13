@@ -14,6 +14,8 @@ The 13 December manuscript compares decisions made with and without evidence fro
 
 ## From one investigator to the next
 
+**[When evidence changes the next observation](asdn/SUCCESSION.md)** compares plans recorded before and after access to measurements in three physics studies. One successor moved its entire observation window. None of the three studies established that the new evidence prompted a new physical question. Run `python -m asdn.succession_demo` to inspect a synthetic handoff and recompute the geomagnetic counts.
+
 **14 December 2026 · [Research update and reproducible checks](asdn/CONTINUITY.md).** A fresh GPT agent inherited a tidal study, tested a new prediction and stopped when the remaining hours could not support a second disjoint test. In a solar study, a successor correctly retained two local results but missed how selecting extreme peaks could favor one interpolation rule.
 
 In the [earlier optical study](asdn/RESEARCH.md), a coordinator rewrote the handoff. The new [inquiry journal](asdn/inquiry.py) generates the record from saved events and releases requested observations only after a commitment. The coordinator still chose sources and relayed messages. These development studies predate any independent test of sustained autonomy or strategy improvement. They are separate from the working paper.
