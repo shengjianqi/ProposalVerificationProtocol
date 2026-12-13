@@ -149,7 +149,7 @@ In the [tests](../test_scoring.py) both methods predict 3 locally and 5 with ext
 
 ## Compare fixed forecasts on the same history
 
-[lagged.predict](lagged.py) takes the first output of `prepare` for one local series and optionally one external series. Each must contain exactly 34 consecutive periods of the same duration as the target. The latest observation ends three periods before the target ends. For a daily target starting 12 hours after the cutoff, the most recent input ends 36 hours before the cutoff. Prepare just the planned windows and keep missing records missing. The caller must verify the two series use the same physical quantity and scale.
+[lagged.predict](lagged.py) takes the first output of `prepare` for one local series and optionally one external series. By default each must contain exactly 34 consecutive periods of the same duration as the target. The latest observation ends three periods before the target ends. For a daily target starting 12 hours after the cutoff, the most recent input ends 36 hours before the cutoff. Prepare just the planned windows and keep missing records missing. The caller must verify the two series use the same physical quantity and scale.
 
 The fixed references are persistence and direct ridge regression. For levels L indexed from 0 to 33, fit the three-step change L[i+3] − L[i] at origins i = 1 through 30. Predictors are the last local change at i and, in the augmented fit, the last external change at i. Minimize the sum of squared errors plus 0.1 times the sum over slopes of squared slope times the centered predictor sum of squares. The intercept is free. Drop constant predictors. At origin 33 add the fitted change to L[33]. The 30 overlapping training rows do not constitute independent evaluation cases.
 
@@ -177,6 +177,28 @@ assert out["directional"] - out["local_ridge"] == 0.5
 ```
 
 This counterexample limits the interpretation of the rule. An adjustment cannot establish a positive forward association or identify transport. These are fixed software controls. Their skill relative to domain methods and agents requires independent testing. See [the tests](../test_lagged.py) for the release boundary, collinearity and missing observations.
+
+### When the two series arrive at different times
+
+For a **new** study, fix a permitted range of integer horizons before inspecting the archive. A custodian may call `lagged.common_window` with the full as-of ledger. The horizon h counts periods between the last input end and the target end. After applying the release and withdrawal rules in `prepare`, select the smallest permitted h with both series present. Reject misaligned intervals. Require consecutive input ends at distances h through 2h + 30 inclusive for both series. A gap at that point stops the attempt even if an older complete window exists. Log both failures (`no_common_end` or `incomplete_history`) and successes.
+
+For example, if the newest common observation ends eight periods before the target ends, use 39 levels. At each of 30 origins i = 1 through 30, fit L[i+8] − L[i]. Forecast from origin 38. In general use h in both the direct regression and the two lag correlations and forecast from origin 30 + h. The final change at the forecast origin still spans one period.
+
+```python
+from asdn import evidence, lagged
+
+def fixed_controls(request, ledger):
+    rows, audit = lagged.common_window(request, ledger, min_horizon=3, max_horizon=8)
+    if rows is None:
+        return None, audit
+    controls = []
+    for external in (False, True):
+        view, _ = evidence.prepare(request, rows, external=external)
+        controls.append(lagged.predict(view, horizon=audit["horizon"]))
+    return controls, audit
+```
+
+Keep the full ledger and audit private. Commit the horizon bounds, input snapshot and selection before issuing packets. Use the selected rows for every arm and replay. Local runners receive only their restricted view. This tests additional readings given a shared observation window. External availability can affect the chosen origin, so the comparison says nothing about the best forecast possible with all recent local data. Report coverage and losses by horizon. The code cannot certify when a record first became public.
 
 ## Can one outcome support all three comparisons?
 

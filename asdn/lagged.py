@@ -1,9 +1,9 @@
-"""Fixed three-step forecasts for aligned scalar histories. No target labels."""
+"""Direct multi-step forecasts for aligned scalar histories. No target labels."""
 
 from fractions import Fraction
 from math import isfinite, sqrt
 
-from .evidence import _fields, _name, _require
+from .evidence import _fields, _gap, _name, _require, _utc, prepare
 
 
 def _finite(value):
@@ -15,7 +15,7 @@ def _finite(value):
     return result
 
 
-def _history(rows, period, age):
+def _history(rows, period, age, horizon):
     _require(type(rows) is list, "expected a list of observations")
     values = {}
     for row in rows:
@@ -27,7 +27,9 @@ def _history(rows, period, age):
         if end in values or duration != period:
             return None
         values[end] = Fraction(str(v))
-    ages = [age + i * period for i in range(33, -1, -1)]
+    if len(values) != 31 + horizon:
+        return None
+    ages = [age + i * period for i in range(30 + horizon, -1, -1)]
     if set(values) != set(ages):
         return None
     return [values[t] for t in ages]
@@ -55,11 +57,11 @@ def _correlation(x, y):
     return (-1 if cross < 0 else 1) * sqrt(cross * cross / norm2)
 
 
-def _ridge(local, external=None):
-    # Direct three-step change. Each feature is the change at the origin.
-    y, intercept = _center([b - a for a, b in zip(local[1:-3], local[4:])])
+def _ridge(local, horizon, external=None):
+    # Direct horizon-step change. Each feature is the change at the origin.
+    y, intercept = _center([b - a for a, b in zip(local[1:-horizon], local[horizon+1:])])
     dl = _diff(local)
-    x, mx = _center(dl[:-3])
+    x, mx = _center(dl[:-horizon])
     xx, xy = _dot(x, x), _dot(x, y)
     # Penalize each slope by its column sum of squares / 10.
     # Eliminate constant columns, including a missing external predictor.
@@ -67,7 +69,7 @@ def _ridge(local, external=None):
         z, dz = [0] * len(x), 0
     else:
         dx = _diff(external)
-        z, mz = _center(dx[:-3])
+        z, mz = _center(dx[:-horizon])
         dz = dx[-1] - mz
     zz, zy, xz = _dot(z, z), _dot(z, y), _dot(x, z)
     a, b = xx * Fraction(11, 10), zz * Fraction(11, 10)
@@ -79,34 +81,35 @@ def _ridge(local, external=None):
     return local[-1] + intercept + u * (dl[-1] - mx) + v * dz
 
 
-def predict(view):
+def predict(view, *, horizon=3):
     """Use only a prepared local or augmented view. Null predictions abstain."""
     _fields(view, "unit target_duration_s target_offset_s series")
     _name(view["unit"])
     period, offset = view["target_duration_s"], view["target_offset_s"]
     _require(type(period) is int and period > 0, "invalid period")
-    _require(type(offset) is int and 0 <= offset <= 2 * period, "invalid lead")
+    _require(type(horizon) is int and horizon >= 1, "invalid horizon")
+    _require(type(offset) is int and 0 <= offset <= (horizon - 1) * period, "invalid lead")
     series = view["series"]
     _require(type(series) is dict and set(series) in ({"s0"}, {"s0", "s1"}),
              "expected one local and at most one external series")
-    age = 2 * period - offset
+    age = (horizon - 1) * period - offset
     out = dict(unit=view["unit"], persistence=None, local_ridge=None,
                augmented_ridge=None, forward=None, reverse=None,
                directional=None, forward_only=None)
-    local = _history(series["s0"], period, age)
+    local = _history(series["s0"], period, age, horizon)
     if local is None:
         return dict(out, status="local_window_unavailable")
-    base = _finite(_ridge(local))
+    base = _finite(_ridge(local, horizon))
     out.update(persistence=_finite(local[-1]), local_ridge=base)
     if "s1" not in series:
         return dict(out, status="local_only")
-    external = _history(series["s1"], period, age)
+    external = _history(series["s1"], period, age, horizon)
     if external is None:
         return dict(out, status="external_window_unavailable")
-    out["augmented_ridge"] = _finite(_ridge(local, external))
+    out["augmented_ridge"] = _finite(_ridge(local, horizon, external))
     dl, dx = _diff(local), _diff(external)
-    f = _correlation(dx[:-3], dl[3:])
-    r = _correlation(dl[:-3], dx[3:])
+    f = _correlation(dx[:-horizon], dl[horizon:])
+    r = _correlation(dl[:-horizon], dx[horizon:])
     out.update(forward=f, reverse=r)
     if f is None or r is None:
         return dict(out, status="undefined_correlation")
@@ -116,3 +119,42 @@ def predict(view):
     _require(isfinite(out["directional"]) and isfinite(out["forward_only"]),
              "forecast overflow")
     return dict(out, status="complete")
+
+
+def common_window(request, ledger, *, min_horizon, max_horizon):
+    """Custodian only. Return a shared ledger and private audit, or None and audit."""
+    records = list(ledger)
+    view, receipt = prepare(request, records, external=True)
+    _require(len(request["local"]) == len(request["external"]) == 1,
+             "expected one local and one external series")
+    period = view["target_duration_s"]
+    _require(type(min_horizon) is int and type(max_horizon) is int
+             and 1 <= min_horizon <= max_horizon
+             and (min_horizon - 1) * period >= view["target_offset_s"],
+             "invalid horizon range")
+    target = _utc(request["target_end"])
+    by_step = {"s0": {}, "s1": {}}
+    for row in receipt["selected"]:
+        end = _utc(row["end"])
+        step, remainder = divmod(_gap(end, target), period)
+        _require(not remainder and _gap(_utc(row["start"]), end) == period,
+                 "unaligned series")
+        if not row["withdrawn"]:
+            by_step[row["alias"]][step] = (row["series"], row["end"], row["available"])
+    shared = by_step["s0"].keys() & by_step["s1"].keys()
+    h = min((k for k in shared if min_horizon <= k <= max_horizon), default=None)
+    audit = dict(min_horizon=min_horizon, max_horizon=max_horizon,
+                 horizon=h, receipt=receipt)
+    if h is None:
+        return None, dict(audit, status="no_common_end")
+    required = range(h, 2*h+31)
+    missing = {alias: sum(k not in series for k in required)
+               for alias, series in by_step.items()}
+    if any(missing.values()):
+        return None, dict(audit, status="incomplete_history", missing=missing)
+    keep = {series[k] for series in by_step.values() for k in required}
+    cutoff = _utc(request["as_of"])
+    selected = [row for row in records if row["series"] in request["local"] + request["external"]
+                and _utc(row["available"]) <= cutoff
+                and (row["series"], row["end"], row["available"]) in keep]
+    return selected, dict(audit, status="ready")

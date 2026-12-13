@@ -107,3 +107,87 @@ class TestLagged(unittest.TestCase):
         ledger[-1]["available"] = stamp(-11)
         self.assertEqual(run(True)["status"], "external_window_unavailable")
         self.assertEqual(run(False), local)
+
+
+class CommonWindowTests(unittest.TestCase):
+    def setUp(self):
+        def stamp(i):
+            return (datetime(2025, 1, 1) - timedelta(days=i)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        self.request = dict(local=["L"], external=["X"], unit="u",
+                            as_of=stamp(1.5), target_start=stamp(1), target_end=stamp(0))
+        self.rows = [dict(series=key, start=stamp(i+1), end=stamp(i), available=stamp(i),
+                          value=(46-i)**2, unit="u", source_sha256="a"*64)
+                     for key, newest in [("L", 3), ("X", 8)]
+                     for i in range(newest, 47)]
+        self.cutoff = stamp(1.5)
+        self.stamp = stamp
+
+    def window(self, low=3, high=8):
+        from asdn.lagged import common_window
+        return common_window(self.request, iter(self.rows), min_horizon=low, max_horizon=high)
+
+    def test_same_ends_and_direct_eight_step_fit(self):
+        self.rows.append(dict(series="X", available=self.request["target_start"]))
+        self.rows.reverse()
+        rows, audit = self.window()
+        self.assertEqual((audit["status"], audit["horizon"], len(rows)), ("ready", 8, 78))
+        a = prepare(self.request, rows, external=False)[0]
+        b = prepare(self.request, rows, external=True)[0]
+        self.assertEqual(a["series"]["s0"], b["series"]["s0"])
+        self.assertEqual(predict(a)["status"], "local_window_unavailable")
+        out = predict(b, horizon=8)
+        # y=8*x+72. Mean x=30, last x=75. Each slope is shrunk.
+        self.assertAlmostEqual(out["local_ridge"], 38**2 + 312 + 45*8/1.1)
+        self.assertAlmostEqual(out["augmented_ridge"], 38**2 + 312 + 45*8/1.05)
+        self.assertEqual(out["local_ridge"], predict(a, horizon=8)["local_ridge"])
+        self.assertEqual(out["persistence"], 38**2)
+
+    def test_cross_correlation_uses_actual_lag(self):
+        rows, _ = self.window()
+        for row in rows:
+            i = int(math.sqrt(row["value"]))
+            row["value"] = (i + (8 if row["series"] == "X" else 0))**3
+        out = predict(prepare(self.request, rows, external=True)[0], horizon=8)
+        self.assertEqual(out["forward"], 1)
+        self.assertLess(out["reverse"], 1)
+
+    def test_withdrawal_and_ceiling(self):
+        self.assertEqual(self.window(high=7)[1]["status"], "no_common_end")
+        self.rows.append(dict(self.rows[-39], available=self.cutoff, value=None))
+        self.assertEqual(self.window()[1]["status"], "no_common_end")
+
+    def test_no_search_for_better_window(self):
+        # A hole one step behind the joint origin. Older complete runs exist.
+        self.rows.append(dict(self.rows[-38], available=self.cutoff, value=None))
+        for key in ("L", "X"):
+            for i in range(47, 51):
+                self.rows.append(dict(self.rows[0], series=key, start=self.stamp(i+1),
+                                      end=self.stamp(i), available=self.stamp(i)))
+        self.assertEqual(self.window(low=10, high=10)[1]["status"], "ready")
+        rows, audit = self.window(high=10)
+        self.assertIsNone(rows)
+        self.assertEqual((audit["status"], audit["horizon"]), ("incomplete_history", 8))
+        self.assertEqual(audit["missing"], {"s0": 0, "s1": 1})
+
+    def test_latest_release_and_value_independent_selection(self):
+        revision = dict(self.rows[-39], available=self.cutoff, value=-100)
+        self.rows.append(revision)
+        rows, audit = self.window()
+        self.assertIn(revision, rows)
+        self.assertNotIn(self.rows[-40], rows)
+        self.assertEqual(len(rows), 78)
+        revision["value"] = 500
+        self.assertEqual(self.window()[1]["horizon"], audit["horizon"])
+
+    def test_bad_grid_and_horizons(self):
+        for h in [True, 0, 1, 1.5, "3"]:
+            with self.assertRaises(ValueError):
+                predict(history(range(34)), horizon=h)
+            with self.assertRaises(ValueError):
+                self.window(low=h)
+        with self.assertRaises(ValueError):
+            self.window(low=9)
+        self.rows[0]["start"] = self.rows[1]["start"]
+        with self.assertRaises(ValueError):
+            self.window()
