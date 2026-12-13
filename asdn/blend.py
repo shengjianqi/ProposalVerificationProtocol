@@ -70,3 +70,37 @@ def screen(rows, *, minimum_gain):
         per_target_max_gain=str(independent / total),
         can_exceed_minimum=bound > delta,
     )
+
+
+def compatible(rows, *, tolerance):
+    """Find all shared blends matching every point within an absolute tolerance."""
+    eps = _number(tolerance)
+    _require(eps >= 0, "negative tolerance")
+    # Reuse the existing forecast schema. Every row constrains the interval,
+    # irrespective of its positive weight in a mean-loss comparison.
+    validated = screen(rows, minimum_gain=0)
+    lo, hi = F(0), F(1)
+    lower_id = upper_id = None
+    single = None
+    for row in rows:
+        b, a, p = (_number(row[key]) for key in ("base", "alternative", "proposal"))
+        if a == b:
+            if abs(p - b) > eps and single is None:
+                single = row["id"]
+            continue
+        left, right = sorted(((p - b - eps) / (a - b), (p - b + eps) / (a - b)))
+        if (left > 1 or right < 0) and single is None:
+            single = row["id"]
+        if left > lo:
+            lo, lower_id = left, row["id"]
+        if right < hi:
+            hi, upper_id = right, row["id"]
+    witness = []
+    if single is not None:
+        witness = [single]
+    elif lo > hi:
+        witness = [lower_id, upper_id]
+    return dict(format="asdn.compatible.v1", rows_sha256=validated["rows_sha256"],
+                unit=validated["unit"], tolerance=str(eps),
+                coefficients=None if witness else [str(lo), str(hi)],
+                conflict=witness)

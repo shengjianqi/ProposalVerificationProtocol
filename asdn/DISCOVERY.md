@@ -285,6 +285,23 @@ For nonzero d = a − b the distance is |d| times the distance from α to (p −
 
 Supply positive weights, effective forecasts after declared fallbacks, and a nonnegative minimum as integers or decimal strings. Use one unit and a unique ID per distinct target. Retain abstentions and unavailable cases in a separate study ledger. Freeze the cohort, weights, rounding, endpoint rules and information access in advance. The returned interval describes coefficients closest to the submitted predictions. It is neither an uncertainty interval nor a trained comparator. The bound concerns an entire reference family and one absolute-loss contrast. It does not establish skill, replace the four-arm comparison or justify selecting cases after outcomes arrive.
 
+### Which tasks rule out a shared blend?
+
+[blend.compatible](blend.py) asks whether one coefficient in [0, 1] can reproduce **every** submitted point within a predeclared absolute tolerance. It uses the same input rows as the preceding example. Positive weights matter to the mean loss calculation above. Every row must pass this separate check regardless of its weight.
+
+```python
+from asdn.blend import compatible
+
+rows = [dict(id=str(i), unit="u", weight=1, base=0, alternative=1, proposal=i)
+        for i in (0, 1)]
+assert compatible(rows, tolerance="0.5")["coefficients"] == ["1/2", "1/2"]
+assert compatible(rows, tolerance="0.49")["conflict"] == ["1", "0"]
+```
+
+For base b, alternative a and prediction p, solve |b + t(a − b) − p| ≤ tolerance for t. Each task gives a closed interval, the full range or the empty set. Intersect all intervals with [0, 1]. A single impossible task supplies a witness. Otherwise an empty intersection has a two-task witness given by the largest lower bound and the smallest upper bound. Ties follow input order. A nonempty result gives the exact endpoints as rational strings.
+
+For a new task, map both endpoints through its blend and sort the two values. After expanding each side by the tolerance, any submission outside that interval rules out all previously compatible coefficients. Freeze the same two reference rules, the tolerance and the proposed procedure across tasks. A conflict concerns numerical reproducibility by that particular family. It establishes neither a new mechanism nor better accuracy. Keep the full task denominator when recording conflicts.
+
 ## Test a shared coefficient with two observations
 
 [contrast.plan](contrast.py) addresses a different question from the loss bound. Assume two future observations are jointly Gaussian with known conditional standard deviations and correlation. The null mean is b + λs, where b is the base vector, s is the alternative minus the base and λ is any shared real number. This includes every convex blend. The proposed mean p lies between the endpoints on each coordinate. Fix the two targets, predictions, noise and test size before observing either target.
