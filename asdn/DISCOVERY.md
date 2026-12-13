@@ -62,6 +62,41 @@ Use one variable per request. Supply exact UTC second timestamps for half-open i
 
 Only pass the first return value to a model. Its aliases follow request order with local series first. It contains relative times, durations, units and continuous readings. Keep the second return value with the data custodian. It records the request and view hashes, series IDs and selected source hashes. The caller must authenticate release times and source digests, check the units and prevent access to the ledger, receipts and target data. This adapter cannot enforce process isolation or prevent identification from distinctive values. [Tests](../test_evidence.py) cover withdrawals, later revisions and access arms.
 
+## Collect forecasts one runner at a time
+
+[packets.issue](packets.py) prepares one separately randomized ticket per arm. The custodian retains the manifest, source ledger, all assignment labels and the predeclared fallback. Deliver just one packet to each isolated runner. The target is the future value of the quantity for s0. The packet specifies the loss, time allowance and relative observation windows. Use a reviewed quantity name and unit without identifiers or answer hints. Even anonymized values can be recognizable.
+
+The example reuses the synthetic request and ledger above. One process plays all roles here solely to test the interface. The four forecasts below have no empirical significance.
+
+```python
+from asdn import packets
+from asdn.forecast import ARMS
+
+study = dict(task="trial-01", quantity="daily maximum temperature", budget_s=60,
+             minimum_gain="0.25", fallback="0.5",
+             methods={arm: "fixture-" + arm for arm in ARMS})
+jobs, manifest = packets.issue(request, ledger, study)
+issued = packets.fingerprint(manifest)
+returns, hashes = {}, {}
+for arm, point in zip(ARMS, [None, 1, 3, 2]):
+    job = jobs[arm]
+    reply = packets.respond(job, point=point, claim="Synthetic prediction",
+                            assumptions="The observation windows stay aligned.",
+                            challenge="Compare absolute error on the same target.",
+                            abstention_reason="Insufficient history" if point is None else None)
+    saved = packets.receive(manifest, arm, job, reply,
+                            started="2025-01-04T00:00:01Z", received="2025-01-04T00:01:01Z")
+    returns[arm] = saved
+    hashes[arm] = packets.fingerprint(saved)
+audit = packets.reconcile(request, ledger, manifest, returns,
+                          issue_hash=issued, return_hashes=hashes)
+assert audit["screen"]["abstentions"] == ["agent_local"]
+```
+
+Archive the issue fingerprint before dispatch and each return fingerprint at first receipt, independently of the files being checked. Use custodian UTC times. The clock starts at delivery, no earlier than the evidence cutoff. A return must be within the declared seconds and strictly before the target starts. Invalid or late returns fail validation. Retain them separately under the study's missing-response policy. An explicit null forecast requires a reason. The four-arm screen runs only on a complete set of valid returns.
+
+The checks bind content and detect swaps even between identical views. They cannot prove timestamps, authenticate runners, prevent retries or enforce equal compute, network restrictions and process isolation. Independent evaluation needs controls for all of these. Keep the original task, execution logs and first submissions with the custodian. See [tests](../test_packets.py) for changed sources, late revisions and altered predictions.
+
 ## Compare fixed forecasts on the same history
 
 [lagged.predict](lagged.py) takes the first output of `prepare` for one local series and optionally one external series. Each must contain exactly 34 consecutive periods of the same duration as the target. The latest observation ends three periods before the target ends. For a daily target starting 12 hours after the cutoff, the most recent input ends 36 hours before the cutoff. Prepare just the planned windows and keep missing records missing. The caller must verify the two series use the same physical quantity and scale.
