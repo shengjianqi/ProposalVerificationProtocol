@@ -1,6 +1,8 @@
-# Which observation would change the decision?
+# Sustained scientific discovery by AI agents
 
-The research goal is to test three capabilities across scientific fields. An agent should propose competing predictions, assess which differences can be resolved and select the next observation under a budget. After each observation the agent updates its predictions. A single field supplies a test of this approach. The research question stays the same when a particular proposal fails.
+The research goal is to test how much of a scientific investigation can proceed without continuing human direction. Given a broad question, permitted resources and a stopping rule, can an agent propose competing explanations, identify a discriminating observation, acquire evidence within budget and revise its knowledge? The first milestone is a follow-up question prompted by the evidence that the system goes on to test. The examples below exercise components of this process.
+
+The [research update](RESEARCH.md) follows one investigation across two GPT agents. It documents the forecasts, why the next question changed and which steps still required coordination. The runnable examples below use synthetic inputs and require no model.
 
 ## Run the example
 
@@ -348,9 +350,11 @@ Here the last target has identical forecasts under both endpoint rules. Its meas
 
 | Milestone | Required evidence |
 | --- | --- |
-| Generate proposals | Freeze early inputs and strong references. Record real agent submissions, including failures and abstentions. Identify at least one testable difference for each distinct proposal. |
-| Evaluate discrimination | Compare predicted resolution with independently adjudicated outcomes. Include difficult and indistinguishable tasks. Check sensitivity to measurement bias, dependence and model misspecification. |
-| Evaluate design | Compare fixed, classical adaptive and agent choices at matched information access, costs and error rates. Separate benefits of outside evidence from benefits of the decision method. |
-| Test transfer | Freeze the procedure before revealing an entire held-out field. Count independent studies, group shared instruments and report missing outcomes and failures. |
+| Complete a research cycle | Record who proposed each question, the competing predictions, the observation chosen, its cost, the independent check and the resulting revision. Preserve negative results, unresolved conflicts and requests for help. |
+| Sustain inquiry | Trace a new question to a specific finding, commit its predictions and run a fresh test. Compare runs with and without that finding. Track handoffs and any human decisions. |
+| Transfer an investigation | Give a fresh agent the saved state, data permissions, available tools and remaining budget. Test whether it can reconstruct an unresolved question and choose a defensible next action without a summary from the coordinator. |
+| Measure quality and labor | Compare human-led, fixed automated and agent-led workflows on matched tasks. Define quality floors and noninferiority margins in advance. Measure setup, supervision, repairs, review, compute and elapsed time, including failed runs. |
+| Attribute corrections | Compare a single agent, interacting agents and a centralized method with equivalent information and resources. Count both corrected and newly introduced errors. |
+| Test strategy transfer | Compare a reset system, a fixed policy with memory and an updated policy under matched conditions. Freeze the policy before testing it on new projects and a held-out field. |
 
-Current evidence is a software check on synthetic records. Open-ended theory generation, scientific novelty, an agent advantage and cross-field transfer remain unvalidated. Retrospective access to an archive cannot establish savings in laboratory time. The [working paper](../paper/main.pdf) is available separately.
+The [optical development run](RESEARCH.md) documents a mediated handoff on one historical dataset. Sustained autonomy, scientific novelty, labor savings and cross-field transfer remain unvalidated. A workflow could offer value at comparable scientific quality through lower human effort. That claim requires measured human baselines. The [working paper](../paper/main.pdf) describes the earlier theory.

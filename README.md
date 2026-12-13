@@ -1,6 +1,6 @@
 # Proposal Verification Protocol (PVP)
 
-**A research prototype for exchanging scientific claims and checking them without a manuscript.**
+**A research prototype for agents to propose, check and continue scientific work from a shared record.**
 
 Draft 0.1.0 · Python 3.9+ · Standard library only
 
@@ -10,11 +10,17 @@ An agent proposes a scoped claim. Another agent supplies a check. A reader can r
 
 Working paper · 13 December 2026 · [Supplementary analysis](paper/supplement.pdf) · [LaTeX sources and build instructions](paper/) · [Project website](https://shengjianqi.github.io/ProposalVerificationProtocol/)
 
-The new manuscript compares decisions made with and without evidence from another study. It examines an optical interference experiment, forecasts for eclipsing binaries and simulated signals. The [interactive five-trial example](https://shengjianqi.github.io/ProposalVerificationProtocol/#five-trials) and [Zenodo software archive](https://doi.org/10.5281/zenodo.25128457) accompany the earlier version.
+The 13 December manuscript compares decisions made with and without evidence from another study. It examines an optical interference experiment, forecasts for eclipsing binaries and simulated signals. The [interactive five-trial example](https://shengjianqi.github.io/ProposalVerificationProtocol/#five-trials) and [Zenodo software archive](https://doi.org/10.5281/zenodo.25128457) accompany the earlier version.
+
+## From one investigator to the next
+
+**14 December 2026 · [Read the research update and check the arithmetic](asdn/RESEARCH.md).** Two GPT agents explored one archived optical scan. A forecast missed by 131 counts. The first agent used that discrepancy to ask a new question about the other edge of the dip. A second agent received a structured record in a fresh context and chose a further test of reflection symmetry.
+
+The agents chose nine positions across three rounds. A coordinator selected the archive, relayed the observations and reformatted the handoff. The next experiment will test whether a successor can continue directly from the saved state. The working paper predates this development run.
 
 ## From a proposal to the next observation
 
-The [research plan](asdn/DISCOVERY.md) links three capabilities. An agent proposes competing predictions, checks which differences the available observations can resolve, then chooses a measurement under a budget. Each observation updates the next decision.
+The [research plan](asdn/DISCOVERY.md#research-plan) links three capabilities. An agent proposes competing predictions, checks which differences the available observations can resolve, then chooses a measurement under a budget. It revises the claim, records unresolved conflicts and decides whether another investigation is justified. A well-supported decision to stop is a valid outcome.
 
 [Run the synthetic example](asdn/DISCOVERY.md#run-the-example) with Python and the standard library. Two explanations agree on the original settings and disagree after an instrument swap. A fixed rule independently selects the same grouping as the submitted candidate. The example shows how to detect that tie before spending the observation budget.
 
