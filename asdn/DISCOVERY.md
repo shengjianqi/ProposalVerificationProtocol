@@ -97,6 +97,34 @@ Archive the issue fingerprint before dispatch and each return fingerprint at fir
 
 The checks bind content and detect swaps even between identical views. They cannot prove timestamps, authenticate runners, prevent retries or enforce equal compute, network restrictions and process isolation. Independent evaluation needs controls for all of these. Keep the original task, execution logs and first submissions with the custodian. See [tests](../test_packets.py) for changed sources, late revisions and altered predictions.
 
+## Retain the first response and account for missing predictions
+
+[attempts.audit](attempts.py) adds a separate accounting step to the packet example. Freeze this policy before dispatch. Record the first arrival digest immediately and the full trace digest at closure, in an independent archive. Preserve arrival order even within the same UTC second. Close strictly after the full time allowance and before the target starts. Reserve at least one whole second for closure after the deadline.
+
+```python
+import json
+from asdn.attempts import audit as audit_attempts
+
+logs, first, closed = {}, {}, {}
+for arm in ARMS:
+    saved = returns[arm]
+    arrivals = [dict(received=saved["received"], raw=json.dumps(saved["response"]))]
+    if arm == "fixed_local":
+        arrivals = []  # synthetic missing response
+    first[arm] = packets.fingerprint(arrivals[0]) if arrivals else None
+    logs[arm] = dict(issue_sha256=issued, packet_sha256=packets.fingerprint(jobs[arm]),
+                     started=saved["started"], closed="2025-01-04T00:01:05Z", arrivals=arrivals)
+    closed[arm] = packets.fingerprint(logs[arm])
+
+account = audit_attempts(request, ledger, manifest, logs, issue_hash=issued,
+                         first_hashes=first, trace_hashes=closed)
+assert account["arms"]["agent_local"]["status"] == "abstained"
+assert account["arms"]["fixed_local"]["status"] == "no_response"
+assert account["predicted"] == 2 and account["strict_replay"] is None
+```
+
+Only the first arrival counts. A later correction cannot replace malformed JSON or a refusal. A late first arrival counts as late even if malformed. An explicit abstention, a malformed or late response and an empty closed log use the predeclared fallback with separate status codes. Report prediction coverage alongside any comparison of effective forecasts. Only valid predictions and explicit abstentions enter strict replay. Missing logs, altered commitments, incompatible bindings or invalid delivery times raise errors. Preserve affected tasks in the study ledger and investigate custody before inference. The hashes cannot prove arrival order or completeness. [Tests](../test_attempts.py) exercise retries, time limits and custody failures.
+
 ## Compare fixed forecasts on the same history
 
 [lagged.predict](lagged.py) takes the first output of `prepare` for one local series and optionally one external series. Each must contain exactly 34 consecutive periods of the same duration as the target. The latest observation ends three periods before the target ends. For a daily target starting 12 hours after the cutoff, the most recent input ends 36 hours before the cutoff. Prepare just the planned windows and keep missing records missing. The caller must verify the two series use the same physical quantity and scale.
