@@ -14,9 +14,11 @@ The 13 December manuscript compares decisions made with and without evidence fro
 
 ## From one investigator to the next
 
-**14 December 2026 · [Read the research update and check the arithmetic](asdn/RESEARCH.md).** Two GPT agents explored one archived optical scan. A forecast missed by 131 counts. The first agent used that discrepancy to ask a new question about the other edge of the dip. A second agent received a structured record in a fresh context and chose a further test of reflection symmetry.
+**14 December 2026 · [Research update and reproducible checks](asdn/CONTINUITY.md).** A fresh GPT agent inherited a tidal study, tested a new prediction and stopped when the remaining hours could not support a second disjoint test. In a solar study, a successor correctly retained two local results but missed how selecting extreme peaks could favor one interpolation rule.
 
-The agents chose nine positions across three rounds. A coordinator selected the archive, relayed the observations and reformatted the handoff. The next experiment will test whether a successor can continue directly from the saved state. The working paper predates this development run.
+In the [earlier optical study](asdn/RESEARCH.md), a coordinator rewrote the handoff. The new [inquiry journal](asdn/inquiry.py) generates the record from saved events and releases requested observations only after a commitment. The coordinator still chose sources and relayed messages. These development studies predate any independent test of sustained autonomy or strategy improvement. They are separate from the working paper.
+
+Run the offline handoff and scoring tests with `python -m unittest -v test_inquiry test_solar_replay`. No data download or model access is needed for these tests.
 
 ## From a proposal to the next observation
 

@@ -2,7 +2,7 @@
 
 The research goal is to test how much of a scientific investigation can proceed without continuing human direction. Given a broad question, permitted resources and a stopping rule, can an agent propose competing explanations, identify a discriminating observation, acquire evidence within budget and revise its knowledge? The first milestone is a follow-up question prompted by the evidence that the system goes on to test. The examples below exercise components of this process.
 
-The [research update](RESEARCH.md) follows one investigation across two GPT agents. It documents the forecasts, why the next question changed and which steps still required coordination. The runnable examples below use synthetic inputs and require no model.
+The [optical study](RESEARCH.md) follows one investigation across two GPT agents. The [follow-up studies](CONTINUITY.md) examine what a successor retained, challenged or missed when a program generated the handoff. The runnable examples below use synthetic inputs and require no model.
 
 ## Run the example
 

@@ -2,6 +2,8 @@
 
 **Development report · 14 December 2026 · Jianqi Sheng**
 
+The [subsequent tide and solar studies](CONTINUITY.md) tested program-generated handoffs. This page preserves the original optical experiment and its proposed next steps.
+
 Can a second investigator pick up a scientific question after the first one leaves? In a development run on a public optical scan, two GPT agents asked three successive questions. Each committed forecasts before receiving the corresponding archived observations. A coordinator transferred the research state between agents. Direct, unattended handoff remains an open engineering and scientific question.
 
 ## What a research record should preserve
@@ -63,7 +65,7 @@ This reproduces the score calculation. It cannot verify when a prediction was ma
 
 **Data credit.** T. Faleo, F. Steinhauser, G. Weihs, S. Frick and R. Keil, [Supporting Data for the manuscript “Photonic hyperentanglement in polarisation and frequency via joint spectrum shaping”](https://doi.org/10.5281/zenodo.18833943), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We sorted the positions from the first two rows of the InterPair HOM / IndependentHOM scan, rescaled the coordinate, selected the queried positions and subtracted the two forecasts from the reported aggregate counts. The aggregate interpretation is provisional. Exposure and repeatability are unknown here. The replay cannot establish a physical mechanism, a precise center or a new discovery.
 
-## What would count as progress
+## Next steps proposed after the optical study
 
 **First, remove the coordinator's rewrite.** Give a fresh GPT agent the saved machine-readable state and permitted actions. Record exactly where intervention becomes necessary. Then let the agent choose among eligible public physics datasets. Keep failed attempts, unresolved results and justified stops. A run in which an agent only changes measurement positions should be distinguished from one that changes the scientific question.
 
