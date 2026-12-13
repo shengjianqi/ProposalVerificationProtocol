@@ -123,17 +123,27 @@ def predict(view, *, horizon=3):
 
 def common_window(request, ledger, *, min_horizon, max_horizon):
     """Custodian only. Return a shared ledger and private audit, or None and audit."""
+    return _window(request, ledger, min_horizon, max_horizon, True)
+
+
+def local_window(request, ledger, *, min_horizon, max_horizon):
+    """Choose the newest permitted local origin without inspecting external releases."""
+    return _window(request, ledger, min_horizon, max_horizon, False)
+
+
+def _window(request, ledger, min_horizon, max_horizon, external):
     records = list(ledger)
-    view, receipt = prepare(request, records, external=True)
-    _require(len(request["local"]) == len(request["external"]) == 1,
-             "expected one local and one external series")
+    view, receipt = prepare(request, records, external=external)
+    _require(len(request["local"]) == 1 and (not external or len(request["external"]) == 1),
+             "expected one local and, for a common window, one external series")
+    keys = request["local"] + (request["external"] if external else [])
     period = view["target_duration_s"]
     _require(type(min_horizon) is int and type(max_horizon) is int
              and 1 <= min_horizon <= max_horizon
              and (min_horizon - 1) * period >= view["target_offset_s"],
              "invalid horizon range")
     target = _utc(request["target_end"])
-    by_step = {"s0": {}, "s1": {}}
+    by_step = {alias: {} for alias in view["series"]}
     for row in receipt["selected"]:
         end = _utc(row["end"])
         step, remainder = divmod(_gap(end, target), period)
@@ -141,12 +151,12 @@ def common_window(request, ledger, *, min_horizon, max_horizon):
                  "unaligned series")
         if not row["withdrawn"]:
             by_step[row["alias"]][step] = (row["series"], row["end"], row["available"])
-    shared = by_step["s0"].keys() & by_step["s1"].keys()
+    shared = set.intersection(*(set(series) for series in by_step.values()))
     h = min((k for k in shared if min_horizon <= k <= max_horizon), default=None)
     audit = dict(min_horizon=min_horizon, max_horizon=max_horizon,
                  horizon=h, receipt=receipt)
     if h is None:
-        return None, dict(audit, status="no_common_end")
+        return None, dict(audit, status="no_common_end" if external else "no_local_end")
     required = range(h, 2*h+31)
     missing = {alias: sum(k not in series for k in required)
                for alias, series in by_step.items()}
@@ -154,7 +164,7 @@ def common_window(request, ledger, *, min_horizon, max_horizon):
         return None, dict(audit, status="incomplete_history", missing=missing)
     keep = {series[k] for series in by_step.values() for k in required}
     cutoff = _utc(request["as_of"])
-    selected = [row for row in records if row["series"] in request["local"] + request["external"]
+    selected = [row for row in records if row["series"] in keys
                 and _utc(row["available"]) <= cutoff
                 and (row["series"], row["end"], row["available"]) in keep]
     return selected, dict(audit, status="ready")

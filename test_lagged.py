@@ -191,3 +191,26 @@ class CommonWindowTests(unittest.TestCase):
         self.rows[0]["start"] = self.rows[1]["start"]
         with self.assertRaises(ValueError):
             self.window()
+
+    def test_unrestricted_local_ignores_external_payloads(self):
+        from asdn.lagged import local_window
+        bounds = dict(min_horizon=3, max_horizon=8)
+        rows, audit = local_window(self.request, self.rows, **bounds)
+        self.assertEqual((len(rows), audit["horizon"]), (34, 3))
+        self.assertEqual({r["series"] for r in rows}, {"L"})
+        view = prepare(self.request, rows, external=False)[0]
+        self.assertEqual(predict(view)["persistence"], 43**2)
+        self.assertEqual(self.window()[1]["horizon"], 8)
+        masked = [r if r["series"] == "L" else {"series": "X"} for r in self.rows]
+        self.assertEqual(local_window(self.request, iter(masked), **bounds), (rows, audit))
+
+    def test_local_gap_does_not_reselect_an_older_origin(self):
+        from asdn.lagged import local_window
+        self.rows.append(dict(self.rows[1], value=None, available=self.cutoff))
+        rows, audit = local_window(self.request, self.rows, min_horizon=3, max_horizon=8)
+        self.assertIsNone(rows)
+        self.assertEqual((audit["status"], audit["horizon"]), ("incomplete_history", 3))
+        self.assertEqual(self.window()[1]["status"], "ready")
+        rows, audit = local_window(self.request, [], min_horizon=3, max_horizon=8)
+        self.assertIsNone(rows)
+        self.assertEqual(audit["status"], "no_local_end")

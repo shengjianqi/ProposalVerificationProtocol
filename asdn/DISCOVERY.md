@@ -200,6 +200,21 @@ def fixed_controls(request, ledger):
 
 Keep the full ledger and audit private. Commit the horizon bounds, input snapshot and selection before issuing packets. Use the selected rows for every arm and replay. Local runners receive only their restricted view. This tests additional readings given a shared observation window. External availability can affect the chosen origin, so the comparison says nothing about the best forecast possible with all recent local data. Report coverage and losses by horizon. The code cannot certify when a record first became public.
 
+### What did matching the two histories cost?
+
+Also register a local reference using its own latest permitted origin. Run it on the original ledger even if the shared window fails. It ignores external releases. An absent local origin yields `no_local_end`, and a gap after selecting the origin yields `incomplete_history`. Apply the same prespecified abstention policy to every comparison.
+
+```python
+def recent_local(request, ledger):
+    rows, audit = lagged.local_window(request, ledger, min_horizon=3, max_horizon=8)
+    if rows is None:
+        return None, audit
+    view, _ = evidence.prepare(request, rows, external=False)
+    return lagged.predict(view, horizon=audit["horizon"]), audit
+```
+
+On the same targets let L be the loss of the local rule on the shared window, A the augmented loss and F the latest local loss. The gain over the latest local policy is F − A = (L − A) − (L − F). For losses 5, 3 and 1 respectively, adding readings improves the matched forecast by 2 but loses 2 to the latest local forecast. Changing the origin changes the training window too. The difference L − F measures the whole policy change. Record all three losses on the same denominator before aggregation.
+
 ## Can one outcome support all three comparisons?
 
 Before observing one continuous target, the custodian can use [forecast.screen](forecast.py) to check four locked point predictions. Use the same ledger and request as in the example above. In this synthetic software test the four predictions are supplied by hand. The arm names describe the intended experiment.
