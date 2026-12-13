@@ -122,6 +122,30 @@ The screen maximizes the smallest margin over every real target. Each difference
 
 Use integers or decimal strings for points, the nonnegative minimum gain and the predeclared local fallback. A null point records an abstention and uses the fallback. A positive joint margin establishes only mathematical possibility. The screen estimates neither statistical power nor observed improvement. Its result applies to a single target. Keep all attempts in a study and assess aggregate margins separately. View hashes check consistency with the provided inputs. Independent process isolation, matched budgets, commitment times and genuine agent provenance require separate controls. [Tests](../test_forecast.py) compare the exact calculation with an independent grid for 512 integer cases.
 
+## Can a single fixed blend reproduce the proposal?
+
+A proposed forecast may be a rescaling of an existing adjustment. For example, set the base b to the local ridge forecast and the alternative a to b plus the last external change. The directional rule above always lies between these two points. Each prediction can therefore be reproduced by some blend b + α(a − b), with 0 ≤ α ≤ 1. To test whether the rule does anything beyond constant shrinkage, require the **same** α on every target.
+
+[blend.screen](blend.py) uses a frozen group of forecasts before outcomes arrive. The two synthetic tasks below have identical endpoints. The proposal uses opposite endpoints. A separate coefficient can match each prediction, but no shared coefficient can match both.
+
+```python
+from asdn.blend import screen as blend_screen
+
+rows = [dict(id=str(i), unit="degC", weight=1, base=0, alternative=1, proposal=i)
+        for i in (0, 1)]
+result = blend_screen(rows, minimum_gain="0.5")
+assert result["per_target_max_gain"] == "0"
+assert result["shared_max_gain"] == "1/2"
+assert result["closest_shared_coefficients"] == ["0", "1"]
+assert not result["can_exceed_minimum"]
+```
+
+For any outcome y, proposal p and reference q, the absolute error improvement |y − q| − |y − p| is at most |p − q|. Setting each outcome equal to its proposal attains equality **simultaneously for every reference**. Thus the greatest possible weighted mean improvement over the best shared blend in hindsight equals the minimum weighted mean distance from the proposal to that family. This is exact for unconstrained real targets. Physical restrictions can lower the bound.
+
+For nonzero d = a − b the distance is |d| times the distance from α to (p − b)/d. The minimizing interval is the weighted median interval of these ratios, with weights multiplied by |d|, clipped to [0, 1]. Zero steps add constant loss. If all steps vanish every coefficient minimizes. Allowing separate coefficients gives the mean distance to the individual endpoint intervals. [Tests](../test_blend.py) enumerate 729 pairs of integer forecast triples, checking both bounds by varying outcomes and coefficients.
+
+Supply positive weights, effective forecasts after declared fallbacks, and a nonnegative minimum as integers or decimal strings. Use one unit and a unique ID per distinct target. Retain abstentions and unavailable cases in a separate study ledger. Freeze the cohort, weights, rounding, endpoint rules and information access in advance. The returned interval describes coefficients closest to the submitted predictions. It is neither an uncertainty interval nor a trained comparator. The bound concerns an entire reference family and one absolute-loss contrast. It does not establish skill, replace the four-arm comparison or justify selecting cases after outcomes arrive.
+
 ## Research plan
 
 | Milestone | Required evidence |
