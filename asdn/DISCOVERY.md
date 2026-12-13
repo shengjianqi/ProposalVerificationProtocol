@@ -62,6 +62,37 @@ Use one variable per request. Supply exact UTC second timestamps for half-open i
 
 Only pass the first return value to a model. Its aliases follow request order with local series first. It contains relative times, durations, units and continuous readings. Keep the second return value with the data custodian. It records the request and view hashes, series IDs and selected source hashes. The caller must authenticate release times and source digests, check the units and prevent access to the ledger, receipts and target data. This adapter cannot enforce process isolation or prevent identification from distinctive values. [Tests](../test_evidence.py) cover withdrawals, later revisions and access arms.
 
+## Compare fixed forecasts on the same history
+
+[lagged.predict](lagged.py) takes the first output of `prepare` for one local series and optionally one external series. Each must contain exactly 34 consecutive periods of the same duration as the target. The latest observation ends three periods before the target ends. For a daily target starting 12 hours after the cutoff, the most recent input ends 36 hours before the cutoff. Prepare just the planned windows and keep missing records missing. The caller must verify the two series use the same physical quantity and scale.
+
+The fixed references are persistence and direct ridge regression. For levels L indexed from 0 to 33, fit the three-step change L[i+3] − L[i] at origins i = 1 through 30. Predictors are the last local change at i and, in the augmented fit, the last external change at i. Minimize the sum of squared errors plus 0.1 times the sum over slopes of squared slope times the centered predictor sum of squares. The intercept is free. Drop constant predictors. At origin 33 add the fitted change to L[33]. The 30 overlapping training rows do not constitute independent evaluation cases.
+
+Two additional rules use the local ridge forecast b. Write f for the correlation of external changes with local changes three periods later, r for the opposite direction and d for the last external change. Compare b + max(0, f − r) d / 2 with b + max(0, f) d / 2. Holding the divisor fixed isolates the effect of removing r. Both abstain for undefined correlations. Unavailable windows yield nulls for the affected methods. Retain abstentions and apply the declared fallback when scoring. Fix the method and decimal rounding before submitting to the four-arm screen.
+
+A negative reverse correlation alone can activate the first rule. This synthetic example has exactly zero forward correlation.
+
+```python
+from itertools import accumulate
+from asdn.lagged import predict
+
+def history(changes):
+    return [dict(duration_s=2, end_age_s=69-2*i, value=x)
+            for i, x in enumerate(accumulate([0] + changes))]
+
+dl = [0]*33
+dl[3:5] = dl[28:30] = [1, -1]
+dx = [0]*3 + [-x for x in dl[:-3]]
+view = dict(unit="degC", target_duration_s=2, target_offset_s=1,
+            series={"s0": history(dl), "s1": history(dx)})
+out = predict(view)
+assert (out["forward"], out["reverse"]) == (0, -1)
+assert out["forward_only"] == out["local_ridge"]
+assert out["directional"] - out["local_ridge"] == 0.5
+```
+
+This counterexample limits the interpretation of the rule. An adjustment cannot establish a positive forward association or identify transport. These are fixed software controls. Their skill relative to domain methods and agents requires independent testing. See [the tests](../test_lagged.py) for the release boundary, collinearity and missing observations.
+
 ## Can one outcome support all three comparisons?
 
 Before observing one continuous target, the custodian can use [forecast.screen](forecast.py) to check four locked point predictions. Use the same ledger and request as in the example above. In this synthetic software test the four predictions are supplied by hand. The arm names describe the intended experiment.
