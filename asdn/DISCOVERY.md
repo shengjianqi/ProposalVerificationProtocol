@@ -167,6 +167,27 @@ assert evaluate(pair, locked, observations)["decision"] == "reject"
 
 Use integer or decimal string inputs. Save the original rows and plan independently and replay with the same Python version. Replay checks consistency only. Searching over outcomes, repeated looks or errors in the conditional covariance can invalidate calibration. Missing outcomes require a prespecified handling rule. Rejection challenges the shared model under these assumptions. It cannot by itself verify the proposed mean, a mechanism or an agent advantage. [Tests](../test_contrast.py) cover signed corrections, correlated noise, abstention and replay.
 
+## Check whether a common offset explains the apparent difference
+
+[affine.plan](affine.py) allows the base to have an unknown shared offset as well as an unknown coefficient on the step s. For two different steps these two free parameters can fit any pair of means. Even precise measurements cannot separate the proposal from this enlarged family on that pair. If the steps coincide, only one parameter combination is identifiable and a difference between the proposed changes can still be tested.
+
+Suppose the null mean is b + γ1 + λs and the proposed mean is p plus a possible common offset. Assume a known common conditional standard deviation σ and a known correlation ρ between every two errors, with jointly Gaussian errors and −1/(n−1) < ρ < 1. Subtract the mean from both s and p−b. Remove the projection of the latter onto the centered step unless the step is constant. The resulting vector c is orthogonal to the constant and to s. Its dot product with Y−b has null mean zero, proposed mean ‖c‖² and variance σ²(1−ρ)‖c‖². The plan abstains when c vanishes. Otherwise it applies a one-sided normal test in the predeclared direction.
+
+```python
+from asdn import affine
+
+rows = [dict(id=str(i), unit="u", base=0, alternative=s, proposal=h)
+        for i, (s, h) in enumerate([(-3, 0), (3, 3), (0, 0)])]
+settings = dict(sigma=1, correlation="0.5", size="0.05")
+assert affine.plan(rows[:2], **settings)["status"] == "indistinguishable"
+locked = affine.plan(rows, **settings)
+assert locked["coefficients"] == ["1/2", "1/2", "-1"]
+readings = {r["id"]: dict(unit="u", value=r["proposal"]) for r in rows}
+assert affine.evaluate(rows, locked, readings)["decision"] == "reject"
+```
+
+Here the last target has identical forecasts under both endpoint rules. Its measurement constrains the offset. Fix the entire design before observing any responses. Adding a target changes the budget. Nearly identical steps may allow a very large fitted slope because the null parameters are unrestricted. State any scientific constraints separately. The same numeric input and replay conventions apply as in the paired test. [Tests](../test_affine.py) include equal steps, exact rank checks and invariance to offsets and slopes.
+
 ## Research plan
 
 | Milestone | Required evidence |
