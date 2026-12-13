@@ -215,6 +215,23 @@ def recent_local(request, ledger):
 
 On the same targets let L be the loss of the local rule on the shared window, A the augmented loss and F the latest local loss. The gain over the latest local policy is F − A = (L − A) − (L − F). For losses 5, 3 and 1 respectively, adding readings improves the matched forecast by 2 but loses 2 to the latest local forecast. Changing the origin changes the training window too. The difference L − F measures the whole policy change. Record all three losses on the same denominator before aggregation.
 
+### Can a reported reading favor a proposal over every reference?
+
+Use [grid_advantage](forecast.py) for a single scalar target when the instrument or archive reports values on a known arithmetic grid. Fix the unit, spacing, origin, proposed point, reference set and minimum gain before seeing the reading. Provide integers or decimal strings. Keep the original forecasts at their submitted precision. A missing forecast requires separate handling.
+
+```python
+from asdn.forecast import grid_advantage
+
+result = grid_advantage("0.5", {"left": 0, "right": 1}, spacing=1)
+assert result["continuous_upper"] == "1/2"
+assert result["grid_upper"] == "-1/2"
+assert not result["strictly_possible"]
+```
+
+The proposal could beat either reference individually. It cannot beat both on the same integer reading. For a proposal p and references b, the simultaneous absolute-error gain at y is the minimum over b of |y − b| − |y − p|. Each term is nondecreasing up to p and nonincreasing after p, so the minimum has the same property. Its unrestricted maximum occurs at p. On the grid origin + k × spacing for integer k, testing the grid neighbors immediately below and above p suffices. An on-grid p needs only one test.
+
+The result gives exact rational bounds, one hypothetical maximizing reading (lower neighbor on a tie), and the limiting references there. Strict feasibility requires a gain above the specified minimum. Further physical constraints may lower the bound. The example reading is neither a forecast nor an observation. This check gives no probability of success. Do not infer measurement noise or scientific relevance from the reporting interval, or discretize a continuous outcome to apply this test.
+
 ## Can one outcome support all three comparisons?
 
 Before observing one continuous target, the custodian can use [forecast.screen](forecast.py) to check four locked point predictions. Use the same ledger and request as in the example above. In this synthetic software test the four predictions are supplied by hand. The arm names describe the intended experiment.

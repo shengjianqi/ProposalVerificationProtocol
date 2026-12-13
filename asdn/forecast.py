@@ -87,3 +87,27 @@ def screen(request, ledger, submissions, *, minimum_gain, fallback):
         max_joint_margin=str(joint),
         possible_for_one_target=joint > 0,
     )
+
+
+def grid_advantage(proposal, references, *, spacing, origin=0, minimum_gain=0):
+    """Best simultaneous absolute-error gain on a predeclared reporting grid."""
+    p, step, anchor, delta = map(_number, (proposal, spacing, origin, minimum_gain))
+    _require(step > 0 and delta >= 0, "invalid grid spacing or minimum gain")
+    _require(type(references) is dict and references, "expected named reference points")
+    for name in references:
+        _name(name)
+    points = {name: _number(value) for name, value in references.items()}
+    lower = anchor + ((p - anchor) // step) * step
+    # Each distance difference is nondecreasing up to p and nonincreasing
+    # afterwards. The pointwise minimum preserves both monotonicities.
+    candidates = [lower] if lower == p else [lower, lower + step]
+
+    def gain(y):
+        return min(abs(y - b) for b in points.values()) - abs(y - p)
+
+    witness = max(candidates, key=gain)
+    best = gain(witness)
+    return dict(continuous_upper=str(gain(p)), grid_upper=str(best),
+                example_outcome=str(witness), strictly_possible=best > delta,
+                binding=sorted(name for name, b in points.items()
+                               if abs(witness - b) - abs(witness - p) == best))
