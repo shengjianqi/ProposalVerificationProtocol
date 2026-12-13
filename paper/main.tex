@@ -1,735 +1,1324 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[margin=27mm]{geometry}
-\usepackage{newtxtext,amsmath,amssymb,amsthm,newtxmath,microtype,booktabs}
-\usepackage[numbers,sort&compress]{natbib}
+\usepackage{newtxtext,amsmath,amssymb,newtxmath,microtype,booktabs,tikz}
+\usepackage[numbers,sort&compress,super]{natbib}
 \usepackage{xurl}
 \usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
-\newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
-\newcommand{\E}{\mathbb E}
-\newcommand{\Prob}{\mathbb P}
 \newcommand{\papertitle}{The minimal structure of scientific discovery by AI agents}
 \title{\papertitle}
 \hypersetup{pdftitle={\papertitle},pdfauthor={Jianqi Sheng}}
 \author{Jianqi Sheng\thanks{Correspondence to \href{mailto:sheng.jq@cityu.edu.hk}{\nolinkurl{sheng.jq@cityu.edu.hk}}}\\[4pt]
-  {\small Department of Physics, City University of Hong Kong, Hong Kong SAR, China}}
+{\small Department of Physics, City University of Hong Kong, Hong Kong SAR, China}}
 \date{}
 \begin{document}
 \maketitle
-\vspace{-1.5em}
-\begin{abstract}
-An artificial intelligence (AI) agent that chooses experiments to distinguish competing models can become arbitrarily confident in one model while overlooking an error shared by all of them. We study an agent that uses past observations to allocate a finite budget between comparing proposed models and testing their shared predictions. We show that the agent can defer these tests until model comparison ends if detecting a discrepancy completes the task. In a five-trial example, the agent recognizes when further observations cannot change its decision and uses the remaining trials to detect a shared error with probability 30.7\%, preserving optimal classification accuracy. Every fixed allocation with that accuracy misses the error. If the agent must investigate a discrepancy after detection, testing earlier can be optimal. For equal costs and exchangeable waiting times independent of ordinary observations, we characterize when the agent can optimize test timing separately from test selection. This separation is exact for all classification tasks and all common nondecreasing probabilities of follow-up success precisely when one test sequence minimizes the mean probability of nondetection at every prefix. Otherwise, the largest possible underestimate of risk equals the failure penalty times the minimax regret over prefix lengths.
-\end{abstract}
+\vspace{-1em}
+\noindent\begingroup\bfseries
+Artificial intelligence agents can use one study to propose a
+prediction and another to test it.\citep{miao} How much can the
+additional study improve the decision? We compared forecasts
+chosen with and without a published analysis. In an optical replay,
+a transferred interference profile beat three analytic fits, yet
+both statistical selectors chose linear interpolation. In a second
+replay, a language model revised forecasts for two of 46 binaries.
+The mean reduction in capped timing loss could not exceed
+0.352 seconds. This ruled out the specified one-minute gain
+without examining any later light curves. We then asked when changing a
+prediction could achieve more than changing its statistical test.
+For 32,000 simulated waves, any test of a greedy
+fit controlling false confirmation at 5\% conditional on discovery
+could confirm genuine improvements in at most 31\% of attempts
+on average. A simple test of a shrinkage estimate reached at least
+78\% at the same measurement cost. The ranking reversed for paired
+impulses. Evaluating an agent therefore requires tracking which
+prediction it chose, what the measurements could distinguish and
+what it would have predicted without the additional evidence.
+\par\endgroup
 
-\section{A blind spot of predictive disagreement}
-An AI agent has one experiment left. It can distinguish two proposed models or test a prediction on which they agree. If the second experiment exposes a shared error, the agent will have no trials left to investigate it. The decision that matters may have arisen several trials earlier.
+\section*{What does another study add?}
+Paper2Agent linked a computational prediction to experimental
+records from two other studies. A researcher selected one of
+ten proposed analyses.\citep{miao} This division of labour raises
+a question about the decision itself. If an agent gains access to
+another study, does it make a better prediction on observations
+withheld from selection?
 
-We model the agent as a policy that proposes a measurement, observes its outcome and revises its next choice. The candidate models and feasible measurements are supplied. Discovery here means observing an outcome that the entire candidate family rules out. We ask which experimental capabilities this task requires when the agent must also estimate the true model whenever it belongs to the family.
+We compare two ways of choosing predictions. A numerical rule
+selects a fitted curve in an optical experiment. A language model
+selects a forecast from a fixed set for each of a group of binaries.
+In each case we record the decision before and after offering an
+additional candidate. In a statistical experiment
+we can also ask whether fresh observations could establish that a
+fixed output beats every member of a specified reference family.
+These questions require different evidence. The first concerns
+recorded errors. The second concerns the probability of a correct
+decision under repeated measurement.
 
-Let a finite set of models assign binary success probabilities $p_i(a)$ to available actions $a$. Assume fresh observations with these conditional laws given the model and the chosen action. Call two models operationally equivalent if these probabilities coincide for every available action. No experiment selected solely from past observations and independent randomness can distinguish equivalent models. The proof is immediate by induction on the common history. Conversely, a single unequal probability gives different one-step laws. This equivalence requires conditional predictions. Two fair bits drawn independently and one fair bit copied twice have identical marginal forecasts but differ in their probabilities of disagreement, $1/2$ and zero.
-
-Consider two models with success probabilities $1/4$ and $3/4$ on an ordinary measurement. Both give probability zero to a signal on a second measurement. From any positive prior, every finite ordinary history maintains positive weight on both candidates. A rule maximizing posterior variance of success probabilities therefore always chooses the ordinary measurement. The same holds for mutual information about the model index, an established criterion for active learning \citep{houlsby}. Yet a third world can match the first model on the ordinary measurement and generate the signal with probability $1/2$ on the second. The entire selected history then has the same distribution in the first and third worlds. An agent may converge to the first model with arbitrarily high confidence in both.
-
-Controlled sensing studies discrimination among specified alternatives \citep{nitinawarat}. Model-sensitive designs account for bias and the power to detect lack of fit \citep{goos}, and misspecification can affect Bayesian adaptive design \citep{sloman}. Here a discrepancy is an observable event to which every candidate assigns zero probability. The alternative class specifies where it can occur. The value of a discrepancy depends on how many trials remain when it first appears.
-
-With one affected site, a fixed audit budget and a common miss probability, our search problem is a special case of the game of \citet{subelman}. See also \citet{lidbetter} for related search objectives. We couple search to a separate classification decision. The number of audits can then depend on observations about the model index.
-
-The central issue is whether the best allocations for different budgets can be implemented in sequence. Theorem~\ref{thm:stop} shows why this issue disappears when detection ends the task. Theorems~\ref{thm:follow} and~\ref{thm:prefix} relate the cost of ignoring incompatible allocations to a finite regret problem. The key step for sharpness is to turn a distribution over audit deadlines into a distribution of work required after detection. This identifies the worst error in the risk predicted by the reduced recursion while allowing the actual experimenter to adapt both timing and site choice.
-
-\section{A finite decision problem}
-There are $T$ unit-cost trials. Under a reference law $\Prob_0$, draw a model index $I$ from a known prior $\pi$ on a finite set. An ordinary action $a$ from a finite nonempty menu gives a fresh observation on a finite alphabet with known law $P_i^a$ under $I=i$. There are also $m\geq 1$ audit actions, all returning zero under every candidate. Actions can depend on past observations and independent private randomization. At the end the experimenter reports an estimate $\widehat I$. A policy may stop early.
-
-Under an alternative law $\Prob_S$ a fixed set $S$ of $s$ audit actions, $1\le s\le m$, can reveal a shared error. Each visit to a member of $S$ independently produces a signal with probability $1-q$, $0\le q<1$. All other audits return zero. The prior and ordinary observation laws stay unchanged. The set is chosen before the experimenter's private randomization. All draws are fresh conditional on $I,S$ and the chosen action. A signal is directly observable. We do not allow an unsupported declaration to count as a detection.
-
-For a policy $\mu$ define
-\begin{equation}\label{eq:risk}
- R(\mu)=\Prob_0^\mu(\widehat I\ne I)
-       +\lambda\max_{|S|=s}\Prob_S^\mu(\text{no signal by termination}),
- \qquad \lambda>0.
-\end{equation}
-The first term charges classification error under the reference family. The second charges failure to find a discrepancy under the worst affected set, averaging over the same prior on $I$. There is no obligation to identify $I$ after the family is falsified. The loss therefore distinguishes two scientific objectives that a single measure of model confidence conflates.
-
-\paragraph{Minimality within this model.}
-Without audits, the agent observes the same history law under $\Prob_0$ and every $\Prob_S$, so it cannot detect a discrepancy. Without ordinary measurements, its reference history is independent of $I$, so its error is at least $1-\max_i\pi_i$. Conversely, suppose $n$ ordinary trials can improve on this prior error and $T\ge n+1$. One additional audit chosen uniformly detects a discrepancy with probability $(s/m)(1-q)>0$ for every $S$. Thus the two capabilities are necessary and jointly sufficient for a strict improvement on both baselines given this budget. One agent can exercise both.
-
-\section{Reduction to optimal stopping}
-Write $k=dm+r$ with $0\le r<m$. Define
-\begin{equation}\label{eq:miss}
- B(k)=\sum_{j=0}^{r}
- \frac{\binom{s}{j}\binom{m-s}{r-j}}{\binom mr}q^{ds+j}.
-\end{equation}
-Infeasible binomial coefficients are zero and $0^0=1$. A balanced schedule visits every audit action $d$ times, then visits $r$ distinct actions chosen uniformly. Its miss probability equals $B(k)$ for every fixed $S$.
-
-\begin{theorem}\label{thm:stop}
-Let $b$ be the posterior over ordinary models and $e(b)=1-\max_i b_i$. Let $b^{a,z}$ denote its Bayesian update after observing $z$ on action $a$, with predictive probability $P_b^a(z)=\sum_i b_iP_i^a(z)$. Put $V_0(b)=e(b)+\lambda$. Then the minimum of Eq.~\eqref{eq:risk} is $V_T(\pi)$, where
-\begin{equation}\label{eq:bellman}
- V_t(b)=\min\left\{e(b)+\lambda B(t),\
-  \min_a\sum_{z:P_b^a(z)>0}P_b^a(z)V_{t-1}(b^{a,z})\right\}.
-\end{equation}
-An optimal policy uses ordinary experiments up to a stopping time and spends all remaining trials on a balanced audit schedule, stopping on the first signal.
-\end{theorem}
-
-\begin{proof}
-Run an arbitrary policy under the reference law. Let $N_j$ be its number of visits to audit action $j$ and let $K=\sum_jN_j$. Conditional on the ordinary observation streams and the random seed, the policy follows this same path under $\Prob_S$ until a signal occurs. Thus
+\section*{Transferring a measured interference profile}
+We used a Hong--Ou--Mandel scan from Kun and colleagues\citep{kunoptics,kundata}
+to propose a shape for a heralded interference scan from Faleo
+and colleagues.\citep{faleo,faleodata} The experiments used
+different photon preparations. We transferred only the shape of
+the measured dip and fitted its position, width, offset and amplitude
+on the target scan. Both agents saw the same 24 fitting positions
+and 12 selection positions. The agent without the source profile
+could choose a constant, three analytic shapes or linear interpolation.
+We scored both decisions on 11 withheld positions without
+refitting (Fig.~\ref{fig:transfer}). For loss $L$ on these
+positions, the value of access to a source study is
 \[
- \Prob_S^\mu(\text{no signal})=\E_0^\mu q^{\sum_{j\in S}N_j}.
+ \Delta=L(\hat v_{\mathrm{local}})-L(\hat v_{\mathrm{augmented}}).
 \]
-The maximum over $S$ is at least the average over uniformly chosen sets. For each realized count vector this average is minimized by balancing its entries. To see this, suppose two entries are $u\ge v+2$. Transfer one visit from the larger to the smaller. Sets containing both or neither give the same summand. Pair sets containing exactly one by interchanging the two indices. Up to a nonnegative common factor, the decrease for a pair is
+The two predictions are selected before observing these losses.
+The transferred curve affects $\Delta$ only if it changes the
+selected prediction.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\definecolor{coast}{HTML}{15578A}
+\definecolor{fire}{HTML}{B8461B}
+\definecolor{slate}{HTML}{465968}
+\node[anchor=west] at (-.96,4.48) {\textbf{a}\quad Fourfold counts on the target scan};
+\node[anchor=west] at (7.36,4.48) {\textbf{b}\quad Error at the 11 scoring positions};
+\draw[coast,line width=1pt](-.15,3.93)--(.32,3.93);
+\node[anchor=west] at (.35,3.93){Interpolation};
+\draw[fire,dashed,line width=1pt](2.65,3.93)--(3.1,3.93);
+\node[anchor=west] at (3.12,3.93){Transfer};
+\fill (5.13,3.93) circle (1.6pt);
+\node[anchor=west] at (5.28,3.93){Scoring data};
+\node[anchor=west,slate] at (7.98,3.93){Mean squared error (counts$^2$)};
+\draw[black!15](0.00000,0.23810)--(6.75000,0.23810);
+\node[anchor=east] at (0.00000,0.23810){800};
+\draw[black!15](0.00000,1.19048)--(6.75000,1.19048);
+\node[anchor=east] at (0.00000,1.19048){1,000};
+\draw[black!15](0.00000,2.14286)--(6.75000,2.14286);
+\node[anchor=east] at (0.00000,2.14286){1,200};
+\draw[black!15](0.00000,3.09524)--(6.75000,3.09524);
+\node[anchor=east] at (0.00000,3.09524){1,400};
+\node[anchor=north] at (0.00000,-0.06000){0};
+\node[anchor=north] at (1.68750,-0.06000){0.25};
+\node[anchor=north] at (3.37500,-0.06000){0.5};
+\node[anchor=north] at (5.06250,-0.06000){0.75};
+\node[anchor=north] at (6.75000,-0.06000){1};
+\node at (3.375,-.72){Relative position on the translation stage};
+\draw[line width=.95pt,coast] (0.00000,2.98571) -- (0.52260,3.12166) -- (0.82374,3.20000) -- (1.16554,3.03010) -- (1.57099,2.82857) -- (2.09937,2.62047) -- (2.30852,2.53810) -- (2.45259,2.03230) -- (2.57030,1.61905) -- (2.67511,1.73196) -- (2.72501,1.78571) -- (2.77417,1.71422) -- (2.82325,1.64286) -- (2.87294,1.65928) -- (2.92411,1.67619) -- (2.97789,1.43607) -- (3.03610,1.17619) -- (3.10213,0.76269) -- (3.14028,0.52381) -- (3.18461,0.82609) -- (3.25551,1.30952) -- (3.31548,0.72704) -- (3.33739,0.51429) -- (3.37500,0.42857) -- (3.41261,0.34286) -- (3.43452,0.54033) -- (3.49449,1.08095) -- (3.56539,0.88172) -- (3.60972,0.75714) -- (3.64787,0.76412) -- (3.71390,0.77619) -- (3.77211,1.18952) -- (3.82589,1.57143) -- (3.87706,1.37094) -- (3.92675,1.17619) -- (3.97583,1.30941) -- (4.02499,1.44286) -- (4.07489,1.59183) -- (4.17970,1.90476) -- (4.29741,2.15314) -- (4.44148,2.45714) -- (4.65063,2.63674) -- (5.17901,3.09048) -- (5.58446,2.96904) -- (5.92626,2.86667) -- (6.22740,3.03030) -- (6.75000,3.31429);
+\draw[line width=.95pt,fire,dashed] (0.00000,3.11632) -- (0.52260,2.97343) -- (0.82374,3.04031) -- (1.16554,2.99017) -- (1.57099,3.05371) -- (2.09937,2.83484) -- (2.30852,2.53867) -- (2.45259,2.21509) -- (2.57030,1.91411) -- (2.67511,1.71578) -- (2.72501,1.60522) -- (2.77417,1.49021) -- (2.82325,1.42495) -- (2.87294,1.41585) -- (2.92411,1.29711) -- (2.97789,1.20755) -- (3.03610,1.09389) -- (3.10213,0.97606) -- (3.14028,0.92667) -- (3.18461,0.88376) -- (3.25551,0.82908) -- (3.31548,0.76050) -- (3.33739,0.73240) -- (3.37500,0.75632) -- (3.41261,0.77975) -- (3.43452,0.78376) -- (3.49449,0.86170) -- (3.56539,0.85174) -- (3.60972,0.89937) -- (3.64787,0.93056) -- (3.71390,0.95880) -- (3.77211,1.08001) -- (3.82589,1.18948) -- (3.87706,1.27072) -- (3.92675,1.22130) -- (3.97583,1.44924) -- (4.02499,1.57275) -- (4.07489,1.72630) -- (4.17970,1.89482) -- (4.29741,2.23043) -- (4.44148,2.58540) -- (4.65063,2.48399) -- (5.17901,2.96314) -- (5.58446,3.10550) -- (5.92626,2.96571) -- (6.22740,2.96923) -- (6.75000,3.11632);
+\filldraw[fill=black,draw=white,line width=.4pt] (1.16554,2.79524) circle (2pt);
+\filldraw[fill=black,draw=white,line width=.4pt] (2.45259,2.33333) circle (2pt);
+\filldraw[fill=black,draw=white,line width=.4pt] (2.77417,1.10000) circle (2pt);
+\filldraw[fill=black,draw=white,line width=.4pt] (2.97789,1.48571) circle (2pt);
+\filldraw[fill=black,draw=white,line width=.4pt] (3.18461,0.99048) circle (2pt);
+\filldraw[fill=black,draw=white,line width=.4pt] (3.37500,0.29048) circle (2pt);
+\filldraw[fill=black,draw=white,line width=.4pt] (3.56539,1.10476) circle (2pt);
+\filldraw[fill=black,draw=white,line width=.4pt] (3.77211,1.68095) circle (2pt);
+\filldraw[fill=black,draw=white,line width=.4pt] (3.97583,1.38095) circle (2pt);
+\filldraw[fill=black,draw=white,line width=.4pt] (4.29741,2.50952) circle (2pt);
+\filldraw[fill=black,draw=white,line width=.4pt] (5.58446,3.08571) circle (2pt);
+\node[anchor=east] at (9.87000,3.18000){Interpolation};
+\fill[coast] (9.98000,3.04000) rectangle (12.39028,3.32000);
+\node[anchor=east] at (14.08000,3.18000){4,044};
+\node[anchor=east] at (9.87000,2.49000){Transfer};
+\fill[fire] (9.98000,2.35000) rectangle (12.41302,2.63000);
+\node[anchor=east] at (14.08000,2.49000){4,082};
+\node[anchor=east] at (9.87000,1.80000){Triangle};
+\fill[slate] (9.98000,1.66000) rectangle (12.60393,1.94000);
+\node[anchor=east] at (14.08000,1.80000){4,402};
+\node[anchor=east] at (9.87000,1.11000){Lorentzian};
+\fill[slate] (9.98000,0.97000) rectangle (12.96766,1.25000);
+\node[anchor=east] at (14.08000,1.11000){5,012};
+\node[anchor=east] at (9.87000,0.42000){Gaussian};
+\fill[slate] (9.98000,0.28000) rectangle (12.97280,0.56000);
+\node[anchor=east] at (14.08000,0.42000){5,021};
+\node[slate,align=left,anchor=west] at (7.92,-.56){Both selection rules chose interpolation.};
+\end{tikzpicture}
+\caption{\textbf{An additional measured profile left the selected prediction unchanged.}
+\textbf{a}, The two candidate curves use the same fitting positions.
+Black points show the recorded counts reserved for scoring.
+\textbf{b}, Scoring errors of the five nonconstant candidates.
+The constant gave a mean squared error of 30,392 counts$^2$.
+Each agent chose its predictor on separate selection positions.
+Data adapted from Kun and Faleo et al.\citep{kundata,faleodata}
+under CC BY 4.0.}
+\label{fig:transfer}
+\end{figure}
+
+The transferred profile achieved a mean squared error of 4,081.71
+counts$^2$, below the Gaussian, Lorentzian and triangular fits.
+Interpolation achieved 4,043.57. Omitting one scoring position
+at a time reversed this ordering in four of eleven comparisons.
+The primary comparison was between the selected predictions.
+Both agents had chosen interpolation. The gain from providing
+the additional candidate was exactly zero on this scan.
+
+The reported total exceeded the sum of the 18 listed repetitions
+at every position. Repeating the analysis on their sum gave
+the same choice for both agents (Methods). This discrepancy
+remains unexplained. The comparison tests interpolation within
+one recorded scan. It cannot establish how often the source
+profile would help on another instrument.
+
+\section*{An eclipse forecast can change too little to matter}
+
+The optical example raises a practical question. If an agent does
+change its prediction, how much could that change help? We tested
+this question with a language model choosing forecasts for eclipsing
+binaries. We used a Kepler catalogue to set the orbital clock and
+earlier observations from the Transiting Exoplanet Survey Satellite
+(TESS) to estimate the times of both eclipses.\citep{kirkEB,tessLC}
+A published analysis of overlapping TESS observations provided an
+alternative estimate of their phase separation.\citep{prsaEB}
+
+Before retrieving the study light curves, we set a target reduction
+in mean timing loss of more than one minute per enrolled binary.
+We capped each absolute error at 30 minutes. Moving a forecast by
+one second can reduce that error by at most one second, whatever
+the observation. Averaging the capped forecast displacements with
+the scoring weights therefore gives an upper bound on improvement.
+
+Of 46 binaries in the primary group, 35 provided adequate timings
+at both stages. The published estimate supplied an additional
+forecast for 25 of them. The agent switched twice. Across all 46
+binaries, the mean loss could change by less than 0.352 seconds.
+Following the stopping rule, we left all 92 later light curves
+across both groups unopened. We therefore know neither the sign
+of the change nor which timing model was most accurate.
+
+Was the agent simply too reluctant to switch? In an exploratory
+analysis after both decisions were locked, we allowed any initial
+choice for each binary and any subsequent switch to the additional
+forecast. Even the resulting upper bound was only 0.88422 minutes
+per enrolled binary. Averaging over just the 25 offered the new
+option would raise the bound to 1.627 minutes. The exclusion
+depends on the population served and the options available
+(Supplementary Information).
+
+
+\section*{What a failed validation leaves unresolved}
+A new candidate can also change the prediction without leaving
+enough evidence to establish improvement. Agents can propose
+models and choose experiments to distinguish them.\citep{murphy,yuh,hasib}
+Selection itself can exaggerate apparent gains.\citep{gelman,zwet}
+Even with independent validation, a real improvement may remain
+hard to confirm. Work on safe policy selection asks how to
+choose a policy that can pass a subsequent test.\citep{hcpi,seldonian}
+We ask when every valid test of a given prediction must fall
+short of a particular test of another prediction. To separate
+these possibilities we turn to simulations in which the true
+signal is known to the evaluator.
+
+
+Consider a signal with mean $\mu$ at nine sites. The reference
+family $\mathcal C$ contains all multiples of twelve patterns
+that describe a peak at any one site, a constant, a slope or a
+quadratic. Each pattern defines a line. A greedy agent fits the
+best line, adds a second pattern and refits both coefficients
+using four independent panels of measurements. It freezes its
+prediction $v$ before eight further panels arrive.
+
+To reject the family the agent tests for a departure perpendicular
+to each line. To certify its proposal it must establish positive
+gain in squared error per site,
 \[
- q^u+q^v-q^{u-1}-q^{v+1}=(1-q)(q^v-q^{u-1})\ge0 .
+ D(v,\mu)=\frac{\inf_{\theta\in\mathcal C}\|\mu-\theta\|^2-
+                     \|\mu-v\|^2}{9}.
 \]
-Each transfer decreases the sum of squared counts. At termination the counts differ by at most one and the average equals Eq.~\eqref{eq:miss}. The worst miss probability is therefore at least $\E_0^\mu B(K)$.
+Our initial test requires a one-sided 95\% lower confidence
+bound on $D$ to exceed zero, conditional on discovery.
 
-Now simulate every audit internally as a zero while executing the ordinary actions of the original policy. Under the reference law this leaves the ordinary history and terminal decision unchanged. Once the simulation ends, allocate $K$ real audits by an independent balanced schedule. Conditional on the simulated history each fixed $S$ now gives miss probability $B(K)$. Any unused trials can be added to the audits without increasing the miss probability. This construction removes interleaving and attains the average bound for its prescribed count, even if $K$ depends on the observations.
+We simulated equal numbers of opposite impulse pairs, steps and
+sinusoidal waves in independent Gaussian noise. The greedy agent
+rejected the family in 98.10\% of attempts. Its predictions
+improved on the family in 94.86\%, yet the test certified only
+35.05\% (Fig.~\ref{fig:family}a). On waves, rejection reached
+98.77\% and certification just 1.62\%. Shrinking the discovery
+mean towards zero raised certification to 90.93\% with the
+same test (Fig.~\ref{fig:family}b).
 
-With all audits deferred, the ordinary decision at stopping is optimized by a posterior mode. The conditional cost of stopping with $t$ trials left is $e(b)+\lambda B(t)$. Continuing costs one ordinary trial, followed by the same problem with the updated posterior. Backward induction gives Eq.~\eqref{eq:bellman}. The balanced schedule equalizes the risk across sets conditional on each stopping history, so the recursion attains the original worst-case criterion.
-\end{proof}
+\begin{figure}[htbp]
+\centering
+\begingroup
+\definecolor{deepblue}{HTML}{174A78}
+\definecolor{warmred}{HTML}{BD4B18}
+\definecolor{ink}{HTML}{243444}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\footnotesize,text=ink]
+\node[inner sep=0.8pt,anchor=west] at (0.00000,3.550) {\textbf{\large a}};
+\node[inner sep=0.8pt,anchor=west] at (0.46000,3.550) {\textbf{\small Two-term proposals}};
+\draw[black!18,line width=.35pt] (2.0,.35) -- (2.0,2.67);
+\node[inner sep=0.8pt,] at (2.00000,0.090) {0\%};
+\draw[black!18,line width=.35pt] (3.13,.35) -- (3.13,2.67);
+\node[inner sep=0.8pt,] at (3.13000,0.090) {25\%};
+\draw[black!18,line width=.35pt] (4.26,.35) -- (4.26,2.67);
+\node[inner sep=0.8pt,] at (4.26000,0.090) {50\%};
+\draw[black!18,line width=.35pt] (5.39,.35) -- (5.39,2.67);
+\node[inner sep=0.8pt,] at (5.39000,0.090) {75\%};
+\draw[black!18,line width=.35pt] (6.52,.35) -- (6.52,2.67);
+\node[inner sep=0.8pt,] at (6.52000,0.090) {100\%};
+\node[inner sep=0.8pt,anchor=west] at (7.65000,3.550) {\textbf{\large b}};
+\node[inner sep=0.8pt,anchor=west] at (8.11000,3.550) {\textbf{\small Certified improvement}};
+\draw[black!18,line width=.35pt] (9.65,.35) -- (9.65,2.67);
+\node[inner sep=0.8pt,] at (9.65000,0.090) {0\%};
+\draw[black!18,line width=.35pt] (10.780000000000001,.35) -- (10.780000000000001,2.67);
+\node[inner sep=0.8pt,] at (10.78000,0.090) {25\%};
+\draw[black!18,line width=.35pt] (11.91,.35) -- (11.91,2.67);
+\node[inner sep=0.8pt,] at (11.91000,0.090) {50\%};
+\draw[black!18,line width=.35pt] (13.04,.35) -- (13.04,2.67);
+\node[inner sep=0.8pt,] at (13.04000,0.090) {75\%};
+\draw[black!18,line width=.35pt] (14.17,.35) -- (14.17,2.67);
+\node[inner sep=0.8pt,] at (14.17000,0.090) {100\%};
+\node[inner sep=0.8pt,anchor=west] at (0.00000,2.990) {Equal mixture of three signals};
+\node[inner sep=0.8pt,anchor=east] at (1.91000,2.260) {Reject family};
+\fill[ink] (2,2.07) rectangle (6.434308,2.4499999999999997);
+\node[inner sep=0.8pt,anchor=west] at (6.47931,2.260) {98.1};
+\node[inner sep=0.8pt,anchor=east] at (1.91000,1.490) {Truly better};
+\fill[ink!63] (2,1.3) rectangle (6.287879,1.68);
+\node[inner sep=0.8pt,anchor=west] at (6.33288,1.490) {94.9};
+\node[inner sep=0.8pt,anchor=east] at (1.91000,0.720) {Certified};
+\fill[deepblue] (2,0.53) rectangle (3.584213,0.9099999999999999);
+\node[inner sep=0.8pt,anchor=west] at (3.62921,0.720) {35.0};
+\fill[deepblue] (7.800000,2.990) circle (.082);
+\node[inner sep=0.8pt,anchor=west] at (7.96000,2.990) {Two terms};
+\fill[warmred] (10.377000,2.917) rectangle (10.523000,3.063);
+\node[inner sep=0.8pt,anchor=west] at (10.61000,2.990) {Shrinkage};
+\node[inner sep=0.8pt,anchor=east] at (9.56000,2.260) {Two impulses};
+\draw[black!45,line width=1pt] (13.079126,2.26) -- (11.855195,2.26);
+\fill[deepblue] (13.079126,2.260) circle (.082);
+\node[inner sep=0.8pt,anchor=west,text=deepblue] at (13.19913,2.260) {75.9};
+\fill[warmred] (11.782195,2.187) rectangle (11.928195,2.333);
+\node[inner sep=0.8pt,anchor=east,text=warmred] at (11.73520,2.260) {48.8};
+\node[inner sep=0.8pt,anchor=east] at (9.56000,1.490) {Step};
+\draw[black!45,line width=1pt] (10.900486,1.49) -- (11.833019,1.49);
+\fill[deepblue] (10.900486,1.490) circle (.082);
+\node[inner sep=0.8pt,anchor=east,text=deepblue] at (10.78049,1.490) {27.7};
+\fill[warmred] (11.760019,1.417) rectangle (11.906019,1.563);
+\node[inner sep=0.8pt,anchor=west,text=warmred] at (11.95302,1.490) {48.3};
+\node[inner sep=0.8pt,anchor=east] at (9.56000,0.720) {Wave};
+\draw[black!45,line width=1pt] (9.723026,0.72) -- (13.760234,0.72);
+\fill[deepblue] (9.723026,0.720) circle (.082);
+\node[inner sep=0.8pt,anchor=west,text=deepblue,fill=white] at (9.84303,0.720) {1.6};
+\fill[warmred] (13.687234,0.647) rectangle (13.833234,0.793);
+\node[inner sep=0.8pt,anchor=west,text=warmred] at (13.88023,0.720) {90.9};
+\end{tikzpicture}
+\endgroup
+\par
+\begingroup
+\definecolor{deepblue}{HTML}{174A78}
+\definecolor{warmred}{HTML}{BD4B18}
+\definecolor{ink}{HTML}{243444}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\footnotesize,text=ink]
+\path (0,0) rectangle (14.95,3.63);
+\node[inner sep=.7pt,anchor=west] at (0.00000,3.3100) {\textbf{\large c}};
+\node[inner sep=.7pt,anchor=west] at (0.46000,3.3100) {\textbf{\small Genuine certifications per attempt}};
+\node[inner sep=.7pt,anchor=west,text=deepblue] at (8.10000,3.3100) {\textbf{Greedy fitting}};
+\node[inner sep=.7pt,anchor=west,text=warmred] at (11.30000,3.3100) {\textbf{Shrinkage}};
+\draw[black!19,line width=.35pt] (2.00000,.36)--(2.00000,2.95);
+\node[inner sep=.7pt,] at (2.00000,0.0900) {0\%};
+\draw[black!19,line width=.35pt] (5.04250,.36)--(5.04250,2.95);
+\node[inner sep=.7pt,] at (5.04250,0.0900) {25\%};
+\draw[black!19,line width=.35pt] (8.08500,.36)--(8.08500,2.95);
+\node[inner sep=.7pt,] at (8.08500,0.0900) {50\%};
+\draw[black!19,line width=.35pt] (11.12750,.36)--(11.12750,2.95);
+\node[inner sep=.7pt,] at (11.12750,0.0900) {75\%};
+\draw[black!19,line width=.35pt] (14.17000,.36)--(14.17000,2.95);
+\node[inner sep=.7pt,] at (14.17000,0.0900) {100\%};
+\node[inner sep=.7pt,anchor=east] at (1.91000,2.5600) {Two impulses};
+\draw[deepblue,line width=1.45pt] (14.17000,2.3750)--(12.94398,2.3750);
+\draw[deepblue,line width=1.15pt] (12.94398,2.2780)--(12.94398,2.4720);
+\node[inner sep=.7pt,anchor=east,text=deepblue] at (12.86898,2.3750) {89.92};
+\draw[warmred,line width=1.45pt] (2.00000,2.7450)--(12.79668,2.7450);
+\draw[warmred,line width=1.15pt] (12.79668,2.6480)--(12.79668,2.8420);
+\node[inner sep=.7pt,anchor=west,text=warmred] at (12.87168,2.7450) {88.72};
+\node[inner sep=.7pt,anchor=east] at (1.91000,1.6600) {Step};
+\draw[deepblue,line width=1.45pt] (2.00000,1.8450)--(8.78698,1.8450);
+\draw[deepblue,line width=1.15pt] (8.78698,1.7480)--(8.78698,1.9420);
+\node[inner sep=.7pt,anchor=west,text=deepblue] at (8.86198,1.8450) {55.77};
+\draw[warmred,line width=1.45pt] (14.17000,1.4750)--(10.46852,1.4750);
+\draw[warmred,line width=1.15pt] (10.46852,1.3780)--(10.46852,1.5720);
+\node[inner sep=.7pt,anchor=east,text=warmred] at (10.39352,1.4750) {69.58};
+\node[inner sep=.7pt,anchor=east] at (1.91000,0.7600) {Wave};
+\draw[deepblue,line width=1.45pt] (2.00000,0.9450)--(5.81022,0.9450);
+\draw[deepblue,line width=1.15pt] (5.81022,0.8480)--(5.81022,1.0420);
+\node[inner sep=.7pt,anchor=west,text=deepblue] at (5.88522,0.9450) {31.31};
+\draw[warmred,line width=1.45pt] (14.17000,0.5750)--(13.85159,0.5750);
+\draw[warmred,line width=1.15pt] (13.85159,0.4780)--(13.85159,0.6720);
+\node[inner sep=.7pt,anchor=east,text=warmred] at (13.77659,0.5750) {97.38};
+\end{tikzpicture}
+\endgroup
 
-The schedule itself works simultaneously for all $s$ and $q$. The optimal stopping rule generally depends on both. Deferral may cease to be justified if early detection is more valuable, the suspect set moves, or an unsuccessful audit carries information about $I$.
+\caption{\textbf{Rejecting a family and certifying a replacement.}
+\textbf{a}, Three frequencies among the same 96,000 simulated attempts
+with greedy two-term regression. True improvement uses the known
+mean. Each bar uses all attempts as its denominator.
+\textbf{b}, Certification rates for greedy regression and positive-part
+shrinkage of the discovery mean on the same data. Each signal type
+contributed 1,000 attempts in each of 32 independent runs.
+\textbf{c}, Bounds on genuine certifications per attempt in
+64,000 new simulations per signal type. Segments extending from
+zero give upper bounds for any valid test. Segments extending to
+100\% give lower bounds for the projection test. Blue denotes
+greedy fitting and orange denotes shrinkage. The six one-sided
+limits have simultaneous 99\% confidence.}
+\label{fig:family}
+\end{figure}
 
-\section{Why the budget split can depend on the observations}
-Take the two ordinary Bernoulli models of Section 1 with equal prior weights, two audit actions, one affected action, $q=1/2$, $\lambda=1/2$ and $T=5$. With $n$ ordinary observations the optimal equal-prior error is
+\section*{A limit on what another test can recover}
+Suppose a reference prediction $\theta$ comes close to matching
+the proposed prediction $v$. With a true improvement, the
+distance from the mean $\mu$ to a tie with $\theta$ is
 \[
- e_n=\frac{1}{2\cdot4^n}\sum_{j=0}^{n}\binom nj\min(3^j,3^{n-j}).
+ d_\theta=\frac{\|\mu-\theta\|^2-\|\mu-v\|^2}
+                 {2\|v-\theta\|}.
 \]
-The best fixed split costs $\min_{0\le n\le5}\{e_n+B(5-n)/2\}=3/8$, attained at $n=1$. A randomized split chosen before observing data cannot improve this value because averaging over $S$ gives the same lower bound for each split.
+At the nearest point on this bisector, $v$ cannot beat the
+whole family. Any test controlling false confirmation there
+must discriminate two Gaussian means separated by $d_\theta$.
+For $m$ independent validation panels with unit noise variance
+at each site, even a test told which two means to distinguish
+has power at most $\Phi(\sqrt m\,d_\theta-z_{0.95})$. Here
+$\Phi$ is the standard normal distribution function and
+$z_{0.95}$ its 95th percentile. A close tie with just one
+reference can therefore limit every test.
 
-Take two ordinary observations first. They agree with probability $5/8$, in which case the posterior error is $1/10$. Spend the remaining three trials auditing. If they disagree, the posterior is again uniform. Take one further ordinary reading and audit twice. The resulting risk is
+For each improved greedy fit we used the projection of the true
+mean onto each reference line and took the smallest upper
+bound. For shrinkage we bounded the chance that the specified
+test would fail on any line. Both calculations count a proposal
+without true improvement as a failure. They use the simulated
+truth to evaluate the agent. The agent never observes it.
+
+Holding the original 32,000 wave histories fixed and repeating
+only validation, the expected rate of genuine certifications
+per attempt was at most 30.54\% for any valid test of the
+greedy fit and at least 78.88\% for the initial test of
+shrinkage. This advantage persisted when we required a larger
+improvement from shrinkage. In a post hoc analysis, the chance
+of confirming a reduction in squared error per site exceeding
+one quarter of the noise variance was at least 39.89\%
+for shrinkage, above the greedy ceiling for any positive gain
+(Supplementary Information).
+
+A fresh simulation repeated both discovery and validation.
+The bounds again separated on waves when testing for any
+positive gain. The limits overlapped for impulse pairs and steps.
+The wave result survived small perturbations with unknown
+noise scale, although the planned bounds overlapped for random
+frequencies (Supplementary Information).
+
+The ranking reversed on impulse pairs. A sharper test projected
+the validation mean onto each reference line and allowed for
+uncertainty in that projection. On 64,000 new pairs, its success
+rate for greedy fitting was at least 89.92\%. No valid test
+of shrinkage could exceed 88.72\%. On steps and waves the same
+projection test for shrinkage surpassed the upper limit for
+greedy fitting (Fig.~\ref{fig:family}c).
+
+A better test can still recover some missed improvements.
+For a fixed proposal, replacing the initial
+test with a distance test increased sensitivity on the original
+91,070 genuine greedy improvements from 36.94\% to 55.79\%.
+False certifications rose from 3 to 42 among the other 4,930.
+Both tests used the same observations.
+
+\section*{When the most accurate prediction is harder to confirm}
+Even an agent that knew the true signal could face a conflict
+between accuracy and the probability of confirmation. Consider a
+single reference line. Fix a target mean at distance $R>0$ from
+the line. Proposing the target itself gives the largest possible
+gain, $R^2$, but places a tie only $R/2$ away. The prediction
+halfway from the nearest reference to the target retains
+three quarters of the gain and increases the distance to
+$R/\sqrt{2}$. No prediction can increase it further (Methods).
+
+This difference can change what an experiment establishes.
+At $\sqrt m R=6$, a distance test of the halfway prediction
+misses at most 3.43\% of improvements at this target. Every
+test of the exact target with the same 5\% false confirmation
+limit misses at least 8.76\%. Both predictions are fixed
+before validation. This calculation gives the agent the
+target in advance. It isolates the cost of asking for
+confirmation of a particular prediction.
+
+
+An agent need not know the target exactly to face this choice.
+Suppose it knows only that the mean lies in the rectangle
+$|x|\le0.2$, $1\le y\le1.4$, with the horizontal axis as
+reference. The centre $(0,1.2)$ minimizes worst-case squared
+error. The point $(0,1)$ maximizes the smallest gain over the
+line. A third prediction, $(0,0.6)$, maximizes the smallest
+distance to a tie. It sacrifices gain throughout the rectangle
+relative to both alternatives.
+
+With 64 validation panels the distance test of this third
+prediction misses at most 1.58\% of improvements anywhere
+in the rectangle. At a lower corner, every valid test of
+the centre misses at least 8.37\%, and every valid test of
+$(0,1)$ misses at least 1.69\% (Methods). The rectangle
+specifies where the agent seeks high power. False confirmation
+remains controlled over the full null, including means outside
+the rectangle.
+
+
+Several equally close references can limit the benefit of
+changing the prediction. In 35 of the 36 possible placements
+of opposite impulses, two single-site references constrain
+the prediction from different directions. The optimal prediction
+retains 85.36\% of each signed amplitude. Relative to predicting
+the exact target, this increases the exponential rate at which
+misses disappear with more validation panels by 17.16\%, compared
+with 100\% for one line (Methods). At the two endpoints a linear
+trend fits better than either site and the same argument fails.
+These are calculations at specified signals, independent of
+how often an agent learns them.
+
+
+\section*{Screening predictions before validation}
+What if the agent must estimate the rectangle? We centred a
+95\% confidence square of half-width $r$ on the discovery
+mean $(X,Y)$. A prediction can improve throughout the square
+only when $|Y|>2r$. The distance optimizer is then $(X,Y/2)$.
+Consequently the square changes only when this agent abstains.
+
+In a Gaussian simulation we allocated 16, 32 or 48 of 64
+panels to discovery. Requiring improvement throughout the square
+cost 35.04, 13.37 and 2.78 percentage points of genuine
+confirmations respectively, relative to always testing the same
+prediction (131,072 attempts per allocation, simultaneous
+99\% intervals within 1.11 points of each estimate). In return,
+the probability of a false confirmation per attempt is at most
+0.25\%. A false proposal requires a coverage failure and, given
+the discovery data, passes validation with probability at most
+5\%. This argument does not bound the fraction of false claims
+among confirmations.
+
+
+The same 0.25\% limit can be met by testing every prediction
+at 0.25\%. Which strategy gives more genuine confirmations?
+With few discovery measurements a preliminary screen can reject
+useful predictions. With few validation measurements the stricter
+test can waste precise predictions. For any fixed signal off
+the reference line the ranking reverses as we increase one
+sample size while holding the other fixed (Methods).
+
+A separate simulation on continuous signals revealed this
+reversal and motivated the limiting argument. We held
+$(X,Y/2)$ and the total budget fixed. We replaced the square
+by a 95\% region shaped by the gain inequality. Screening then
+testing at 5\% lost 1.60 percentage points to testing every
+prediction at 0.25\% with 16 discovery panels. It gained 13.86
+and 23.48 points with 32 and 48 discovery panels respectively
+(simultaneous 99\% intervals within 0.78 points). The two
+strategies share an upper bound on errors per attempt. They
+need not make equally many errors.
+
+
+
+The reversal depended on the choice of comparator. Bounding
+the probability of issuing and confirming a wrong prediction
+jointly allowed a less conservative unscreened test at the
+same overall error limit. In a fresh repeat it gained 13.79,
+4.72 and 0.56 points over screening, respectively (simultaneous
+99\% intervals within 0.70 points). The last interval included
+zero. The unscreened test also produced more false confirmations
+at every allocation. At 32 and 48 discovery panels it used the
+same validation threshold as screening, so the only difference
+was the removal of abstentions before testing.
+
+
+\section*{Using signal shapes to choose a prediction}
+Without seeing class labels, an agent chose greedy fitting
+when opposite impulses fitted the discovery data better than
+any supplied step or wave. Otherwise it chose shrinkage.
+It then applied the distance test. Across 576,000 new attempts
+in the balanced mixture its success rate was at least 88.04\%.
+Even with the best valid test, always using shrinkage could
+achieve at most 87.59\% and always using greedy fitting at most
+59.68\% (simultaneous 99\% confidence).
+
+Fitting the same shapes directly beat selection by 8.51
+percentage points in a fresh sample. We then changed the signals
+to equal-sign impulses, rectangular pulses and waves of variable
+frequency. Direct fitting lost to selection by 54.28 points and
+selection lost to shrinkage by 12.36 points (192,000 attempts
+per mixture). On the changed impulses and pulses, no prediction
+in the supplied shapes could beat the better of a single site
+and a constant, even given the true signal.
+
+Seven additional lines are necessary and sufficient to allow
+improvement on every such pair and pulse outside the reference
+family. In 128,000 new attempts on these two classes, one
+such extension gave genuine certifications in only 10.41\%.
+Adding all 51 distinct signal lines outside the reference
+family gave 83.50\%. Both extensions used knowledge of the
+changed population (Supplementary Information).
+
+\section*{Can an agent estimate the best prediction before testing?}
+Replacing the target with the noisy discovery mean can be costly.
+We let an agent mix the direct shape fit and shrinkage in five
+proportions. It chose the prediction with the largest estimated
+distance to a tie. A second agent minimized prediction error by
+cross-validation. Both used the same distance test on independent
+observations.
+
+In 36,000 fresh attempts on the original mixture, maximizing
+estimated distance chose pure shrinkage 26,168 times and never
+chose the direct fit alone. It gave 32,145 genuine confirmations
+against 34,574 for cross-validation, a loss of 6.75 percentage
+points (simultaneous 99\% interval for the loss, 4.67 to 8.83).
+On the changed mixture the difference was inconclusive
+($+0.50$ points, $-1.58$ to $2.58$). In a separate four-shape
+experiment, weighting gains on held-out panels by estimated
+confirmation probabilities also failed to improve certified
+gain reliably over cross-validation (Supplementary Information).
+The distance calculated at a specified target can guide the
+design of an experiment. These comparisons give no general
+rule for choosing a prediction when the target is unknown.
+
+
+\section*{Which measurements can resolve a tie?}
+The distance bound assumes that the instrument can measure all
+directions. A more basic obstacle arises if two means have
+identical readings. An agent that observes only their common
+projection can collect arbitrarily many repeats without
+resolving the difference.
+
+For an unrestricted mean, consider fixed linear measurements
+with independent Gaussian errors. Let $S$ span the differences
+between a frozen proposal and each member of a closed reference
+family. The measurement directions must span a space containing
+$S$. Otherwise every beneficial mean has the same observation
+law as some non-improving mean, so power cannot exceed the
+false certification limit. Conversely, observing this span
+identifies the gain from the observation law.
+
+Randomizing the measurement can help if the error limit
+applies to the whole randomized experiment at each null mean.
+For each setting a different null mean may mimic the true
+signal. If the error limit must hold separately at every
+setting, a single reading from any such setting cannot give
+power above that limit.
+
+For a fixed beneficial mean, this problem reduces to counting.
+Suppose $N$ settings are available, $S$ has dimension $s\leq N$
+and at most $k<s$ readings are allowed. Every set of $s-1$
+settings leaves some non-improving mean indistinguishable.
+A uniformly drawn such set contains any particular $k$ settings
+with probability
 \[
- \frac58\left(\frac1{10}+\frac{3}{16}\right)
- +\frac38\left(\frac14+\frac14\right)=\frac{47}{128}<\frac38 .
+ q=\binom{s-1}{k}\big/\binom{N}{k}.
 \]
-The recursion verifies optimality. In this example an experimenter reserves more trials for challenging a shared prediction precisely when its ordinary measurements agree.
-
-\subsection{Audits at the minimum classification error}
-
-Can the experimenter detect a discrepancy while matching the minimum error of a classifier with the entire budget? First consider any posterior $b$ with $t\ge1$ trials left. A current mode $i$ can be reported immediately without sacrificing any attainable classification accuracy if and only if
-\begin{equation}\label{eq:mode}
- b_i[P_i^a(z)]^t\ \ge\ b_j[P_j^a(z)]^t
- \qquad\text{for every ordinary action $a$, response $z$ and model $j$.}
-\end{equation}
-Indeed, multiplying the inequalities along any length-$t$ path and taking the $t$th root shows that $i$ remains a mode, even under adaptive action choices. Shorter policies can be padded and ignore the extra data. Conversely, a violation gives a positive-probability path by repeating $a$ and seeing $z$ every time. Switching from $i$ to $j$ on just that path strictly improves accuracy. Thus along an optimal ordinary policy the experimenter may switch permanently to audits at the first such state. The criterion concerns the whole remaining budget. A single ordinary trial of zero value need not imply that two have zero value.
-
-For a quantitative example, take one ordinary experiment with equally likely Bernoulli rates $p$ and $u=1-p$, where $1/2<p<1$. Keep the geometric audits of Section 2. Let $\beta_T$ be the smallest worst miss probability among policies attaining the minimum reference error with $T$ trials.
-
-\begin{proposition}\label{prop:curtail}
-Let $h=\lceil T/2\rceil$. Stop ordinary sampling as soon as either bit has appeared $h$ times and audit with the remaining budget. With balanced audits this attains
-\[
- \beta_T=\sum_{j=0}^{h-1}\binom{h+j-1}{j}
-       (p^h u^j+u^h p^j) B(T-h-j).
-\]
-For $0<q<1$, put $Q=q^{s/m}$. Then
-\[
- \lim_{T\to\infty}\beta_T^{1/T}=
- \begin{cases}
-   2\sqrt{pu}, & Q\le 2u,\\
-   Q\sqrt{p/(Q-u)}, & Q>2u .
- \end{cases}
-\]
-\end{proposition}
-\begin{proof}
-Defer audits by Theorem~\ref{thm:stop}. Before either count reaches $h$, both strict majorities can still occur with positive probability. Any decision at that point therefore loses accuracy relative to observing all $T$ bits. Once one count reaches $h$, its model remains a mode even if every further bit favors the other model. This is the earliest admissible stop on every path, and $B$ is nonincreasing. The stopping time has the classical stopped negative binomial law \citep[Prop.~1]{deveaux}. To stop at $h+j$, choose the $j$ minority positions among the first $h+j-1$ bits and sum over the two possible final bits.
-
-By Jensen's inequality and the complete rounds of visits, $Q^k\le B(k)\le q^{-s}Q^k$. Also $u^hp^j\le p^hu^j$. Up to constant factors the sum thus has terms $\binom{h+j-1}{j}p^hu^jQ^{h-j}$. Its largest term controls the exponential rate since there are only $h$ terms. For $x=j/h$, Stirling's formula gives the log of each term divided by $h$, uniformly to within $O(\log(h+1)/h)$, as
-\[
- \log(pQ)+(1+x)\log(1+x)-x\log x+x\log(u/Q),
-\]
-with $0\log0=0$. On $[0,1]$ the maximum occurs at $1$ if $Q\le2u$ and at $u/(Q-u)$ otherwise. Substitution and $h/T\to1/2$ give the limit.
-\end{proof}
-
-Both branches give a limit below one. In the first regime the largest contributions on the exponential scale come from paths that consume nearly all the budget on classification. In the second, the maximizing fraction $j/h$ lies strictly below one, so misses after a linear number of audits determine the rate.
-
-A split fixed in advance can spare at most one trial at minimum error, since a path reaching the threshold only at trial $2h-1$ has positive probability. For the five-trial example above, minimum classification error is $53/512$. Every fixed split attaining it spends all five trials on classification. Stopping when either bit first occurs three times preserves that error and detects the discrepancy with probability $1-355/512=157/512$.
-
-% --- limits ---
-\section{Repeated observations and the order of experiments}
-
-\subsection{When is balanced allocation justified?}
-For each affected site let $L$ be the visit on which a signal first appears, allowing $L=\infty$. Write $f(n)=\Prob(L>n)$ for $n\geq 0$, so $f(0)=1$. These waiting times are independent and identically distributed across affected sites and independent of the ordinary observations. We impose no independence assumption on repeated attempts at one site. Unaffected sites and the reference family still produce only zeros.
-
-For fixed $m\ge2$ and $1\le s\le m$, define
-\begin{equation}\label{eq:allocation}
- B_f(k)=\min_{\substack{n_1+\cdots+n_m=k\\n_j\in\mathbb Z_{\ge0}}}
- \binom{m}{s}^{-1}\sum_{|S|=s}\prod_{j\in S} f(n_j).
-\end{equation}
-\begin{theorem}\label{thm:survival}
-The stopping recursion \eqref{eq:bellman} holds with $B_f$ in place of $B$. For a given $m\ge2$, balanced counts attain \eqref{eq:allocation} for every $k$ and every $s$ if and only if
-\begin{equation}\label{eq:logconvex}
- f(n)^2\le f(n-1)f(n+1)\qquad(n\ge1).
-\end{equation}
-\end{theorem}
-\begin{proof}
-On the reference path, the probability of remaining silent under a fixed affected set is now $\prod_{j\in S} f(N_j)$. Averaging over the set bounds the worst miss probability below by $\E_0^\mu B_f(K)$. After simulating the silent visits, choose a minimizing allocation for the realized count and uniformly permute its site labels. This gives the average in Eq.~\eqref{eq:allocation} against each fixed set. Additional visits cannot increase the miss probability. The rest of the deferral proof is unchanged.
-
-For necessity set $s=m$ and $k=mn$. Compare the balanced vector to one with two entries changed from $n,n$ to $n-1,n+1$. If $f(n)>0$, cancel $f(n)^{m-2}$ to obtain Eq.~\eqref{eq:logconvex}. If $f(n)=0$, the inequality is automatic.
-
-For sufficiency consider a transfer from $u$ to $v$ with $u\ge v+2$. Sets containing both sites contribute a factor $f(u)f(v)$, which is at least $f(u-1)f(v+1)$ by monotonicity of the ratios $f(n+1)/f(n)$. Indeed, Eq.~\eqref{eq:logconvex} makes these ratios nondecreasing whenever defined. If a first zero exists it must occur at visit one, in which case the product inequality follows directly. For sets containing just one site, pair them as in Theorem~\ref{thm:stop}. The required inequality is $f(u)+f(v)\ge f(u-1)+f(v+1)$. It follows by ordinary convexity of the sequence, since
-$2f(n)\le2\sqrt{f(n-1)f(n+1)}\le f(n-1)+f(n+1)$.
-Successive transfers finish the proof.
-\end{proof}
-
-The quantifier over $s$ is essential. For a single affected site the objective is the average of the $f(n_j)$, so ordinary convexity suffices. Maximizing detection in this case is a separable resource allocation problem with diminishing returns \citep{greedy}. For example, $f(0)=1$, $f(1)=1/2$ and $f(n)=0$ for $n\ge2$ is convex but violates Eq.~\eqref{eq:logconvex}. With two affected sites and two visits, equal allocation misses with probability $1/4$, whereas repeating one site detects the discrepancy with certainty.
-
-A persistent source of variation can have the opposite effect. Suppose each affected site independently draws a latent miss probability $Q$ and retains it for all its conditionally independent trials. Then $f(n)=\E Q^n$ is log-convex by Cauchy--Schwarz. If $Q$ takes only the values zero and one, repeating a silent site gives no further information. Counting copies of one observation as independent attempts would incorrectly replace $\E Q^n$ by $(\E Q)^n$.
-
-\subsection{A false positive can make deferral costly}
-Imperfect specificity changes sequential search \citep{kress}. To test how far the deferral argument extends, allow an audit to produce a one with probability $1/4$ under the reference law and $1/2$ under the alternative. There is one audit action. One must now decide whether to report a discrepancy, denoted by $D=1$. Use the loss
-\[
- \Prob_0(\widehat I\ne I)+\Prob_0(D=1)+\Prob_1(D=0).
-\]
-The classification decision is scored under the reference even when an alarm is declared. As before, the ordinary model has the same prior under both laws. It is equally likely to produce independent Bernoulli readings with parameter $7/16$ or $9/16$. Audit readings are independent of the model and of the ordinary readings.
-
-With two trials, the best policy that completes ordinary measurements before any audit has risk $19/16$. Two audits give classification error $1/2$ and an optimal sum of testing errors $7/16+1/4$ by declaring on at least one positive reading. Starting with an ordinary reading gives posterior error $7/16$ after either outcome. Repeating it leaves the expected error unchanged by symmetry and the possibility of a tie. An audit instead gives testing error sum $3/4$, for total $19/16$.
-
-Now audit first. On a one, declare a discrepancy and use the second trial to classify the ordinary model. On a zero, audit again and declare only if the second reading is one. The testing errors are unchanged from two audits. The classification error falls by $(1/4)(1/2-7/16)=1/64$. The resulting risk $75/64$ is strictly smaller. A reference audit now has a random outcome that determines how to use the remaining trial. Simulating it in advance under the reference law would lose its association with the alternative.
-% --- information ---
-\section{How much information can the budget buy?}
-
-Suppose the experimenter must meet separate error targets. Write $\epsilon$ for its reference classification error and $\beta$ for its worst miss probability. Let $M\ge2$ be the number of candidates, $h$ the binary entropy in bits, and $C=\max_{a,b} \mathrm{I}_b(I;Z_a)>0$ the largest mutual information of an ordinary action over all input distributions $b$ on the candidates. For the survival model in Theorem~\ref{thm:survival}, put
-\[
- A_T(\beta)=\min_{w}\left\{\sum_{k=0}^T k w_k :
- \sum_{k=0}^T B_f(k)w_k\le\beta\right\},
-\]
-where $w$ is a probability vector and an infeasible minimum is infinite. This one-dimensional allocation problem allows randomization between audit counts.
-
-\begin{theorem}\label{thm:budget}
-Any policy in the separate-action model of Theorem~\ref{thm:survival} satisfies
-\begin{equation}\label{eq:budget}
- T\ \ge\ A_T(\beta)+
- \frac{[H(\pi)-h(\epsilon)-\epsilon\log_2(M-1)]_+}{C}.
-\end{equation}
-The first term is the exact minimum expected number of reference audits when the miss constraint is imposed alone.
-\end{theorem}
-\begin{proof}
-The reference distribution of the audit count $K$ is feasible in the definition of $A_T$ by the averaging argument of Theorem~\ref{thm:survival}. Conversely, draw a count from a minimizing distribution and use a uniformly relabeled optimal allocation for that count. This attains the constraint for each affected set and uses $A_T(\beta)$ trials in expectation under the reference law.
-
-For the second term we use the standard adaptive information argument of \citet{raginsky}. Include the independent random seed in the transcript $U$ and pad stopped histories with a constant symbol. Conditional on the seed and the past, the action is fixed. Each ordinary response contributes at most $C$ bits in the chain rule for $\mathrm{I}_0(I;U)$. Audits and padding contribute zero. If $N$ counts ordinary actions then $\mathrm{I}_0(I;U)\le C\E_0 N$. Given $U$ and the error indicator, the true index is either determined or one of at most $M-1$ choices. Thus $H_0(I\mid U)\le h(\epsilon)+\epsilon\log_2(M-1)$ by Fano's inequality. Combining the bounds with $N+K\le T$ proves Eq.~\eqref{eq:budget}.
-\end{proof}
-
-For the five-trial policy above, $\epsilon=5/32$ and $\beta=27/64$. Here $B(k)$ for $k=0,\ldots,5$ is $1,3/4,1/2,3/8,1/4,3/16$. Its piecewise linear interpolation is convex, so $A_5(27/64)=21/8$ by interpolation between two and three audits. The classification term uses $C=1-h(1/4)$ and gives about $1.986$ trials, below the actual mean of $19/8$. In fact any policy with error below $1/4$ must sometimes take a second ordinary reading. Its posterior just before that reading is nonuniform, so its predictive bit has entropy strictly below one. The capacity bound is then strict. With one ordinary reading and two balanced audits, however, the pair $(1/4,1/2)$ requires at least three trials by Eq.~\eqref{eq:budget}, and three suffice.
-
-\section{When a measurement can serve both purposes}
-
-The separation of actions is a physical assumption. Consider a single three-level system with equally likely reference states and alternative states given in the same basis by
-\[
- \rho_p=\begin{pmatrix}
- 1-p&1/4&0\\1/4&p&0\\0&0&0
- \end{pmatrix},\qquad
- \sigma_p=\operatorname{diag}(3/4-p,p-1/4,1/2),
- \qquad p\in\{1/4,3/4\}.
-\]
-The reference states do not commute and each has determinant $1/8$ on the first two levels. Write $P_j$ for the projector onto level $j$, numbered from zero. The ordinary binary effect $P_1+P_2/2$ gives a one with probability $p$ under either law. The audit effect $P_2$ gives probability zero under the reference and $1/2$ under the alternative. These two readouts realize a separate-action model with one affected site.
-
-Require a signal to have zero probability under both reference states. With one copy and $\lambda=1/2$, the minimum risk over \emph{all} two-outcome measurements is $3/4$. Indeed, every positive signal effect must annihilate the common reference support and hence is bounded above by $P_2$. A binary measurement with a signal outcome has only one possible reference outcome, giving classification error $1/2$ and miss probability at least $1/2$. Without a signal outcome the miss probability is one. The minimum classification error is $1/4$ by the Holevo--Helstrom formula \citep{helstrom,watrous}, since $\|\rho_{1/4}-\rho_{3/4}\|_1=1$. Both displayed binary measurements attain the risk bound. Independent randomization over binary measurements preserves it, as the zero false-alarm constraint holds for almost every seed.
-
-Allowing the three outcomes $\{P_0,P_1,P_2\}$ at the same cost gives error $1/4$ and miss probability $1/2$ on one copy. The resulting risk $1/2$ attains both separate lower bounds. More generally, let $P$ project onto the span of the reference supports. Given any classification measurement $\{E_i\}$, the effects $\{PE_iP\}$ together with $\mathbf{1}-P$ preserve all reference classification probabilities and maximize detection among signals with zero false-alarm probability. This follows from positivity and $\sum_i PE_iP=P$. If the references span the entire space, no such nonzero signal exists. The resource conflict in this example comes from the binary readout constraint. A protocol that lists only its two coarse measurements can overestimate the required number of copies.
-% --- costs ---
-\section{Unequal costs and a fixed alternative}
-
-If one measurement costs twice as much as another, the hardest site to check may depend on how much budget remains. Choosing a new worst case at each stopping history gives the adversary access to information it did not have when it chose the affected set. This issue is related to the role of rectangular uncertainty sets in robust dynamic programming \citep{iyengar}. We quantify the discrepancy for the audit problem.
-
-Allow positive integer costs $c_a$ for ordinary actions and $d_j$ for audits. Keep the reference and alternative laws of Theorem~\ref{thm:survival}. For a residual budget $t$, let $\mathcal N_t=\{n\in\mathbb Z_{\ge0}^m:\sum_j d_j n_j\le t\}$. Write $L_S(n)=\prod_{j\in S} f(n_j)$ and let $w$ range over probability distributions on the possible affected sets. Define
-\[
- g_t(w)=\min_{n\in\mathcal N_t}\sum_S w_S L_S(n),
- \qquad u_t=\max_w g_t(w).
-\]
-The value $u_t$ solves the isolated audit game when the residual budget is known to both players. For a vector $h=(h_0,\ldots,h_T)$ let $F(h)$ denote the initial value $W_T(\pi)$ from the recursion
-\[
- W_t(b)=\min\left\{e(b)+\lambda h_t,\
- \min_{a:c_a\le t}\sum_{z:P_b^a(z)>0} P_b^a(z)W_{t-c_a}(b^{a,z})\right\},
-\]
-with an empty inner minimum interpreted as infinity.
-
-\begin{theorem}\label{thm:costs}
-Audits can still be deferred. The optimal risk $R^*$ and the error of substituting a separate worst case at each residual budget satisfy
-\begin{align}
- R^*&=\max_w F(g(w)),\label{eq:fixed}\\
- 0\le F(u)-R^*&\le\lambda\Delta_T,\qquad
- \Delta_T=\min_w\max_{0\le t\le T}\{u_t-g_t(w)\}.\label{eq:gap}
-\end{align}
-The bound is attained in a two-site example with a positive gap. Moreover, $\Delta_T$ is the largest possible increase in miss probability when the adversary learns an independently drawn residual budget before choosing the affected set, maximized over distributions of that budget.
-\end{theorem}
-
-\begin{proof}
-On the reference path simulate every audit as a zero and store its label. Execute the stored audits at the end in their original order, stopping on a signal. Total cost on a silent path is unchanged. For each $S$, the conditional probability of silence on that path remains $L_S(n)$. This argument uses no symmetry of costs.
-
-The finite game has deterministic decision trees as rows and affected sets as columns, with the reference classification loss added to every column of each row. By the finite minimax theorem \citep{neumann}, minimizing worst-case loss over mixtures of trees equals maximizing the optimal average loss against $w$. For fixed $w$ the ordinary history leaves $w$ unchanged, since its law is independent of $S$. The optimal audit cost at stopping is thus $\lambda g_t(w)$ and backward induction gives Eq.~\eqref{eq:fixed}. To recover a minimax policy, mix tied best responses to a maximizing $w$ so that the expected loss in each column is at most $R^*$. A saddle point guarantees feasible weights.
-
-For any fixed ordinary stopping policy the terminal cost is affine in $h$ with coefficients $\lambda$ times the probabilities of the residual budgets. Its minimum over policies is monotone and $\lambda$-Lipschitz in the supremum norm. Applying these properties to $u$ and $g(w)$ gives Eq.~\eqref{eq:gap}.
-
-For a residual budget with distribution $\nu$, observed by the experimenter, the miss probability rises from $\max_w\sum_t\nu_t g_t(w)$ to $\sum_t\nu_t u_t$ if the adversary also sees the budget. To maximize the difference, consider a finite game with rows $(t,n)$ for $n\in\mathcal N_t$, columns $S$ and entries $u_t-L_S(n)$. Its column minimax value is $\Delta_T$. A randomized row chooses a budget law $\nu$ and an allocation conditional on that budget. For fixed $\nu$, optimal conditional randomization guarantees exactly $\sum_t\nu_t u_t-\max_w\sum_t\nu_t g_t(w)$ by finite minimax applied to the conditional allocation rules. Maximizing over $\nu$ proves the assertion.
-\end{proof}
-
-In particular $\Delta_T=0$ exactly when all budgets admit a common least favorable distribution. Uniform weights work for the symmetric sites of Theorem~\ref{thm:survival}. A positive $\Delta_T$ permits a gap but need not cause one for a given classification task.
-
-\paragraph{A sharp two-unit example.}
-Take $T=2$, $\lambda=1$, one affected site, perfect detection and audit costs one and two. A unit-cost ordinary action reveals an equiprobable binary model exactly. If $x$ is the probability of the cheap site, then $g_0=1$, $g_1=1-x$ and $g_2=\min(x,1-x)$. Hence $u=(1,1,1/2)$ and $F(u)=1$. The maximum of the two nonzero regret functions $x$ and $1/2-\min(x,1-x)$ is minimized at $x=1/4$, giving $\Delta_2=1/4$. With probability one half, classify and check the cheap site. Otherwise check only the expensive site and guess the model. This gives classification error $1/4$ and miss probability $1/2$ for either site. Equation~\eqref{eq:gap} proves optimality at $3/4$. Solving a fresh minimax problem at every stop would overstate the required risk by $1/4$.
-% --- followup ---
-\section{Learning after a shared prediction fails}
-
-The earlier criterion gives full credit for detecting a discrepancy, even on the last trial. An experimenter that must also distinguish replacement models needs time to collect new evidence. Two-stage investigation after contact has precedents in search theory \citep{iida}, and choosing informative observations among specified hypotheses is central to active sequential testing \citep{javidi}. In robotic search, discounting can change the preferred route when a further action is needed after detection \citep{hollinger}. We ask how a follow-up task changes the ordering of ordinary measurements and audits \emph{before} the first signal.
-
-Return to unit costs and the log-convex survival law of Theorem~\ref{thm:survival}. Write $B_k=B_f(k)$. After the first signal with $r$ trials left, let $\eta_r\in[0,1]$ be the largest conditional probability of completing a follow-up task successfully. Assume this optimum is the same for every affected set and triggering history, is attainable by a common rule and is nondecreasing in $r$. Evaluate this task with fresh randomness conditional on the observed history and affected set. For example, a new hidden index can be drawn independently at the signal, with an experiment available only thereafter. Count silence as failure. In Eq.~\eqref{eq:risk} replace the miss probability by the probability of silence or an unsuccessful follow-up.
-
-\begin{theorem}\label{thm:follow}
-Define $J_{0,k}(b)=e(b)$ and, for $t>0$ and $k+t\le T$, set
-\begin{equation}\label{eq:follow}
- J_{t,k}(b)=\min\left\{
- J_{t-1,k+1}(b)-\lambda(B_k-B_{k+1})\eta_{t-1},\
- \min_a\sum_{z:P_b^a(z)>0} P_b^a(z)J_{t-1,k}(b^{a,z})
- \right\}.
-\end{equation}
-The minimum risk is $\lambda+J_{T,0}(\pi)$. At the audit times prescribed by this recursion, cycle through one uniformly random permutation of the sites, independent of the ordinary measurements. This schedule is minimax even when the optimal policy interleaves the two types of measurement.
-\end{theorem}
-
-\begin{proof}
-First fix the affected set and the policy up to the first signal. Let $\tau$ be its trial of first detection, with $\tau=\infty$ on silence. Conditioning on the history at detection, the largest attainable success probability is
-\[
- \sum_{\ell=1}^T \Prob_S^\mu(\tau=\ell)\,\eta_{T-\ell}.
-\]
-The common rule attains this value for every set. We can therefore replace the follow-up by a reward paid at detection before introducing any hypothetical future ordinary observations.
-
-Now condition on a reference path, including the random seed for decisions before detection and the ordinary outcomes. Its $K$ audits leave $r_1>\cdots>r_K$ trials respectively. Average over uniform affected sets and write $H_j$ for the probability of silence through audit $j$, with $H_0=1$. The prefix allocation bound gives $H_j\ge B_j$. With $v_j=\eta_{r_j}$ and $v_{K+1}=0$, the conditional mean reward satisfies
-\[
- \sum_{j=1}^K (H_{j-1}-H_j)v_j
- =\sum_{j=1}^K(1-H_j)(v_j-v_{j+1})
- \le\sum_{j=1}^K (B_{j-1}-B_j)v_j .
-\]
-The sums vanish if $K=0$. Otherwise $v_j-v_{j+1}\ge0$ by monotonicity. Preserve the original reference decisions by simulating the original audit labels and silent responses internally. At the same audit times use a fresh independent random permutation cyclically. Every prefix has balanced counts and its extra visits fall on a uniform subset of sites. Thus for each fixed affected set the silence probability over this permutation is $B_j$ simultaneously at every prefix. This attains the reward bound while preserving reference classification error.
-
-Subtract the resulting success credit from the constant $\lambda$. Under the reference law, the next audit after $k$ visits leaves the posterior unchanged and earns the first credit in Eq.~\eqref{eq:follow}. No further conditioning on survival is needed because this credit already includes the probability of the first signal. An ordinary action updates the posterior instead. Unused trials can be filled with audits at the end without increasing risk. Backward induction completes the proof.
-\end{proof}
-
-\paragraph{A strict advantage for interleaving.}
-Use four trials, two sites, one affected, $q=1/2$ and $\lambda=1/4$. Both the ordinary and the follow-up tasks distinguish equiprobable Bernoulli rates $1/4$ and $3/4$, with independent indices. The follow-up uses only fresh responses. Guessing is allowed, so $(\eta_0,\eta_1,\eta_2,\eta_3)=(1/2,3/4,3/4,27/32)$.
-
-Audit first. On silence take two ordinary readings. If they agree, audit the other site. Otherwise take a third ordinary reading. On any signal devote the remaining trials to the follow-up. The reference error is $5/32$. The first audit signals with probability $1/4$. Conditional on agreement of the two potential ordinary readings, the probability of first detection on the second audit is also $1/4$, averaging over the permutation. Hence success under either alternative is
-\[
- \frac14\frac{27}{32}+\frac58\frac14\frac12=\frac{37}{128}.
-\]
-The risk is $171/512$. Recursion~\eqref{eq:follow} gives the same optimum. Restricting the silent path to audits followed by ordinary actions gives $181/512$. Reversing the order gives $177/512$, even with a data-dependent switch. Both restrictions are evaluated by disabling the return action after switching. The post-signal learning opportunity alone can invalidate deferral, even with perfect specificity.
-
-% --- chain ---
-\subsection{The cost of incompatible search plans}
-
-Drop log-convexity and retain the other assumptions of the follow-up problem. Minimizing silence separately for every number of visits can prescribe incompatible decisions. A search plan optimal at every budget is a classical objective \citep[Ch.~II]{stone}. Incremental maximization compares one growing solution with each fixed-size optimum by a competitive ratio \citep{disser}. Here the relevant quantity is an additive loss in probability. We show that it equals the worst error of the timing recursion, in units of the failure penalty.
-
-Fix $T\ge1$. For a word $w$ of $T$ site labels let $H_k(w)$ be the average in Eq.~\eqref{eq:allocation} evaluated at the counts in its first $k$ letters. Thus $B_k=\min_w H_k(w)$ and $g_k(w)=H_k(w)-B_k\ge0$. Define
-\begin{equation}\label{eq:prefix}
- D_T=\min_\rho\max_{1\le k\le T}\E_{w\sim\rho}g_k(w)
-     =\max_{\substack{d_k\ge0\\\sum_{k=1}^T d_k=1}}
-        \min_w\sum_{k=1}^T d_k g_k(w).
-\end{equation}
-This is a randomized minimax regret problem \citep{mastin}. The solutions are words, the scenarios are prefix lengths, and the benchmark in each scenario is its best possible silence probability. The equality follows from finite minimax \citep{neumann}. The question is whether this static regret measures the error of a sequential decision rule whose audit count depends on data. The maximizing distribution $d$ will specify a follow-up task that makes the bound exact.
-
-Let $R^{\rm fix}$ denote the minimum risk when the experimenter must draw the entire word before seeing any data. It uses the next letter at each audit and may stop partway through the word. The timing of the audits and the ordinary decisions can still depend on the observations and the word. Fixed orders also serve as a benchmark in stochastic orienteering \citep{bansal}. Here the restriction concerns only one type of measurement.
-
-\begin{theorem}\label{thm:prefix}
-Let $\underline R=\lambda+J_{T,0}(\pi)$ use the separate minima $B_k$ in Eq.~\eqref{eq:follow}, and let $R^*$ denote the minimum risk with follow-up. Then
-\[
- 0\le R^*-\underline R\le R^{\rm fix}-\underline R\le\lambda D_T .
-\]
-For each $m,s,T,f,\lambda$ some ordinary task and admissible follow-up curve give $R^*-\underline R=\lambda D_T$. Thus the recursion is exact for all such tasks and curves if and only if one word minimizes silence at every prefix.
-\end{theorem}
-
-\begin{proof}
-The summation by parts in Theorem~\ref{thm:follow} bounds success for every reference path without any shape restriction on $f$. The worst failure is at least its uniform average. Optimizing the resulting bound over timings and ordinary decisions gives $\underline R$.
-
-Now follow an optimal timing rule for this bound. Independently draw a word from a minimizing $\rho$ and uniformly permute its site labels once. Read the next letter at each audit. Conditional on the reference timings and ordinary data, the silence probability through audit $j$ for each fixed set is $\E_\rho H_j(w)$. With the common follow-up rule, the shortfall in success on a path with $K$ audits is
-\[
- \sum_{j=1}^K (v_j-v_{j+1})\E_\rho g_j(w)\le D_T ,
-\]
-since the weights are nonnegative and sum to at most one. The classification error is unchanged. This construction commits to the word in advance, so it also bounds $R^{\rm fix}$ from above. Removing the restriction can only lower risk.
-
-For sharpness take uninformative ordinary actions and a maximizing $d$ in Eq.~\eqref{eq:prefix}. At detection let the required number of further trials be $T-k$ with probability $d_k$, independently of the past. Then $\eta_{T-j}=\sum_{k=j}^T d_k$. Ordinary outcomes can be simulated from the private seed. Moving audits forward and filling unused slots with audits cannot reduce success. This holds also for the bound since $B_j$ is nonincreasing. With all $T$ slots assigned to audits on silence, the best average success is $1-\min_w\sum_k d_k H_k(w)$, attained against each fixed set by relabeling a minimizing word uniformly. The recursion credits $1-\sum_k d_k B_k$. The difference is $D_T$. Finally, zero expected gap at every prefix forces every word of positive mass to attain all minima, by nonnegativity.
-\end{proof}
-
-\paragraph{Does the obstruction survive guessing?}
-Yes, even for a binary classification task. Suppose $D_T>0$, so a maximizing $d$ has $d_T<1$. At the signal draw a fresh label among $M\ge2$ possibilities, with largest prior mass $c=\max\{1/M,d_T\}$. Independently draw a delay equal to $T-k$ with probability $d_k/(1-d_T)$ for $k<T$. Each follow-up trial returns a blank until the trial at the delay, which reveals the label. Before revelation the best guess succeeds with probability $c$. The resulting curve is the one in the sharpness proof with deadline weights
-\[
- d'_T=c,\qquad d'_k=(1-c)d_k/(1-d_T)\quad(k<T).
-\]
-Each weight is at least $(1-1/M)d_k$. Since all prefix gaps are nonnegative, the risk error with uninformative ordinary trials is at least $\lambda(1-1/M)D_T$. Thus exactness for every binary follow-up of this kind already forces simultaneous prefix optimality. The full bound is attained if $d_T\ge 1/M$ and is a supremum over finite label sets in general.
-
-\paragraph{Computing the bound.}
-One can evaluate Eq.~\eqref{eq:prefix} without listing $m^T$ words. Make a vertex for each count vector $n$ with $|n|=\sum_i n_i\le T$. An arc increments one count. A unit flow from zero to the final layer induces a distribution over words by choosing each next arc in proportion to its flow. Conversely any distribution induces such a flow. Let $x_n$ be the mass reaching $n$ and $H(n)$ the uniform mean silence at $n$. Minimize $z$ over these flows subject to
-\[
- \sum_{|n|=k} x_n \big[H(n)-B_k\big]\le z
- \qquad (1\le k\le T).
-\]
-Each left side is exactly the expected regret at that prefix. The linear program has $\binom{T+m}{m}$ vertices in its underlying graph and at most $m$ outgoing arcs per vertex. Its size is polynomial in $T$ for fixed $m$. For any proposed dual distribution $d$, the inner minimum is a shortest path with cost $d_k[H(n)-B_k]$ on entry to vertex $n$ in layer $k$.
-
-\paragraph{A three-visit obstruction.}
-Take two sites, one affected, and $f(0),\ldots,f(3)$ equal to $1,3/5,1/2,0$. The minima are $(4/5,3/5,1/2)$. Two visits should be split, but three should all go to one site. Up to relabeling, the undominated gap vectors are $(0,3/20,0)$ for $AAA$ and $(0,0,1/20)$ for $ABA$. Mixing these words with probabilities $1/4$ and $3/4$ gives $D_3\le3/80$. The weights $d=(0,1/4,3/4)$ give the matching lower bound. For the corresponding task $(\eta_0,\eta_1,\eta_2)=(3/4,1,1)$, the recursion credits success $19/40$ while the optimum is $7/16$.
-
-In fact $D_T=3/80$ for every $T\ge3$. Extend the two words to $AAABBB$ and $ABAABB$, truncating or appending arbitrary letters as needed. Both attain the minima at visits four and five, $3/10$ and $1/4$, by checking the possible count pairs. Silence is impossible from visit six onward. This gives the same upper bound, and the dual weights on visits two and three still give the lower bound. The maximizing workload shifts with the horizon.
-
-\subsection{What happens when the task stays fixed?}
-
-Fix the ordinary problem, audit laws and penalty. Specify one nondecreasing curve $(\eta_r)_{r\ge0}$ for all horizons. Let $e_n$ be the minimum error using up to $n$ ordinary trials alone. Partition the models into classes $\mathcal C$ of identical ordinary laws across the menu. Write
-\[
- e_\infty=1-\sum_{C\in\mathcal C}\max_{i\in C}\pi_i,\qquad
- B_\infty=\Prob(L=\infty)^s,\qquad \eta_\infty=\lim_{r\to\infty}\eta_r .
-\]
-
-\begin{theorem}\label{thm:fixedtask}
-Under the assumptions of Theorem~\ref{thm:prefix}, for every $0\le k\le T$,
-\begin{align*}
- e_T+\lambda[1-(1-B_T)\eta_{T-1}]
- &\le \underline R_T\le R_T^*\le R_T^{\rm fix}\\
- &\le e_{T-k}+\lambda[1-(1-B_k)\eta_{T-k}].
-\end{align*}
-All three risks converge to $e_\infty+\lambda[1-(1-B_\infty)\eta_\infty]$. Even for the two sites above and uninformative ordinary trials, given any positive sequence $a_T\to0$, there exists a single follow-up curve for which $(R_T^*-\underline R_T)/a_T$ is unbounded.
-\end{theorem}
-
-\begin{proof}
-Under the reference law every audit in the relaxed recursion can be simulated by returning zero. Hence classification costs at least $e_T$. The credited signal masses telescope to at most $1-B_T$, each worth at most $\eta_{T-1}$. For the upper bound, start with a uniformly relabeled word minimizing silence at $k$, extended arbitrarily to length $T$. Audit until a signal or the first $k$ visits are complete. On a signal use all remaining time for follow-up. On silence use it for ordinary classification. The same $T-k$ slots are available in either case because the two losses are evaluated under different laws.
-
-Within each class the transcript laws coincide, so the probability of correct classification contributed by that class is at most its largest prior mass. Repeating every action and choosing the class nearest to the empirical frequency vectors identifies the true class with probability tending to one by the law of large numbers and finiteness. Reporting its most probable member gives $e_n\to e_\infty$. Permanent silence gives $B_k\ge B_\infty$, and cycling through all sites approaches this bound by independence. Taking $k=\lfloor T/2\rfloor$ proves convergence.
-
-For the last assertion write $p_r=\eta_r-\eta_{r-1}$ with $\eta_{-1}=0$. With uninformative ordinary data all slots on silence can be devoted to audits. Summation by parts weights the gap at visit $j$ by $p_{T-j}$. In the two-site example the only tradeoff is at visits two and three, and the two extended words attain every later minimum. Thus for $T\ge3$,
-\begin{equation}\label{eq:spikes}
- R_T^*-\underline R_T
- =\frac{\lambda}{20}\min\{3p_{T-2},p_{T-3}\}.
-\end{equation}
-Choose horizons $T_j\ge3$ at least two apart with $a_{T_j}\le 4^{-j}$ for $j\ge1$. Give the workload values $T_j-2$ and $T_j-3$ probabilities $2^{-j}/4$ and $3\cdot2^{-j}/4$, respectively. The pairs are disjoint and the masses sum to one. This single distribution gives gaps $3\lambda\,2^{-j}/80$ at the selected horizons, proving the claim.
-\end{proof}
-
-The construction imposes no moment bound on the workload. Even so, in this example the gaps sum to at most $\lambda/20$ over $T\ge3$, by Eq.~\eqref{eq:spikes}. If the workload never exceeds $b$ trials the gap is zero for $T\ge b+3$. A persistent worst-case gap, slow convergence along a subsequence and eventual exactness thus describe different restrictions on the same search problem.
-
-\subsection{When ordinary data change the order of audits}
-
-To compute $R^*$ for arbitrary survival laws, retain the vector $n$ of visit counts. Let $u_j$ be the $j$th unit vector. In Eq.~\eqref{eq:follow} replace the index $k$ by $n$, keep the terminal and ordinary terms, and replace the audit term by
-\[
- \min_j \big\{J_{t-1,n+u_j}(b)
-      -\lambda [H(n)-H(n+u_j)]\eta_{t-1}\big\}.
-\]
-The difference in brackets is the probability mass of a first signal at that visit under a uniform affected set, conditional on the reference path. Thus backward induction minimizes average risk. Uniformly relabeling the resulting decision tree makes every fixed set attain this average, proving minimax optimality. Symmetry allows the counts to be sorted at each step. To compute $R^{\rm fix}$, restrict the minimum to the next letter of a given word, then minimize the initial value over words. Mixing cannot improve the uniform average, and relabeling a best word attains that average against every set.
-
-\paragraph{Two distinct losses.}
-Keep the two sites and survival law of the three-visit example. Take $T=4$, $\lambda=1$ and $(\eta_0,\ldots,\eta_3)=(7/8,1,1,1)$. The sole ordinary action reveals an equiprobable binary index with probability $2/5$ and otherwise returns an erasure, independently on each trial. The three optimal risks are
-\[
- \underline R=\frac{298}{400}
- \quad<\quad R^*=\frac{301}{400}
- \quad<\quad R^{\rm fix}=\frac{305}{400}.
-\]
-An optimal rule starts with the ordinary action. On revelation it visits one randomly chosen site three times. On erasure it visits both sites in random order and, if still silent, takes one more ordinary reading. On any signal the follow-up begins immediately. The reference error is $(3/5)^2/2$. Conditional on revelation the success probability is $1/5+1/20+(7/8)(1/4)=15/32$. Conditional on erasure it is $2/5$. Subtracting the weighted success from one and adding reference error gives $301/400$.
-
-For comparison, with the first site called $A$, the fixed words starting with $AAA$, $AAB$ and $AB$ give optimized risks of $316/400$, $323/400$ and $305/400$, respectively, for either choice of the final letter. These values follow from the restricted recursion above. The ordinary reading has the same law for either affected site. It changes the optimal search order solely by changing how much time the experimenter can afford to spend searching.
-
-% --- coupling ---
-\subsection{Unknown dependence across sites}
-
-Suppose two audits rely on the same instrument. The distribution of the first successful visit at either site may be well characterized even when their dependence is unknown. Does the recommendation to balance visits survive?
-
-First consider a \emph{known} joint law for the waiting times at affected sites. Assume the same exchangeable law for every set of size $s$, independent of the ordinary data and private seed. In Eq.~\eqref{eq:allocation} replace the product by the joint survival probability $\Prob(L_j>n_j\ \forall j\in S)$. The deferral argument and Theorem~\ref{thm:prefix} still apply with these means. Indeed, the reference path determines the thresholds, and exchangeability makes uniform relabeling reproduce the mean at every fixed set. Neither step requires a product. The transfer argument for balanced counts does use the product.
-
-Now allow the adversary to choose any joint law with common marginal survival $f$ when it chooses $S$, before the experimenter's randomization. Retain independence from the ordinary process and the common follow-up rule. Write $n_{[1]}\ge\cdots\ge n_{[m]}$ for the sorted counts. Define
-\[
- a_i=\frac{\binom{m-i}{s-1}}{\binom ms},\qquad
- C_k=\min_{\sum_i n_i=k}\sum_{i=1}^m a_i f(n_{[i]}),
-\]
-where counts are nonnegative integers and a binomial coefficient vanishes if its lower index exceeds its upper index.
-
-\begin{theorem}\label{thm:coupling}
-The choice $L_j=L$ for all affected sites is least favorable simultaneously for every audit schedule with the stipulated follow-up rule. For detection alone the stopping recursion uses $C_k$. If $f$ is discretely convex, the follow-up recursion \eqref{eq:follow} is exact with $B_k=C_k$. Draw one uniform ordering of the sites. Starting with zero counts, visit the rank $i$ maximizing
-\[
- a_i\big[f(n_i)-f(n_i+1)\big],
-\]
-breaking ties in favor of the smallest rank. This single sequence attains every prefix minimum.
-\end{theorem}
-
-\begin{proof}
-For any fixed reference path and set, the probability of silence after any prefix is at most
-\[
- \min_{j\in S} f(n_j)= f\big(\max_{j\in S} n_j\big).
-\]
-This is the upper Fr\'echet bound, attained at all thresholds by a common waiting time \citep{dhaene}. Thus the first signal is stochastically latest under that law. The success credit is nonincreasing in the signal time, including zero credit for no signal. Averaging the bound over sets gives the objective defining $C_k$, since the first affected rank equals $i$ with probability $a_i$. The common law is exchangeable, so the preceding deferral argument applies.
-
-For the follow-up problem, first drop the ordering constraint on the count vector while keeping the weights in rank order. Each rank offers a nonincreasing list of marginal gains by convexity. Taking the largest available gain at each step selects the largest $k$ gains across lists, a standard separable allocation argument \citep{greedy}. Counts remain sorted. Whenever consecutive counts are equal the earlier rank has at least as large a gain and wins ties. The unconstrained optimum is therefore feasible at every prefix. Theorem~\ref{thm:prefix} gives the result.
-\end{proof}
-
-With three sites, two affected and $f(n)=2^{-n}$, three balanced visits miss with probability $1/4$ under independence and $1/2$ under a common waiting time. The robust allocation randomizes the labels of $(2,1,0)$ and misses with probability at most $(2/3)(1/4)+(1/3)(1/2)=1/3$. Even geometric marginals leave the optimal allocation sensitive to dependence.
-
-\subsection{Which observations can inform a replacement?}
-Suppose instead that a single unknown rate, equally likely to be $1/4$ or $3/4$, governs all visits to a known affected site. On seeing the first one at visit three, the odds for the high rate are $3(1/3)^2=1/3$. The posterior probability is $1/4$. Retaining only the one would give $3/4$, while restarting with equal weights gives $1/2$. The triggering history now changes the follow-up problem, so a common $\eta_r$ needs separate justification.
-
-When the candidate family itself was designed in response to the signal, a prospective comparison can freeze the candidates and score them on new trials. This mirrors sample splitting, one approach to inference after selection \citep{fithian}. It prevents scoring the trigger twice but confers no assurance that the revised family contains the generating law. The example proves a scheduling result for a specified follow-up task. It leaves open how to generate adequate candidates.
-% --- prospective ---
-\subsection{A prospective check on the replacement family}
-
-Even a comparison using only fresh observations can assign high weight to a wrong model. \citet{yang} analyze this behavior for equally misspecified models, including a fair coin. We use that example to distinguish two decisions an autonomous experimenter could make after a signal. The first ranks the proposed replacements. The second tests whether either replacement is adequate for the next measurement.
-
-Freeze two Bernoulli candidates with rates $1/4$ and $3/4$ and equal weights. Let $K_n$ count ones in $n$ new readings of the specified measurement. The odds for the higher rate are $3^{2K_n-n}$. The larger weight reaches $27/28$ when the absolute difference between the counts first reaches three. If the readings are independent fair bits, the probability of reaching this boundary by trial $2k+1$ is
-\[
- 1-(3/4)^k .
-\]
-Indeed, after one bit the absolute difference is one. From either surviving odd-time state, the next two bits hit the boundary with probability $1/4$ and otherwise return the absolute difference to one. Thus by trial 33 the probability of having crossed is about $0.990$, although neither rate is correct.
-
-For a separate assessment of fit, use the standard construction of an e-process for a composite null \citep[Eq.~(7)]{ramdas}. Let $L_n(p)=p^{K_n}(1-p)^{n-K_n}$. Fix the fair law as a challenger before collecting the new readings. Reject the two-rate family on the first crossing
-\[
- E_n=\min_{p\in\{1/4,3/4\}}\frac{L_n(1/2)}{L_n(p)}
- \ \ge\ 1/\alpha,\qquad 0<\alpha<1 .
-\]
-Condition on the history that produced the candidates. Under either fixed candidate $p$, assume each new bit has conditional success probability $p$ given all information before that reading. The corresponding likelihood ratio starts at one. Its next factor has conditional mean $p/(2p)+(1-p)/(2(1-p))=1$. By Ville's inequality the chance it ever reaches $1/\alpha$ is at most $\alpha$. A crossing by $E_n$ requires that crossing under the true candidate. This argument allows monitoring after each reading and pausing between readings. It does not require the minimum itself to be a martingale.
-
-With 18 ones in 33 readings the higher rate has weight $27/28$, yet $E_{33}=(4/3)^{15}(2/3)^3\approx22.17$, exceeding the threshold for $\alpha=0.05$. The two decisions are compatible because they answer different questions. By trial 100 the calculated crossing probability for the fit test is approximately $0.0254$ under either proposed rate and $0.9862$ under the fair law. Other alternatives may be missed. In particular, rejection does not identify the fair law as true.
-
-The guarantee concerns a single prospective comparison. For successive revisions, one can allocate fixed levels $\alpha_j$ with $\sum_j\alpha_j\le\alpha$ and use a union bound over the conditionally valid tests of true families. Repeating a recorded bit under a new identifier violates the conditional law. Neither replay nor a sequence of distinct identifiers can establish that law.
-
-\paragraph{Computational checks.}
-The companion reproducibility package contains a script, \texttt{reproduce.py}, that recalculates the numerical examples and compares nine sets of results with their reference values.
-
-The standard-library scripts \texttt{audit\_game.py} and \texttt{limits.py} use rational arithmetic. The first checks Eq.~\eqref{eq:mode} in 336 states and Proposition~\ref{prop:curtail} against direct minimization of error followed by miss probability in 192 cases. The latter compares unrestricted and deferred recursions in 90 instances with three ordinary models, two actions, an asymmetric prior and five laws for repeated audits. It also enumerates both orders of measurement in the noisy example. The script \texttt{information.py} checks the information bound on small stopping trees and computes the qutrit outcome laws. In 192 two-site games, \texttt{costs.py} compares the convex hull of interleaved policy losses with Eq.~\eqref{eq:fixed}. The local substitution overstates risk in 29 cases and attains the positive upper bound in two. Only the entropy calculations require floating point. All calculations are synthetic.
-
-In 189 further games, \texttt{followup.py} compares Eq.~\eqref{eq:follow} with a recursion tracking every site count under a uniform affected set. Both agree throughout. In 58 of these cases interleaving strictly improves on both restricted orders. For 280 three-visit games, \texttt{chain.py} solves both sides of Eq.~\eqref{eq:prefix} and enumerates first-signal rewards for the maximizing follow-up curve. The sharp gap is positive in 32 games. The script \texttt{prospective.py} computes first-passage probabilities by retaining the mass of paths that have yet to cross each boundary. It checks the posterior calculation by direct enumeration through ten observations.
-
-The shortest-path calculation in \texttt{chain.py} checks all 280 dual values against enumeration. At $T=100$ it checks the matching upper and lower certificates for the three-visit obstruction using 5,151 count vectors. It also checks Eq.~\eqref{eq:spikes} by enumerating first signals for two fixed workloads at each horizon from three to twelve. For the four-trial erasure model, \texttt{adaptive.py} enumerates schedules through the first revelation and evaluates outcomes by affected site and waiting time. This calculation agrees with both the unrestricted and fixed-order recursions in 342 games. In 38 games the true risk lies strictly between the separate-minimum bound and the best fixed-order risk.
-
-The script \texttt{coupling.py} checks the rank rule against exhaustive allocation in 448 cases. It strictly improves on balanced counts in 167. Direct enumeration of 149,400 pairs of four-visit sequences and joint laws on four equiprobable atoms confirms the first-signal ordering for those pairs. These counts enumerate a specified grid and carry no frequency interpretation outside it.
-
-\section{Discussion}
-Autonomous hypothesis generation and experimental testing have a long history. The Robot Scientist Adam performed both operations in a laboratory \citep{king}. Our analysis starts once a controller has a set of candidate models and a menu of feasible measurements. Its decision is when to spend a measurement on a prediction that all candidates share.
-
-Paper2Agent makes published methods accessible through interactive agents \citep{paperagent}. The Agentic Publication Protocol packages research materials with instructions for an agent \citep{app}. Agent-Native Research Artifacts also record exploration paths and failures \citep{ara}. A controller can use these resources to construct its measurement menu. The decision results depend only on the specified experiments, probability laws and losses. They apply equally to a hand-coded controller.
-
-What does repeated Bayesian updating alone guarantee? Consider a single continuing policy under a true reference model $i$, with positive prior weights and common support across models for each ordinary action. The standard likelihood argument in controlled testing \citep{nitinawarat,javidi} makes the role of exploration precise. Let $N_a(n)$ count uses of action $a$ by trial $n$, and let $b_n$ be the posterior. For a competitor $j$ put
-\[
- K_n(i,j)=\sum_a N_a(n) D_{\rm KL}(P_i^a\Vert P_j^a).
-\]
-Almost surely on $K_n(i,j)\to\infty$,
-\[
- \log\frac{b_n(i)}{b_n(j)}=\log\frac{\pi_i}{\pi_j}+K_n(i,j)+o(K_n(i,j)).
-\]
-Indeed, pre-generate an independent stream for each ordinary action under $i$. On every stream sampled infinitely often the average log likelihood ratio converges to its divergence by the strong law. Identical laws contribute zero on every draw. The other finitely sampled streams contribute a bounded total. Summing over the finite menu gives the formula. If $K_n$ stays bounded, every distinguishing action is used only finitely often and the odds eventually stay constant. Thus the posterior concentrates on the true operational class exactly when each outside competitor accumulates unbounded divergence. Silent audits add none.
-
-Three inputs must come from outside the posterior update. The feasible measurements determine which differences can ever be seen. The alternative class determines which common errors the procedure protects against. The loss determines the value of detecting them in time. Encoding all three choices in one state transition still leaves the experimenter responsible for specifying them. In particular, a system that generates synthetic observations from its own models can check the internal consistency of its implementation while learning nothing about shared errors in the physical setting.
-
-The results establish conditional guarantees for a finite decision problem. They do not show that an agent can invent the missing measurement, generate an adequate replacement model or turn empirical agreement into a mathematical proof. An important next question is how to value a follow-up experiment when its attainable accuracy depends on the entire history that led to the discovery.
-
-\section*{Code and data availability}
-The Python code and reference outputs for all nine numerical checks are archived on Zenodo \citep{sheng_reproduction} at \url{https://doi.org/10.5281/zenodo.25128457}. The scripts generate all synthetic data locally using only the Python standard library.
-
-\paragraph{Use of generative AI.}
-OpenAI's ChatGPT and Codex assisted with developing the mathematical arguments, drafting and revising the manuscript, and writing and testing the numerical verification scripts. The numerical checks run locally without a language model.
-
-\renewcommand{\bibfont}{\small}
-\setlength{\bibsep}{8pt plus 1pt minus 1pt}
-\begin{thebibliography}{30}
-\providecommand{\natexlab}[1]{#1}
-\providecommand{\url}[1]{\texttt{#1}}
-\expandafter\ifx\csname urlstyle\endcsname\relax
-  \providecommand{\doi}[1]{doi: #1}\else
-  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
-
-\bibitem[Houlsby et~al.(2011)Houlsby, Husz{\'a}r, Ghahramani, and
-  Lengyel]{houlsby}
-Neil Houlsby, Ferenc Husz{\'a}r, Zoubin Ghahramani, and M{\'a}t{\'e} Lengyel.
-\newblock Bayesian active learning for classification and preference learning.
-\newblock arXiv:1112.5745, 2011.
-\newblock URL \url{https://arxiv.org/abs/1112.5745}.
-
-\bibitem[Nitinawarat et~al.(2013)Nitinawarat, Atia, and
-  Veeravalli]{nitinawarat}
-Sirin Nitinawarat, George~K. Atia, and Venugopal~V. Veeravalli.
-\newblock Controlled sensing for multihypothesis testing.
-\newblock \emph{IEEE Transactions on Automatic Control}, 58\penalty0
-  (10):\penalty0 2451--2464, 2013.
-\newblock \doi{10.1109/TAC.2013.2261188}.
-
-\bibitem[Goos et~al.(2005)Goos, Kobilinsky, O'Brien, and Vandebroek]{goos}
-Peter Goos, Andr{\'e} Kobilinsky, Timothy~E. O'Brien, and Martina Vandebroek.
-\newblock Model-robust and model-sensitive designs.
-\newblock \emph{Computational Statistics \& Data Analysis}, 49\penalty0
-  (1):\penalty0 201--216, 2005.
-\newblock \doi{10.1016/j.csda.2004.05.032}.
-
-\bibitem[Sloman et~al.(2022)Sloman, Oppenheimer, Broomell, and Shalizi]{sloman}
-Sabina~J. Sloman, Daniel~M. Oppenheimer, Stephen~B. Broomell, and Cosma~Rohilla
-  Shalizi.
-\newblock Characterizing the robustness of {Bayesian} adaptive experimental
-  designs to active learning bias.
-\newblock arXiv:2205.13698, 2022.
-\newblock URL \url{https://arxiv.org/abs/2205.13698}.
-
-\bibitem[Subelman(1981)]{subelman}
-Eduardo~J. Subelman.
-\newblock A hide--search game.
-\newblock \emph{Journal of Applied Probability}, 18\penalty0 (3):\penalty0
-  628--640, 1981.
-\newblock \doi{10.2307/3213317}.
-
-\bibitem[Lidbetter(2025)]{lidbetter}
-Thomas Lidbetter.
-\newblock A review of minimum cost box searching games.
-\newblock arXiv:2502.10551, 2025.
-\newblock URL \url{https://arxiv.org/abs/2502.10551}.
-
-\bibitem[DeVeaux et~al.(2018)DeVeaux, Kane, and Zelterman]{deveaux}
-Michelle DeVeaux, Michael~J. Kane, and Daniel Zelterman.
-\newblock Clinical trial design using a stopped negative binomial distribution.
-\newblock \emph{Statistics and Its Interface}, 11\penalty0 (4):\penalty0
-  699--707, 2018.
-\newblock \doi{10.4310/SII.2018.v11.n4.a13}.
-
-\bibitem[Federgruen and Groenevelt(1986)]{greedy}
-Awi Federgruen and Henri Groenevelt.
-\newblock The greedy procedure for resource allocation problems: Necessary and
-  sufficient conditions for optimality.
-\newblock \emph{Operations Research}, 34\penalty0 (6):\penalty0 909--918, 1986.
-\newblock \doi{10.1287/opre.34.6.909}.
-
-\bibitem[Kress et~al.(2008)Kress, Lin, and Szechtman]{kress}
-Moshe Kress, Kyle~Y. Lin, and Roberto Szechtman.
-\newblock Optimal discrete search with imperfect specificity.
-\newblock \emph{Mathematical Methods of Operations Research}, 68\penalty0
-  (3):\penalty0 539--549, 2008.
-\newblock \doi{10.1007/s00186-007-0197-2}.
-
-\bibitem[Raginsky and Rakhlin(2011)]{raginsky}
-Maxim Raginsky and Alexander Rakhlin.
-\newblock Information-based complexity, feedback and dynamics in convex
-  programming.
-\newblock arXiv:1010.2285v3, 2011.
-\newblock URL \url{https://arxiv.org/abs/1010.2285v3}.
-
-\bibitem[Helstrom(1967)]{helstrom}
-Carl~W. Helstrom.
-\newblock Detection theory and quantum mechanics.
-\newblock \emph{Information and Control}, 10\penalty0 (3):\penalty0 254--291,
-  1967.
-\newblock \doi{10.1016/S0019-9958(67)90302-6}.
-
-\bibitem[Watrous(2018)]{watrous}
-John Watrous.
-\newblock \emph{The Theory of Quantum Information}.
-\newblock Cambridge University Press, 2018.
-
-\bibitem[Iyengar(2005)]{iyengar}
-Garud~N. Iyengar.
-\newblock Robust dynamic programming.
-\newblock \emph{Mathematics of Operations Research}, 30\penalty0 (2):\penalty0
-  257--280, 2005.
-\newblock \doi{10.1287/moor.1040.0129}.
-
-\bibitem[von Neumann(1928)]{neumann}
-John von Neumann.
-\newblock Zur {Theorie} der {Gesellschaftsspiele}.
-\newblock \emph{Mathematische Annalen}, 100:\penalty0 295--320, 1928.
-\newblock \doi{10.1007/BF01448847}.
-
-\bibitem[Iida et~al.(1997)Iida, Hohzaki, and Kaiho]{iida}
-Koji Iida, Ryusuke Hohzaki, and Takesi Kaiho.
-\newblock Optimal investigating search maximizing the detection probability.
-\newblock \emph{Journal of the Operations Research Society of Japan},
-  40\penalty0 (3):\penalty0 294--309, 1997.
-\newblock \doi{10.15807/jorsj.40.294}.
-
-\bibitem[Naghshvar and Javidi(2013)]{javidi}
-Mohammad Naghshvar and Tara Javidi.
-\newblock Active sequential hypothesis testing.
-\newblock \emph{The Annals of Statistics}, 41\penalty0 (6):\penalty0
-  2703--2738, 2013.
-\newblock \doi{10.1214/13-AOS1144}.
-
-\bibitem[Hollinger et~al.(2009)Hollinger, Ferguson, Srinivasa, and
-  Singh]{hollinger}
-Geoffrey Hollinger, Dave Ferguson, Siddhartha Srinivasa, and Sanjiv Singh.
-\newblock Combining search and action for mobile robots.
-\newblock In \emph{IEEE International Conference on Robotics and Automation},
-  pages 952--957, 2009.
-\newblock \doi{10.1109/ROBOT.2009.5152305}.
-
-\bibitem[Stone(1975)]{stone}
-Lawrence~D. Stone.
-\newblock \emph{Theory of Optimal Search}.
-\newblock Academic Press, 1975.
-
-\bibitem[Disser et~al.(2023)Disser, Klimm, Schewior, and Weckbecker]{disser}
-Yann Disser, Max Klimm, Kevin Schewior, and David Weckbecker.
-\newblock Incremental maximization via continuization.
-\newblock arXiv:2305.01310, 2023.
-\newblock URL \url{https://arxiv.org/abs/2305.01310}.
-
-\bibitem[Mastin et~al.(2014)Mastin, Jaillet, and Chin]{mastin}
-Andrew Mastin, Patrick Jaillet, and Sang Chin.
-\newblock Randomized minmax regret for combinatorial optimization under
-  uncertainty.
-\newblock arXiv:1401.7043v2, 2014.
-\newblock URL \url{https://arxiv.org/abs/1401.7043v2}.
-
-\bibitem[Bansal and Nagarajan(2014)]{bansal}
-Nikhil Bansal and Viswanath Nagarajan.
-\newblock On the adaptivity gap of stochastic orienteering.
-\newblock arXiv:1311.3623v2, 2014.
-\newblock URL \url{https://arxiv.org/abs/1311.3623v2}.
-
-\bibitem[Dhaene et~al.(2002)Dhaene, Denuit, Goovaerts, Kaas, and
-  Vyncke]{dhaene}
-J.~Dhaene, M.~Denuit, M.~J. Goovaerts, R.~Kaas, and D.~Vyncke.
-\newblock The concept of comonotonicity in actuarial science and finance:
-  Theory.
-\newblock \emph{Insurance: Mathematics and Economics}, 31\penalty0
-  (1):\penalty0 3--33, 2002.
-\newblock \doi{10.1016/S0167-6687(02)00134-8}.
-
-\bibitem[Fithian et~al.(2014)Fithian, Sun, and Taylor]{fithian}
-William Fithian, Dennis Sun, and Jonathan Taylor.
-\newblock Optimal inference after model selection.
-\newblock arXiv:1410.2597, 2014.
-\newblock URL \url{https://arxiv.org/abs/1410.2597}.
-
-\bibitem[Yang and Zhu(2018)]{yang}
-Ziheng Yang and Tianqi Zhu.
-\newblock {Bayesian} selection of misspecified models is overconfident and may
-  cause spurious posterior probabilities for phylogenetic trees.
-\newblock \emph{Proceedings of the National Academy of Sciences}, 115\penalty0
-  (8):\penalty0 1854--1859, 2018.
-\newblock \doi{10.1073/pnas.1712673115}.
-
-\bibitem[Ramdas et~al.(2023)Ramdas, Gr{\"u}nwald, Vovk, and Shafer]{ramdas}
-Aaditya Ramdas, Peter Gr{\"u}nwald, Vladimir Vovk, and Glenn Shafer.
-\newblock Game-theoretic statistics and safe anytime-valid inference.
-\newblock arXiv:2210.01948v2, 2023.
-\newblock URL \url{https://arxiv.org/abs/2210.01948v2}.
-
-\bibitem[King et~al.(2009)King, Rowland, Oliver, Young, Aubrey, Byrne, Liakata,
-  Markham, Pir, Soldatova, Sparkes, Whelan, and Clare]{king}
-Ross~D. King, Jem Rowland, Stephen~G. Oliver, Michael Young, Wayne Aubrey, Emma
-  Byrne, Maria Liakata, Magdalena Markham, Pinar Pir, Larisa~N. Soldatova,
-  Andrew Sparkes, Kenneth~E. Whelan, and Amanda Clare.
-\newblock The automation of science.
-\newblock \emph{Science}, 324\penalty0 (5923):\penalty0 85--89, 2009.
-\newblock \doi{10.1126/science.1165620}.
-
-\bibitem[Miao et~al.(2025)Miao, Davis, Zhang, Pritchard, and Zou]{paperagent}
-Jiacheng Miao, Joe~R. Davis, Yaohui Zhang, Jonathan~K. Pritchard, and James
-  Zou.
-\newblock {Paper2Agent}: Reimagining research papers as interactive and
-  reliable {AI} agents.
-\newblock arXiv:2509.06917v2, 2025.
-\newblock URL \url{https://arxiv.org/abs/2509.06917v2}.
-
-\bibitem[Lu and Qi(2026)]{app}
-Sirui Lu and Xiao-Liang Qi.
-\newblock Agentic publication protocol: An attempt to modernize scientific
-  publication.
-\newblock arXiv:2606.27386, 2026.
-\newblock URL \url{https://arxiv.org/abs/2606.27386}.
-
-\bibitem[Liu et~al.(2026)Liu, Pei, Huang, et~al.]{ara}
-Jiachen Liu, Jiaxin Pei, Jintao Huang, et~al.
-\newblock The last human-written paper: Agent-native research artifacts.
-\newblock arXiv:2604.24658v3, 2026.
-\newblock URL \url{https://arxiv.org/abs/2604.24658v3}.
-
-\bibitem[Sheng(2026)]{sheng_reproduction}
-Jian-Qi Sheng.
-\newblock Reproduction package for ``{The} minimal structure of scientific
-  discovery by {AI} agents''.
-\newblock Zenodo, computer software, 2026.
-\newblock URL \url{https://doi.org/10.5281/zenodo.25128457}.
-
+Averaging the error constraints therefore caps power at
+$\min(1,\alpha/q)$ for size $\alpha$, even with adaptive
+sampling. If every $s$ settings span $S$, a random subset chosen
+in advance attains this limit as noise vanishes. At 5\% size
+in nine dimensions, approaching unit power with one reading
+requires 160 available directions. Allowing two reduces this
+minimum from 160 to 34.
+
+Adaptive sensing can improve discrimination among hypotheses.\citep{nitinawarat}
+Here several signals can justify the same proposal. A single
+non-improving mean may mimic different targets on different
+measurement paths. These shared constraints determine the
+limiting mean power for fixed finite sets of targets and
+settings under a hard cap (Supplementary Information).
+
+Consider two equally likely signals in three dimensions
+(Fig.~\ref{fig:targets}). Predicting zero beats every signal of norm
+two exactly inside the unit ball. With seven specified settings,
+an exterior mean can mimic one pair of readings from each target.
+The two paths share a 5\% limit on false certification. Choosing
+both settings in advance caps mean power at 97.5\%. Adapting the
+second setting gives power above 99.99\% at both targets in this
+constructed low-noise example.
+
+Move one target along the shared measurement direction by zero,
+one or four noise standard deviations. The limiting advantages in
+mean power are 2.50, 1.32 and 0.057 percentage points, respectively.
+For any sufficiently small fixed nonzero shift
+the advantage vanishes as noise falls. In the unshifted example,
+increasing noise can raise false certification above 7.9\%.
+Narrowing the tolerance from five standard deviations to 3.5
+restores error control with power above 99.9\% (Supplementary Information).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\sffamily\footnotesize,inner sep=1.3pt}]
+\definecolor{ink}{HTML}{1D3444}
+\definecolor{colA}{HTML}{095597}
+\definecolor{colB}{HTML}{A7441B}
+\definecolor{zone}{HTML}{E6F1EF}
+\node[anchor=west,text=ink] at (0,5.86) {\textbf{\large a}\quad\textbf{\small Indistinguishable readings}};
+\node[anchor=west,text=ink] at (6.27,5.86) {\textbf{\large b}\quad\textbf{\small Choosing the second setting}};
+\begin{scope}[shift={(.89,.68)},x=3.84cm,y=3.84cm]
+\fill[zone] (0,0)--(1,0) arc[start angle=0,end angle=90,radius=3.84cm]--cycle;
+\draw[ink!55,line width=.65pt] (1,0) arc[start angle=0,end angle=90,radius=3.84cm];
+\draw[ink!70,->] (-.035,0)--(1.27,0) node[right] {$\mu_2$};
+\draw[ink!70,->] (0,-.035)--(0,1.277);
+\node[text=ink] at (-.125,1.18) {$\mu_3$};
+\draw[ink!70] (0,1)--(-.025,1) node[left] {1};
+\draw[ink!70] (1,0)--(1,-.025) node[below] {1};
+\node[below left] at (0,0) {0};
+\node[text=ink!80] at (.532,.55) {Improvement};
+\draw[colA,solid,line width=1pt] (0.3,0)--(1.05,0.125);
+\node[text=colA] at (0.66,-0.084) {0, 1};
+\draw[colB,densely dashed,line width=1pt] (0,0.3)--(1.05,0.125);
+\node[text=colB] at (0.64,0.273) {0, 6};
+\draw[colA,solid,line width=1pt] (0.3,0)--(0,1.2);
+\node[text=colA] at (0.235,0.845) {0, 4};
+\draw[colB,densely dashed,line width=1pt] (0,0.3)--(0,1.2);
+\node[text=colB] at (-0.09,0.665) {0, 3};
+\fill[colA] (0.3,0) circle (2.45pt);
+\node[anchor=north,outer sep=3pt,text=colA] at (0.3,0) {\textbf{A}};
+\fill[colB] (0,0.3) circle (2.45pt);
+\node[anchor=east,outer sep=3pt,text=colB] at (0,0.3) {\textbf{B}};
+\node[rectangle,fill=ink,inner sep=2.15pt] at (1.05,0.125) {};
+\node[anchor=west,outer sep=3pt,text=ink] at (1.05,0.125) {\textbf{C}};
+\node[rectangle,fill=ink,inner sep=2.15pt] at (0,1.2) {};
+\node[anchor=west,outer sep=3pt,text=ink] at (0,1.2) {\textbf{D}};
+\end{scope}
+\draw[ink!20] (6.15,.2)--(6.15,5.45);
+\node[text=ink] at (7.36,5.17) {First setting};
+\node[text=ink] at (10.08,5.17) {First reading};
+\node[text=ink] at (12.83,5.17) {Second setting};
+\node[text=ink] at (14.68,5.17) {Pair};
+\draw[ink!30] (6.5,4.91)--(15.17,4.91);
+\node[draw=ink,circle,minimum size=.55cm,text=ink] at (7.36,4.02) {\textbf{1}};
+\draw[->,solid,colA,line width=.9pt] (7.68,4.02)--(8.37,4.425)--(12.39,4.425);
+\node[fill=white,text=colA,inner xsep=4pt] at (10.08,4.425) {Matches \textbf{A}};
+\node[draw=colA,circle,minimum size=.53cm,text=colA] at (12.83,4.425) {\textbf{3}};
+\node[text=colA] at (14.68,4.425) {1, 3};
+\draw[->,densely dashed,colB,line width=.9pt] (7.68,4.02)--(8.37,3.6149999999999993)--(12.39,3.6149999999999993);
+\node[fill=white,text=colB,inner xsep=4pt] at (10.08,3.6149999999999993) {Matches \textbf{B}};
+\node[draw=colB,circle,minimum size=.53cm,text=colB] at (12.83,3.6149999999999993) {\textbf{0}};
+\node[text=colB] at (14.68,3.6149999999999993) {0, 1};
+\node[draw=ink,circle,minimum size=.55cm,text=ink] at (7.36,2.25) {\textbf{3}};
+\draw[->,solid,colA,line width=.9pt] (7.68,2.25)--(8.37,2.6550000000000002)--(12.39,2.6550000000000002);
+\node[fill=white,text=colA,inner xsep=4pt] at (10.08,2.6550000000000002) {Matches \textbf{A}};
+\node[draw=colA,circle,minimum size=.53cm,text=colA] at (12.83,2.6550000000000002) {\textbf{0}};
+\node[text=colA] at (14.68,2.6550000000000002) {0, 3};
+\draw[->,densely dashed,colB,line width=.9pt] (7.68,2.25)--(8.37,1.845)--(12.39,1.845);
+\node[fill=white,text=colB,inner xsep=4pt] at (10.08,1.845) {Matches \textbf{B}};
+\node[draw=colB,circle,minimum size=.53cm,text=colB] at (12.83,1.845) {\textbf{1}};
+\node[text=colB] at (14.68,1.845) {1, 3};
+\draw[ink!30] (6.5,1.40)--(15.17,1.40);
+\node[anchor=west,text=ink] at (6.57,.95) {Pair omitted at target \textcolor{colA}{\textbf{A}}};
+\node[text=colA] at (14.68,.95) {\textbf{0, 1}};
+\node[anchor=west,text=ink] at (6.57,.45) {Pair omitted at target \textcolor{colB}{\textbf{B}}};
+\node[text=colB] at (14.68,.45) {\textbf{0, 3}};
+\end{tikzpicture}
+
+\caption{\textbf{How a second measurement resolves conflicting evidence.}
+\textbf{a}, Section through $\mu_1=0$. The shaded region contains
+means for which the proposal improves prediction. Each segment
+joins means with identical expected readings at the two numbered
+settings. For example, the exterior point C matches A at settings
+0 and 1 and B at 0 and 6. Point D creates a second conflict.
+\textbf{b}, The agent draws one of 20 equally likely branches.
+Eighteen use the same pairs for both targets. In the two branches
+shown, the first reading determines the second setting. Solid
+blue and dashed orange paths match A and B, respectively.
+Omitting one pair at each target breaks both conflicts. Certification
+requires both readings to match the same target within 0.00035
+at noise standard deviation 0.00007, followed by a randomized
+acceptance step to control error.}
+\label{fig:targets}
+\end{figure}
+
+\section*{When the agent must change its predictions}
+A certificate of a small gain counts as a success. To measure
+its value, we now credit the true gain $D$ when the agent
+certifies and zero otherwise. A false certificate can incur
+a loss. All gains below are per site per attempt.
+
+On waves, shrinkage with noisy validation outperformed even
+a competitor given the truth and free acceptance of its best
+two-term fit (simultaneous 99\% lower bound on expected
+advantage 0.1449). The bounds were inconclusive for impulses and steps.
+In 64,000 fresh wave trials shrinkage earned 1.370 (simultaneous
+99\% interval 1.354 to 1.384). Given the truth, the maximum
+mean gains with four and five terms were 1.31019 and 1.56035
+(integration error below 0.001). Supplying sine and cosine at
+the generating frequency let a two-term fit earn 1.560
+(1.544 to 1.574) with the same noisy data.
+
+\section*{A fixed output space for measured spectra}
+We next asked how much a common output space can restrict the
+reconstruction of recorded signals. We masked alternate spectral
+channels in two sequences of interferograms from
+FERMI.\citep{fermiStudy,fermiData} An agent selected a predictor
+on calibration rows and reconstructed the missing channels of
+each test row from the visible channels of that same row.
+A competitor could inspect every test target and choose the best
+seven-dimensional affine space for the entire test block.
+
+Ridge regression won both calibration comparisons. On the
+extreme-ultraviolet scan its test error was 7.9\% below the
+minimum for the restricted competitor. On the static ultraviolet
+sequence it was 53.9\% below. The smallest affine dimensions at
+which the competitor could match these errors were eight and
+nine, respectively.
+
+Could a learner use those dimensions as effectively? In a post hoc
+comparison, we trained reduced-rank ridge regression\citep{rrridge}
+on the earlier spectra and selected the penalty separately at
+each dimension by calibration. At eight and nine dimensions its
+errors were 28.0 and 3.34 times the respective unrestricted
+ridge errors. The first dimensions to match or improve on those
+errors were 37 and 44. These crossings use the test scores.
+Choosing the smallest dimension that matched unrestricted ridge
+on calibration rows instead gave 38 and 37. On the test rows,
+these choices reduced error by 3.95\% on the scan and increased
+it by 0.49\% on the static sequence.
+
+When the competitor could choose a separate
+space for each consecutive third, ridge regression beat seven
+dimensions in only one of the six thirds. Even when we randomly
+assigned the same rows to three groups of these sizes, ridge
+regression won on pooled error in just 98 of 2,048 partitions
+of the scan and none of the static sequence. Withholding the two
+neighbouring channels of each target also removed the advantage
+on the scan. These results concern interpolation of stored
+intensities, including their noise. They do not count physical
+modes or establish prediction of future spectra.
+
+\section*{What changed between selection and evaluation?}
+A validation rule may appear to improve prediction simply
+because it declines most proposals. In archived photon counts
+from an eight-bin detector,\citep{schData} an agent proposed
+134 corrections in 2,496 groups. It issued six after a second
+block of observations. Only two of the six beat the unchanged
+baseline on the scoring block. Discarding the other 128 changes
+accounted for 95.2\% of the reduction in standardized squared
+error relative to issuing all 134 proposals. Dropping the
+quietest setting reversed the small gain over retaining the
+baseline. The archive does not establish persistence across
+instrument resets.
+
+An experimental workflow can also change the fitted predictor between
+selection and evaluation. We first examined two long voltage scans from
+a single-photon interference experiment.\citep{kunoptics,kundata} A
+controller could retain a stationary fringe model, add a background
+trend or fit a quadratic phase. It retained the initial model on the
+development scan. On the evaluation scan, quadratic phase reduced
+calibration deviance from 16.35 to 3.57. After both models were refitted
+on the expanded training set, the quadratic model lost on the final
+block (Fig.~\ref{fig:optics}). Omitting each consecutive third of that
+block in turn preserved the ranking.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=0.49cm,y=0.69cm,font=\small]
+\node at (-5.6,4.12) {Mean deviance (lower is better)};
+\node at (-18,3.65) {Fit};\node at (-14.5,3.65) {Score};
+\draw[black!18] (-12,0.55) -- (-12,3.35);
+\node at (-12,0.2) {0};
+\draw[black!18] (-7,0.55) -- (-7,3.35);
+\node at (-7,0.2) {5};
+\draw[black!18] (-2,0.55) -- (-2,3.35);
+\node at (-2,0.2) {10};
+\draw[black!18] (3,0.55) -- (3,3.35);
+\node at (3,0.2) {15};
+\draw[black!18] (8,0.55) -- (8,3.35);
+\node at (8,0.2) {20};
+\node at (-18,3) {1--60};\node at (-14.5,3) {61--80};
+\draw[black!55] (4.34520,3) -- (-8.42518,3);
+\node[blue!65!black] at (4.34520,3) {\large $ \bullet$};
+\node[font=\footnotesize,blue!65!black] at (4.34520,3.34) {16.35};
+\node[red!65!black] at (-8.42518,3) {\large $ \blacktriangle$};
+\node[font=\footnotesize,red!65!black] at (-8.42518,3.34) {3.57};
+\node at (-18,2) {1--60};\node at (-14.5,2) {81--101};
+\draw[black!55] (2.46451,2) -- (-10.39306,2);
+\node[blue!65!black] at (2.46451,2) {\large $ \bullet$};
+\node[font=\footnotesize,blue!65!black] at (2.46451,2.34) {14.46};
+\node[red!65!black] at (-10.39306,2) {\large $ \blacktriangle$};
+\node[font=\footnotesize,red!65!black] at (-10.39306,2.34) {1.61};
+\node at (-18,1) {1--80};\node at (-14.5,1) {81--101};
+\draw[black!55] (-10.90463,1) -- (-7.78222,1);
+\node[blue!65!black] at (-10.90463,1) {\large $ \bullet$};
+\node[font=\footnotesize,blue!65!black] at (-10.90463,1.34) {1.10};
+\node[red!65!black] at (-7.78222,1) {\large $ \blacktriangle$};
+\node[font=\footnotesize,red!65!black] at (-7.78222,1.34) {4.22};
+\node at (-8,-0.65) {\textcolor{blue!65!black}{$\bullet$ Stationary phase rate}\qquad\textcolor{red!65!black}{$\blacktriangle$ Quadratic phase}};
+\end{tikzpicture}
+
+\caption{\textbf{Refitting reversed the ranking on the same optical observations.}
+The first and last rows show the planned comparison. The middle row
+applies the original fits to the final block in a post hoc diagnostic.
+Each point averages predictive deviance over 16 detector pairs and the
+indicated settings of one scan. Data reanalysed from Kun\citep{kundata}
+under CC BY 4.0.}
+\label{fig:optics}
+\end{figure}
+
+Applying the original fits to the final settings preserved
+their ranking. This post hoc comparison isolates the effect of
+refitting. It cannot identify a physical cause. In all four scans,
+voltage and column index change together, so quadratic phase in
+either variable gives identical predictions. With unknown linear
+effects, separating the curvatures requires moving at least three
+settings. We studied alternative orders analytically. No reordered
+scan was acquired (Supplementary Information).
+
+The same sequence of rankings did not recur in either of two shorter
+exposure scans. The controller retained the stationary model in both.
+On the first scan, refitting reversed the ranking in the opposite
+direction. On the second, the two refitted models made identical
+predictions (Supplementary Information).
+
+\section*{Discussion}
+The optical replay illustrates a distinction that matters for
+agents combining published work. An imported candidate can beat
+several conventional fits without improving the decision an
+agent makes. The same problem arises when refitting changes the
+prediction or when a screening rule changes how often the agent
+acts. A comparison of the final decisions against a strong local
+alternative exposes all three effects.
+
+For a frozen prediction, the distance to a tie imposes a further
+limit. In the Gaussian experiments even an ideal choice of test
+could leave a large deficit relative to changing the prediction.
+Calculating this limit requires a specified signal or operating
+range. Our archived optical measurements do not supply repeated
+independent realizations of the Gaussian experiments. They
+cannot verify the numerical power bounds.
+
+The choice of measurements is also empirical. In the constructed
+example the first reading revealed which second measurement to
+avoid. In archived mango spectra,\citep{mango} an adaptive policy
+lost to a fixed pair of wavelengths on a held-out season
+(Supplementary Information).
+
+A stronger test of transfer would reserve entire acquisitions
+from other instruments, record the predictions of both agents
+before scoring and compare losses across acquisitions. If the
+agent revises a failed prediction, the revision needs a further
+unused record. The optical comparison concerns one target scan
+with interleaved positions and a discrepancy in the released counts.
+The eclipse comparison excludes a specified gain for a restricted
+set of decisions. It leaves open whether common and differential
+timing shifts persist across observing seasons. Neither comparison
+establishes transfer across laboratories.
+
+The two limits answer different questions. The eclipse bound
+excludes an effect of the specified size for every possible scoring
+record. The Gaussian power bound concerns the chance of detecting
+an improvement that actually exists. Keeping these questions
+separate identifies when further measurements could change the
+conclusion.
+
+\section*{Methods}
+\subsection*{Validation of a frozen proposal}
+In the nine-site family experiments the reference predictions are
+the real multiples of each site indicator, the constant vector,
+$x$ and $(3x^2-1)/2$, where $x$ runs from $-1$ to $1$ in steps
+of $1/4$. Each original attempt used four complete panels to construct a
+prediction, eight for validation and one for independent scoring.
+The signal persisted across panels. In the primary simulations
+each new reading had independent Gaussian noise of variance one.
+All methods within an attempt shared the same potential observations.
+The initial nonzero signals had squared length 18. A wave spanned
+two cycles at random phase. The simulator used the true mean to
+evaluate improvement. The scoring panel played no role in testing.
+
+The initial test bounded the linear contribution to gain
+perpendicular to each reference line and the absolute parallel
+discrepancy separately, assigning error probability 0.025 to
+each. Taking the minimum over lines requires coverage only for
+a true minimizing line. The projection test instead bounded
+the error from substituting the projection of the validation
+mean for the unknown best reference on each line. The distance
+test certified when the validation mean lay more than
+$z_{0.95}/\sqrt{8}$ from every non-improving mean. We compared
+all three tests on the original records before running fresh
+simulations. In subsequent gain comparisons we assigned zero
+to abstentions.
+
+We also simulated 32,000 fresh attempts per signal class with
+independent random streams for signals, discovery and validation.
+These used no scoring panel. We compared the chance of certifying
+a genuinely better shrinkage estimate with an upper bound for
+greedy regression at the same validation budget. Both quantities
+include zero contributions for non-improvements. We used six
+one-sided Hoeffding bounds with total error probability 0.01
+(Supplementary Information).
+
+A separate follow-up used the projection bound for both
+predictors. We specified the direction of each comparison
+from the earlier results before drawing 64,000 new attempts
+per class. We used the same simultaneous confidence procedure
+within this follow-up. The limits average over discovery and
+validation. Error control for each test still conditions on discovery.
+
+The subsequent selector compared squared projection lengths
+on 36 opposite-impulse lines, eight step lines and the sine and
+cosine plane at the simulated frequency. It used these templates
+only to choose the predictor. We drew 192,000 attempts per class
+and inverted a Chernoff bound for three simultaneous one-sided
+limits. Each fixed predictor's upper bound uses the distance
+from the true mean to its nearest non-improving mean. The agent
+used only the validation mean to evaluate this distance for its
+test (Supplementary Information).
+
+A control used the same 45 subspaces for least-squares
+prediction. We selected the projection of largest norm.
+For this comparison we generated 64,000 new attempts per
+class in each of two mixtures. All four rules shared discovery
+and validation readings and used the distance test. The budgets
+match observation counts. Computational costs differ.
+
+\subsection*{Dependence and error control}
+Pooling variance estimates across correlated sites produced
+4,053 false certifications in 16,000 simulated trials at a tie.
+Estimating uncertainty separately for each contrast reduced the
+count to 426. Dependence between panels can limit every test.
+With symmetric errors of unrestricted dispersion, five independent
+validation blocks are necessary and sufficient for certain success
+on a noiseless improvement at fixed budget and 5\% size. Four
+cap power at 80\%. Arbitrary dependence permits copies of a single
+draw, limiting guaranteed power to 10\% (Supplementary Information).
+
+\subsection*{Transfer between archived interference scans}
+We read the source positions and the row labelled
+\texttt{non\_homs} from Kun's scan of 11 November 2024.
+We sorted the 47 positions in the target file
+\texttt{IndependentHOM} and used its second row, described as
+total fourfold coincidences. Starting at zero, even ranks
+were used for fitting, ranks congruent to one modulo four
+for selecting and the remainder for scoring. Before recording
+the local plan we had seen the source counts and checked
+the target file structure, including whether repeated counts
+summed to the reported total. The files were accessible
+throughout. The archives were released in March 2026, with
+the target archive released first.
+
+We scaled each position range to $[0,1]$. The source dip was
+the maximum count minus the observed count, divided by the
+count range, centred at the deepest point, linearly interpolated
+and set to zero outside its support. For normalized target
+position $x$ we used $z=(x-c)/w$ with 201 equally spaced
+centres on $[0,1]$ and 121 logarithmically spaced widths
+from 0.01 to 3. At each grid point we fitted a nonnegative
+intercept and slope to one minus the dip by least squares.
+The analytic dips were $\exp(-z^2/2)$, $1/(1+z^2)$ and
+$\max(0,1-|z|)$. Adding the source entailed 24,321 more
+fits without increasing the number of target observations.
+Selection minimized mean squared error with ties favouring
+the existing menu. We stored predictions before selection
+and choices before scoring. A separate implementation checked
+the fits and all single-position deletions.
+
+The reported total was 52,357, compared with 49,478 for
+rows 7--24 combined. Rows 25 and 26 were zero. Using the sum
+of the listed repetitions in a post hoc check gave scoring
+errors of 3,437.62 for interpolation and 3,842.90 for transfer.
+We did not treat positions or the two readings of the file
+as independent experiments.
+
+Replacing the scoring counts by zeros or large artificial
+counts changed the scores without changing the fitted curves
+or the selection. In a positive control we replaced the
+selection counts with the rounded predictions of the transferred
+profile. The augmented agent then chose that profile and the
+local agent chose the Gaussian. These checks concern information
+flow through the code. They cannot establish investigator blinding.
+
+
+\subsection*{Decisions on archived eclipse timings}
+We excluded three development systems and used 179 light curves
+from sectors 14, 15, 26 and 54. The primary group excluded
+17 systems listed in tables 3--9 of an earlier study.\citep{borkEB}
+We retained these systems in a separate analysis. The unit was
+one binary. We averaged equally over the primary and secondary
+minima and then over its scheduled sectors (81 or 82 or both).
+We chose the one-minute margin for this comparison. It has no
+status as a threshold for detecting orbital evolution.
+
+A language model selected a forecast from earlier timings for
+each of 49 eligible systems across both groups. We locked these
+choices before offering the additional forecast. On the second
+pass the model could keep its choice or use that forecast where
+available. For the other 14 binaries both policies abstained and
+the paired difference was zero. The two passes used the same
+measurements, order and grouping, with one response per batch.
+The second pass had access to the first decision. This historical
+replay allows carry-over and prior exposure to public data.
+Local hashes document the sequence without external registration.
+The Supplementary Information gives the extraction rules, choices,
+loss bounds and separate results for the previously listed group.
+
+\subsection*{Prediction and screening}
+We found the largest ball about a specified target throughout
+which a prediction is at least as good as every reference.
+This is a problem of robust feasibility.\citep{robustradius}
+For a target set we enlarged the entire set by the same radius.
+The Supplementary analysis gives the optimal predictions and
+proofs for one line, multiple lines and a rectangle.
+
+In a two-coordinate Gaussian experiment we estimated the
+rectangle from discovery measurements. We used 32,768 trials
+for each of four equally weighted vertical magnitudes (0.35,
+0.70, 1.05 and 1.40) with random signs per allocation. The
+horizontal mean was zero by translation invariance. A subsequent
+study and its repeat each used 262,144 fresh uniform heights
+between $-1.5$ and $1.5$ per allocation. Predictions were fixed
+before validation. We used paired Hoeffding bounds across 15,
+12 and 3 contrasts respectively. Each study had its own 1\%
+simultaneous error allowance.
+
+The tailored region requires $\sqrt n|Y|>3.32$ for $n$
+discovery panels. For the stronger unscreened comparison we
+bounded false confirmation uniformly over the true target
+by integrating conditional Gaussian upper bounds. Critical
+values on the validation distance in standard errors were
+1.85, $z_{0.95}$ and $z_{0.95}$ for increasing discovery
+sizes. The Supplementary analysis gives two calculations
+of the error bound.
+
+
+\subsection*{Selection among mixtures of predictions}
+For each of three equally frequent signal classes per mixture
+we generated 12,000 new attempts. Each candidate assigned
+shrinkage a weight of 0, 0.25, 0.5, 0.75 or 1 and the remaining
+weight to the least-squares shape fit. We summed squared errors
+over four folds, fitting on three discovery panels and predicting
+the fourth. We refitted on all four panels and calculated
+distance to non-improvement at their mean, assigning zero
+inside the null. Distance ties favoured smaller cross-validation
+error, with remaining ties going to smaller shrinkage weights.
+We froze choices and predictions before validation. Paired
+differences in genuine confirmation indicators lie in $[-1,1]$.
+We used two-sided Hoeffding intervals of half-width
+$\sqrt{2\log(2400)/36000}$ for comparisons of distance selection
+with each fixed weight and cross-validation on both mixtures.
+Neither mixture showed superiority to all six alternatives.
+The signal laws were familiar from earlier experiments.
+
+
+\subsection*{Limits and comparisons}
+We compared predictions to an entire family by requiring a
+positive lower bound against each reference line. This uses
+the intersection--union principle.\citep{bergerhsu} Rejecting
+the family and certifying a particular prediction have different
+null hypotheses. Related procedures compare estimators or
+test a class of distributions.\citep{trippe,wasserman} The
+Supplementary Information gives the conditional power calculations,
+the measurement designs and the simulations of learned spaces.
+We treat the reported limits as properties of the specified
+experiments. We did not pool across the different signal laws.
+
+\subsection*{Archival optical measurements}
+We used the two long scans in Kun's dataset \citep{kundata} with 2.5 s
+per point, acquired at fixed channel settings 1.54 and 1.76 V for
+development and evaluation, respectively. We used all pairs between
+channels $\{3,4,7,8\}$ and $\{13,14,15,16\}$. Each point comprised
+16 simultaneous counts. The publication and scan settings were known.
+Analysis choices were recorded locally after inspecting part of one
+development row and before reading evaluation counts.
+
+Let $x$ denote voltage minus 1 V. We fitted channel-specific intercepts
+and sine and cosine coefficients at phase $2\pi fx$. Extensions included
+a linear background or replaced $fx$ by $fx+cx^2$. Ordinary least
+squares minimized total residual sum of squares on the training block.
+The common frequency ranged from 0.5 to 4 in steps of 0.025 and
+curvature from $-0.5$ to 0.5 in steps of 0.05. A constant model
+provided an additional benchmark. We fitted settings 1--60 and required
+at least a 5\% decrease in mean deviance over settings 61--80 to switch.
+After refitting on settings 1--80, predictions were stored before
+scoring settings 81--101. Predicted means were floored at 0.5.
+We averaged $2[y\log(y/\widehat y)-y+\widehat y]$ with a zero log term
+for zero counts. We treated this as a predictive loss without assuming
+independent channel replicates. An independent QR implementation
+repeated the grid search.
+
+\subsection*{Masked spectral channels}
+We used the stored row order of 826 scan spectra and 115 static
+spectra.\citep{fermiStudy,fermiData} We trained on the first half
+and chose the predictor with the lowest mean squared error on
+the next quarter, rounding the two cut indices down.
+We froze predictions before scoring the remaining rows. Test
+inputs were the odd channels, counting from one. Targets were
+the 123 or 179 even channels. We compared a constant predictor,
+linear and cubic interpolation and ridge regression with and
+without a restriction to seven fitted directions. Every row
+required a prediction. We calculated the least attainable error
+in a common affine space from the singular values of the centred
+test targets (Supplementary Information). We used no independence
+assumption for rows or neighbouring channels.
+
+\subsection*{Repeated shots from a time-multiplexed detector}
+We used the eight-bin dataset acquired on 14 June 2021 at Paderborn
+University.\citep{schData} Each record specified the bins registering a
+click across two detectors with four time bins each. We summed the eight
+binary entries per shot. We excluded file index 00 before evaluation
+because inspecting its sparse array dimensions revealed aggregate
+occupancy. The baseline in index 13 had zero sample variance, a
+prespecified exclusion. Indices 01--12 each yielded 208 complete groups.
+We used stored row order. We could not verify acquisition order or
+independence across groups. The records do not document a separate
+instrument reset for each panel.
+
+At each setting the first 20,000 shots gave baseline mean $b$ and sample
+standard deviation $s$. We split subsequent rows into disjoint groups
+of 384 and discarded incomplete tails. Let $D,V$ be the differences
+from $b$ in the means of the first and second 64 shots in a group,
+respectively. The last 256 shots supplied the target mean $F$.
+An alarm required $|D|>1.96h$ with $h=s/8$. On an alarm, raw reuse
+predicted $b+D$. For $r=\mathrm{sign}(D)$, adjustment predicted
+$b+r\max(0,rV-1.644854h)$. The two-gate control retained $D$ only if
+$rV>\max(1.644854h,|D|/2)$. A stricter control used the sum of those
+thresholds. All abstentions returned $b$. The thresholds were
+heuristics for these discrete data. We stored predictions and a digest
+before computing scoring means in a separate invocation. The original
+files were locally accessible throughout.
+
+For an issued change $u$ we scored $[(F-b)^2-(F-b-u)^2]/h^2$ and
+also reported the unscaled numerator. We averaged over groups and then
+equally over settings. The primary contrast was adjustment versus raw
+reuse. The two-gate control happened to accept the same six cases as
+adjustment. We therefore used its predictions to separate the effects
+of abstention and resizing after scoring. For the post hoc random
+comparisons we multiplied the raw gain at each alarm by the fraction
+retained among all alarms or among alarms at its setting, respectively.
+These are exact expectations over uniform subsets of the specified sizes
+conditional on the archive. We examined the sensitivity
+of the mean to removing each setting. We did not treat the groups
+as independent replications.
+
+\subsection*{Checks for use of scoring data}
+We rebuilt the detector and phase replays in an empty directory.
+On separate copies we set each of the final 256 shots per group
+to zero or one click and all counts at scan settings 81--101 to
+zero or 100. Scores changed, but predictions and model choices
+did not. Masking all 1,448 external dry matter values also left
+the spectral predictions unchanged. These checks cannot establish
+blinding or independence between records.
+
+\subsection*{Use of artificial intelligence}
+OpenAI ChatGPT and Codex assisted with research questions, proofs,
+counterexamples, simulation and replay design, drafting and revision.
+Codex checked references, wrote plotting code and implemented and
+ran analyses and verification. The eclipse selector was Codex GPT-6 (session label), operating in the same conversation used for study design. The other evaluated policies used numerical rules. Separate implementations provide computational
+checks only. Independent expert review remains outstanding.
+
+\section*{Data availability}
+We used Schapeler and Bartley's \texttt{8-bin TMD.zip},\citep{schData}
+Kun's scans of 11 November 2024 and 3 March 2025,\citep{kundata} the heralded interference scan from Faleo et al.,\citep{faleodata} two FERMI arrays from
+Ardini et al.\citep{fermiData} and version 1 of the mango spectra and
+dry matter measurements from Anderson et al.\citep{mango} All five data records
+carry \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+Kun's filename suffixes identify long (\texttt{18\_18\_28}, \texttt{18\_25\_02}),
+short (\texttt{18\_13\_47}, \texttt{18\_20\_21}) and efficiency
+(\texttt{17\_41\_29}) scans. Derived data, simulation records and
+local analysis plans have not yet been deposited.
+
+We accessed the Kepler and TESS catalogues through VizieR at CDS,
+Strasbourg.\citep{kirkEB,prsaEB} We obtained TESS light curves
+from MAST at the Space Telescope Science Institute.\citep{tessLC}
+The NASA Explorer Program supports US institutions participating
+in TESS.
+\section*{Code availability}
+The eclipse analysis used Python 3.12.13, NumPy 2.5.5 and
+Astropy 7.1.1. The choices and order of access are recorded locally.
+
+Zenodo\citep{archive} contains the earlier manuscript, scripts and
+outputs for nine decision-theory checks. The simulation studies
+and optical replays use Python 3.12 and NumPy 2.3.5, with SciPy
+1.16.3 for FERMI and optimization. Changing the single-thread
+OpenBLAS setting affected fringe rounding but preserved the tested
+decisions. The new code has not yet been deposited.
+
+\begingroup
+\small
+\setlength{\bibsep}{2pt plus 1pt minus 1pt}
+\begin{thebibliography}{10}
+\bibitem{miao} Miao, J., Davis, J. R., Zhang, Y., Pritchard, J. K. \& Zou, J.
+Reimagining research papers as interactive and reliable AI agents.
+\emph{Nature} \textbf{658}, 1272--1280 (2026).
+\url{https://doi.org/10.1038/s41586-026-11044-y}
+\bibitem{kunoptics} Kun, D., Str{\"o}mberg, K. T., Daki{\'c}, B., Walther, P.
+\& Rozema, L. A. Testing single-photon entanglement using self-referential
+measurements. \emph{Optica} \textbf{13}, 745--751 (2026).
+\bibitem{kundata} Kun, D. Testing Single-Photon Entanglement using
+Self-Referential Measurements. Zenodo (2026).
+\url{https://doi.org/10.5281/zenodo.17791923}
+\bibitem{faleo} Faleo, T., Steinhauser, F., Weihs, G., Frick, S. \& Keil, R.
+Photonic hyperentanglement in polarisation and frequency via joint
+spectrum shaping. Preprint at \url{https://arxiv.org/abs/2603.03428} (2026).
+\bibitem{faleodata} Faleo, T., Steinhauser, F., Weihs, G., Frick, S. \& Keil, R.
+Supporting data for the manuscript on photonic hyperentanglement
+in polarisation and frequency via joint spectrum shaping.
+Zenodo \url{https://doi.org/10.5281/zenodo.18833943} (2026).
+\bibitem{kirkEB} Kirk, B. et al. Kepler eclipsing binary stars. VII. The catalog of
+eclipsing binaries found in the entire Kepler data set.
+\emph{Astron. J.} \textbf{151}, 68 (2016).
+\url{https://doi.org/10.3847/0004-6256/151/3/68}
+\bibitem{tessLC} Space Telescope Science Institute. TESS light curves -- all sectors.
+Mikulski Archive for Space Telescopes \url{https://doi.org/10.17909/t9-nmc8-f686}.
+\bibitem{prsaEB} Pr\v{s}a, A. et al. TESS eclipsing binary stars. I.
+Short-cadence observations of 4584 eclipsing binaries in sectors 1--26.
+\emph{Astrophys. J. Suppl. Ser.} \textbf{258}, 16 (2022).
+\url{https://doi.org/10.3847/1538-4365/ac324a}
+\bibitem{murphy} Murphy, K. Model Discovery Agent: LLM-assisted Bayesian
+experiment design for data-efficient discovery of mechanistic world
+models. Preprint at \url{https://arxiv.org/abs/2608.09696v5} (2026).
+\bibitem{yuh} Yuh, J. et al. Bayesian model discovery with language
+models: closing the loop between hypotheses and experiments.
+Preprint at \url{https://arxiv.org/abs/2610.25747} (2026).
+\bibitem{hasib} Hasib, M. M. et al. Unifying AI-assisted scientific
+discovery around exploration, hypothesis generation, and testing.
+\emph{Patterns} \textbf{7}, 101660 (2026).
+\url{https://doi.org/10.1016/j.patter.2026.101660}
+\bibitem{gelman} Gelman, A. \& Carlin, J. Beyond power calculations:
+assessing type S (sign) and type M (magnitude) errors.
+\emph{Perspect. Psychol. Sci.} \textbf{9}, 641--651 (2014).
+\url{https://doi.org/10.1177/1745691614551642}
+\bibitem{zwet} van Zwet, E. W. \& Cator, E. A. The significance filter,
+the winner's curse and the need to shrink. \emph{Stat. Neerl.}
+\textbf{75}, 437--452 (2021).
+\url{https://doi.org/10.1111/stan.12241}
+\bibitem{hcpi} Thomas, P., Theocharous, G. \& Ghavamzadeh, M.
+High confidence policy improvement. In \emph{Proc. 32nd International
+Conference on Machine Learning} \textbf{37}, 2380--2388 (2015).
+\bibitem{seldonian} Thomas, P. S. et al. Preventing undesirable
+behavior of intelligent machines. \emph{Science} \textbf{366},
+999--1004 (2019).
+\bibitem{nitinawarat} Nitinawarat, S., Atia, G. K. \& Veeravalli, V. V.
+Controlled sensing for multihypothesis testing.
+\emph{IEEE Trans. Autom. Control} \textbf{58}, 2451--2464 (2013).
+\url{https://doi.org/10.1109/TAC.2013.2261188}
+\bibitem{fermiStudy} Ardini, B. et al. Generation of interferometrically
+stable pulse pairs from a free-electron laser using a birefringent
+interferometer. \emph{J. Phys. B} \textbf{57}, 075402 (2024).
+\url{https://doi.org/10.1088/1361-6455/ad2e2d}
+\bibitem{fermiData} Ardini, B., Manzoni, C., Uboldi, L. \& Richter, F.
+Raw Data of measurements at FERMI. Zenodo,
+\url{https://doi.org/10.5281/zenodo.10059067} (2023).
+\bibitem{rrridge} Mukherjee, A. \& Zhu, J. Reduced rank ridge regression
+and its kernel extensions. \emph{Stat. Anal. Data Min.} \textbf{4},
+612--622 (2011). \url{https://doi.org/10.1002/sam.10138}
+\bibitem{schData} Schapeler, T. \& Bartley, T. Photon-number and click
+events of SNSPDs and their POVMs. Zenodo (2026).
+\url{https://doi.org/10.5281/zenodo.18483031}
+\bibitem{mango} Anderson, N., Walsh, K. \& Subedi, P. Mango DMC and
+spectra Anderson et al. 2020. Mendeley Data, version 1 (2020).
+\url{https://doi.org/10.17632/46htwnp833.1}
+\bibitem{borkEB} Borkovits, T. et al. Then and now: a new look at the eclipse timing
+variations of hierarchical triple star candidates in the primordial Kepler-field,
+revisited by TESS. Preprint at \url{https://arxiv.org/abs/2502.09480v1} (2025).
+\bibitem{robustradius} Goberna, M. A., Jeyakumar, V., Li, G. \& Vicente-P\'erez, J.
+The radius of robust feasibility of uncertain mathematical programs:
+a survey and recent developments. \textit{Eur. J. Oper. Res.}
+\textbf{296}, 749--763 (2022). \url{https://doi.org/10.1016/j.ejor.2021.04.035}
+\bibitem{bergerhsu} Berger, R. L. \& Hsu, J. C. Bioequivalence trials,
+intersection--union tests and equivalence confidence sets.
+\emph{Stat. Sci.} \textbf{11}, 283--302 (1996).
+\bibitem{trippe} Trippe, B. L., Deshpande, S. K. \& Broderick, T.
+Confidently comparing estimators with the c-value.
+\emph{J. Am. Stat. Assoc.} \textbf{119}, 989--994 (2024).
+\bibitem{wasserman} Wasserman, L., Ramdas, A. \& Balakrishnan, S.
+Universal inference. \emph{Proc. Natl Acad. Sci. USA}
+\textbf{117}, 16880--16890 (2020).
+\bibitem{archive} Sheng, J.-Q. Reproduction package for
+\emph{The minimal structure of scientific discovery by AI agents}.
+Zenodo, \url{https://doi.org/10.5281/zenodo.25128457} (2026).
 \end{thebibliography}
+\endgroup
 \end{document}

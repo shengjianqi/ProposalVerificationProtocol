@@ -1,0 +1,644 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=27mm]{geometry}
+\usepackage{newtxtext,amsmath,amssymb,newtxmath,microtype,booktabs,tikz}
+\usepackage[numbers,sort&compress,super]{natbib}
+\usepackage{xurl}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\newcommand{\papertitle}{The minimal structure of scientific discovery by AI agents}
+\title{\large Supplementary analysis for\\[6pt]\Large\papertitle}
+\hypersetup{pdftitle={\papertitle},pdfauthor={Jianqi Sheng}}
+\author{Jianqi Sheng\thanks{Correspondence to \href{mailto:sheng.jq@cityu.edu.hk}{\nolinkurl{sheng.jq@cityu.edu.hk}}}\\[4pt]
+{\small Department of Physics, City University of Hong Kong, Hong Kong SAR, China}}
+\date{}
+
+\begin{document}
+\maketitle
+\section*{Choosing a prediction for independent validation}
+We first take the signal or its operating range as given.
+All distances use the Euclidean norm and observations have
+independent Gaussian noise of unit variance in each coordinate.
+A validation panel is a new observation of all coordinates.
+For a fixed prediction the null comprises all signals at which
+the reduction in squared error over the best reference prediction
+does not exceed a specified threshold. The agent reports a gain
+only if the distance of the validation mean to the null exceeds
+$z_{0.95}/\sqrt m$ for $m$ panels, unless otherwise specified.
+All size limits hold conditional on discovery. Later sections
+also bound the joint risk of making and confirming a false proposal.
+
+\subsection*{An optimal prediction for a specified target}
+Let the reference be an affine subspace of positive dimension,
+$p$ the projection of the fixed target $\mu$ onto it and
+$R=\|\mu-p\|>0$. Require a reduction in total squared error
+exceeding $aR^2$, $0\le a<1$. The threshold is a fixed number
+when testing other means. We maximize the distance from $\mu$
+to the null set of insufficient improvement. The solution is
+\[
+ v=p+t(\mu-p),\quad t=\max\{1/2,\sqrt a\},\qquad
+ d_{\max}/R=
+ \begin{cases}
+ \sqrt{1/2-a}, & a\le1/4,\\
+ 1-\sqrt a, & a>1/4.
+ \end{cases}
+\]
+
+To prove this, translate $p$ to zero and scale by $R$.
+The null is the union of the half-spaces where some reference
+comes within the threshold of the candidate's performance.
+Only proposals exceeding the threshold at the target can have
+positive distance. For such a proposal of length $t$, take
+a reference of length $s$ with nonpositive inner product
+with the proposal. The squared prediction error is at least
+$(1-t)^2$ and the proposal and reference are at least
+$\sqrt{t^2+s^2}$ apart. Thus the normalized distance is at most
+\[
+ f(t,w)=\frac{2t-t^2+w-a}{2\sqrt{t^2+w}},\qquad w=s^2.
+\]
+For a proposal along the target direction the bound is exact
+after minimizing over $w\ge0$. The minimum occurs at
+$w=\max(0,2t-3t^2-a)$. For $a\le1/4$, hold $w=1/4-a$ fixed.
+The derivative in $t$ has the sign of
+$(1/2-t)(t^2+t/2+4w)$, so the maximum is at $t=1/2$,
+where this $w$ minimizes $f$. For $a>1/4$, take $w=0$.
+Then $1-(t+a/t)/2$ is largest at $t=\sqrt a$,
+where zero is the minimizing $w$. This proves both bounds.
+A nearest reference subspace supplies the same upper bound
+for a finite union. Its optimizing proposal may fail against
+another subspace.
+
+For a single line the null depends only on coordinates along
+the line and the normal component of the proposal. Under any
+null mean a half-space containing it gives a one-sided Gaussian
+bound for the distance test. At a beneficial target the distance
+can decrease by at most the length of the noise in these two
+coordinates. Thus for $\sqrt m d>z_{0.95}$ the miss probability
+is at most $\exp[-(\sqrt m d-z_{0.95})^2/2]$ by the
+two-dimensional Gaussian radial tail. Testing against the
+nearest null gives the lower bound
+$\Phi(z_{0.95}-\sqrt m d)$ for every valid test.
+Consequently the distance test attains the largest possible
+asymptotic rate $-\lim_{m\to\infty}m^{-1}\log P(\mathrm{miss})
+=d^2/2$ for a fixed beneficial proposal. At zero threshold the
+halfway prediction doubles this rate relative to proposing the
+target. The finite comparison uses $\sqrt m d=\sqrt{18}$ and
+$3$, respectively.
+
+
+\subsection*{Several reference lines}
+At zero threshold let $F$ be a finite union of lines through
+the origin. Scale the target to a unit vector $e$ outside $F$.
+Let $U$ contain both unit directions on every line,
+$c=\max_{u\in U} e^\top u$ and $A=\{u\in U:e^\top u=c\}$.
+With $d(v)$ the distance from $e$ to non-improvement, we have
+\[
+ \sqrt{(1-c)/2}\ \le\ \max_v d(v)\ \le\ \sqrt{(1-c^2)/2}.
+\]
+The lower bound is tight exactly when $ce$ is a convex
+combination of directions in $A$. The upper bound is strict
+if two nearest lines have different projections of $e$.
+
+The optimization is an instance of the radius of robust
+feasibility.\citep{robustradius} For a closed ball about $e$
+of radius $r$, ask whether a single prediction $v$ satisfies
+\[
+ \|y-v\|^2\le \mathrm{dist}(y,F)^2
+ \quad\text{throughout the ball.}
+\]
+For positive radius a feasible $v$ cannot lie on a reference
+line, as its projection would have to be optimal everywhere
+on an open ball. Each reference point then imposes a genuine
+half-space, so equality cannot occur in the interior. Thus
+feasibility is equivalent to $d(v)\ge r$. The largest radius
+is attained by compactness, since the constraint at $e$ bounds
+$v$ and the inequalities persist under limits. The upper bound
+follows from a nearest line. Its optimizer is unique by the
+strict prediction-error inequality for any nonradial proposal
+in the preceding proof. Distinct nearest projections therefore
+preclude equality.
+
+For the lower bound set $t=(1+c)/2$, $v=te$ and
+$r=\sqrt{1-t}$. For $\theta=\lambda u$, $\lambda\ge0$,
+write $D=\|v-\theta\|$ and
+$G=\|e-\theta\|^2-\|e-v\|^2$. Completing the square gives
+\[
+ G-2rD=\frac{(D-2tr)^2}{2t}
+ +\frac{c(\lambda-t)^2}{2t}+\lambda(c-e^\top u).
+\]
+This is the minimum gain over the ball against $\theta$.
+Equality requires $u\in A$ and $\lambda=t$ (when $c=0$,
+use $D=2tr$). The only contact points are therefore
+$y_u=(e+u)/2$, with nearest reference $tu$.
+
+If $ce$ is a weighted average of the active directions, $v$
+is the same average of the contact points. Any other prediction
+strictly increases the weighted mean of squared distances to
+them, violating at least one constraint. Conversely, if $v$
+lies outside their convex hull, moving towards its projection
+onto that hull strictly reduces squared error at every contact.
+This holds uniformly in small neighbourhoods of the contacts.
+The rest of the compact ball has positive slack, so a sufficiently
+small move gives strict improvement throughout and allows a
+larger radius. This proves necessity as well as sufficiency.
+For any finite family of lines the exponent argument above
+still applies, replacing the two-coordinate tail bound by the
+sum of the bounds for individual lines.
+
+For opposite impulses at sites $i,j$ and a reference vector $b$,
+the squared cosine is $(b_i-b_j)^2/(2\|b\|^2)$. Each occupied
+site gives $1/2$. The constant gives zero and the quadratic
+gives at most $48^2/(2\times2916)$ using coordinates
+$k=-4,\ldots,4$ and entries $3k^2-16$. The linear term gives
+$(i-j)^2/120$. Except for the endpoints, the two oriented
+site directions average to $ce$, so $te$ is optimal. At the
+endpoints only the linear direction is active and the radial
+rule is strictly suboptimal.
+
+
+\subsection*{A target known only to lie in a rectangle}
+Consider $|x|\le L$ and $R\le y\le R+H$, where
+$0\le L<R$ and $H\ge0$. Put $b=(R+L)/2$. The two points
+$(\pm b,b)$ lie at distance $d=(R-L)/\sqrt2$ from the
+rectangle. A prediction that strictly beats the horizontal
+axis at both would have average squared error below $b^2$.
+Their centroid $(0,b)$ already minimizes that average at
+$b^2$. Thus no prediction can have minimum distance to
+non-improvement greater than $d$.
+
+For the centroid, the gain at $(x,y)$ is $2by-b^2-x^2$.
+By symmetry take $x\ge0$. Within distance $d$ of the rectangle
+and for $y<R$, the smallest possible $y$ at fixed $x$ occurs
+on the lower boundary. For $x\le L$ it suffices to check
+$x=L$ since the boundary is flat. For $x\ge L$ on the lower
+boundary, $(x-L)^2+(y-R)^2=d^2$. Substitution gives
+\[
+ 2by-b^2-x^2=\frac{b}{R-b}
+ [(x-b)^2+(y-b)^2]-(x-b)^2\ge0 .
+\]
+The gain increases with $y$, proving attainment.
+
+Averaging loss over opposite corners proves optimality of
+the centre for worst-case error. Averaging gain over the two
+lower corners similarly proves optimality of $(0,R)$ for
+minimum gain. For $R=1$, $L=0.2$, $H=0.4$, the distance
+test has miss probability at most
+$\exp[-(8d-z_{0.95})^2/2]$ for $(0,b)$. At $(L,1)$, using
+the reference $(L,0)$ bounds miss probability for any valid
+test of $(0,t)$ from below by
+$\Phi[z_{0.95}-8(2t-t^2-L^2)/(2\sqrt{t^2+L^2})]$
+for $t=1.2$ and $1$.
+
+
+\section*{When the operating range must be estimated}
+\subsection*{Estimating the operating range}
+We used $n$ discovery panels and $64-n$ validation panels with
+independent unit Gaussian errors. Each allocation included
+32,768 attempts at each of four vertical magnitudes (0.35,
+0.70, 1.05 and 1.40) with random signs. We set the horizontal
+mean to zero by translation invariance. All predictions used
+$X$ horizontally. The square had half-width
+$r=\Phi^{-1}[(1+\sqrt{0.95})/2]/\sqrt n$.
+For $|Y|>2r$ the rectangle calculation applies with
+$L=r$ and $R=|Y|-r$, reflecting negative heights.
+We recorded predictions before generating validation data.
+Controls used an additional 32,768 zero signals per allocation.
+One further scoring panel per attempt was withheld from decisions.
+
+The planned contrasts compared the square distance rule with
+always using $Y/2$, $Y$, $0.75Y$, the posterior mean under the
+eight equally likely signed values, or the square rule maximizing
+minimum gain. The last rule used the same abstention condition
+and vertical coordinate $Y-\mathrm{sign}(Y)r$. All used the
+5\% distance test. The paired Hoeffding half-width was
+$\sqrt{2\log(3000)/131072}$ across 15 contrasts on nonzero
+signals.
+
+
+\subsection*{Placing the error limit at different stages}
+Express discovery noise $(u,v)$ and height $y=\sqrt n Y$ in
+discovery standard errors. The gain for $(X,Y/2)$ multiplied
+by $n$ is $3y^2/4-yv-u^2$. To ensure improvement whenever
+$|y|>h$ for either sign, any common translated error region
+must satisfy $u^2+h|v|\le3h^2/4$, by taking limits at both
+thresholds. This condition also suffices by the quadratic
+formula. At $h=3.32$ its standard Gaussian probability exceeds
+0.95. We bounded it below by 0.95007 using rectangles of width
+0.0001 up to $|u|=2.87$ with the smaller endpoint height in
+each strip and rational bounds for the Gaussian integrals.
+
+Fix a true nonzero height. As validation size grows at fixed
+$n$, the distance test at either level confirms every fixed
+genuine improvement with probability tending to one. There
+is positive probability of genuine improvement below the
+screening threshold. Take a small measured height of the
+correct sign and sufficiently small horizontal error. Thus
+testing all proposals eventually wins. Conversely, at fixed
+validation size and increasing $n$, the screen passes with
+probability tending to one and the proposal converges to the
+true horizontal coordinate and half the true height. This is
+a genuine improvement. The two validation thresholds enclose
+an open band of positive Gaussian probability, so screening
+followed by the less stringent test eventually wins. These
+limits follow by bounded convergence, since boundary events
+have probability zero. They do not imply a unique crossover
+at a fixed total budget.
+
+For each allocation we drew 262,144 independent vertical means
+uniformly on $[-1.5,1.5]$ and 65,536 zero controls. We compared
+the screen at 3.32 with the square, a 95\% confidence disc
+and unscreened tests at both levels. We used a simultaneous
+Hoeffding half-width $\sqrt{2\log(2400)/262144}$ for the 12
+paired comparisons on continuous signals.
+
+
+For the stronger comparator we integrated an upper bound on
+the joint probability of non-improvement and confirmation
+over discovery noise. For a true height between zero and four
+discovery standard errors we used upper sums in intervals
+of width 0.05, enclosing Gaussian probabilities with rational
+arithmetic. For larger heights we bounded the probability of
+non-improvement by a Gaussian radial tail. Reflection covers
+negative heights. Critical values 1.85, $z_{0.95}$ and
+$z_{0.95}$ for the standardized validation distance give upper
+bounds 0.211\%, 0.172\% and 0.032\% respectively. We repeated
+the continuous simulation with fresh random numbers. The three
+paired comparisons use a separate simultaneous Hoeffding
+half-width of $\sqrt{2\log(600)/262144}$.
+
+
+\subsection*{Bounding the joint error probability}
+The following bound concerns the particular half-height proposal.
+It does not assume the uniform distribution used for the performance
+comparison. Translate the horizontal target to zero and reflect the
+vertical axis to make its target $b\ge0$, in discovery standard errors.
+The absolute horizontal discovery error $x$ has the distribution of
+$|N(0,1)|$ and is independent of the measured height $y\sim N(b,1)$.
+A proposal fails to improve precisely when
+\[
+ x^2\ge by-y^2/4.
+\]
+Writing $e=y-b$, this requires
+$x^2+e^2\ge 2b^2/3+3(e+b/3)^2/4$.
+For $b\ge4$ the probability is at most $\exp(-16/3)<1/200$.
+Multiplying by the conditional error bound 0.051 gives 0.000255.
+
+Let $\rho=\sqrt{m/n}$, where $m=64-n$. In validation standard
+errors centre horizontal coordinates on the proposal and orient
+the vertical axis by the sign of $y$. The proposal has height
+$h=\rho |y|/2$. Conditional on discovery, the absolute horizontal
+discrepancy $A$ has the law of $|N(\rho x,1)|$. The independent
+vertical reading $B$ has mean $\rho b\,\mathrm{sign}(y)$ and unit
+variance. For the probability-zero case $y=0$ we never confirm.
+The null at horizontal displacement $a$ comprises heights at most
+$h/2+a^2/(2h)$. To pass a distance threshold $z$ the whole disc of
+radius $z$ about the validation reading must avoid this null.
+
+\paragraph{Calculation with disc offsets.}
+For every positive-quadrant offset $(u,v)$ in the disc we need
+\[
+ B>v+h/2+(A+u)^2/(2h).
+\]
+Use 17 offsets $z(2q,1-q^2)/(1+q^2)$ with $q=j/16$, $0\le j\le16$.
+In each interval of possible $h$ the right side is smallest at
+$A+u$ clipped to that interval. The maximum of these separate lower
+bounds still provides a necessary condition.
+
+\paragraph{Independent calculation with supporting lines.}
+At any nonnegative slope $s$ the tangent to the parabola gives
+a half-space contained in the null. The disc must avoid it, so
+\[
+ B>sA+z\sqrt{1+s^2}+(1-s^2)h/2.
+\]
+The right side is affine in $h$, so the smaller endpoint value
+suffices. Use slopes $j/16$ for $j=0,\ldots,64$ and additional
+slopes $5,6,8,12,16,32$. A finite list of necessary conditions
+enlarges the acceptance region for a claim, preserving the upper bound.
+
+\paragraph{Upper sums.}
+For $0\le b\le4$ use intervals of width $1/20$ for the first
+calculation and $1/32$ for the second. Truncate $x$ at six and $y$
+at $\pm10$, adding $4\Phi(-6)$ for omitted probability.
+For each $y$ interval bound its probability by placing $b$ as near
+the interval centre as allowed. Round the minimum feasible $x$
+down to a cell edge using the smaller endpoint value of the
+concave quadratic $by-y^2/4$ and the lower $b$ endpoint for positive
+heights. Negative heights impose no lower bound on $x$.
+
+The cumulative probability $P(A\le a\mid x)$ decreases with $x$
+for $a\ge0$, as follows by differentiating
+$\Phi(a-\rho x)+\Phi(a+\rho x)-1$. Hence replacing $x$ by the left
+cell endpoint and rounding $A$ down can only increase the
+probability of passing the necessary conditions. Assign the
+remaining $A$ tail to the last lower edge before 18 or 12,
+respectively. Round the mean of $B$ upwards. Integrate the
+resulting Gaussian upper tails against these probabilities.
+The second calculation uses summation by parts against upper
+cumulative probabilities. Both retain the largest bound over
+all $b$ intervals and the exterior region.
+
+The first implementation encloses the Gaussian integral by
+alternating Taylor terms. The second brackets its positive series
+\[
+ \int_0^t e^{-u^2/2}\,du=e^{-t^2/2}
+ \sum_{j\ge0}\frac{t^{2j+1}}{(2j+1)!!}
+\]
+for $0\le t\le6$, using the analogous positive series for
+$e^{t^2/2}$ in the denominator. Beyond term 95 each series has
+successive ratios below $1/5$. Both bound $\pi$ by the arctangent
+series and use integer arithmetic with outward rounding. We use
+$1.644<z_{0.95}$ for upper sums at nominal 5\%.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Discovery & Critical value & Disc bound (\%) & Tangent bound (\%)\\
+\midrule
+16 & 1.85 & 0.210109 & 0.174340\\
+32 & $z_{0.95}$ & 0.171533 & 0.148510\\
+48 & $z_{0.95}$ & 0.031400 & 0.027277\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are uniform upper bounds on false confirmations per attempt.
+Neither calculation identifies the attained worst-case rate.
+
+\clearpage
+\section*{Comparing tests at a fixed measurement budget}
+\subsection*{Initial comparison on continuous signals}
+The first comparison used the same prediction throughout. The
+screened rule required a discovery height above 3.32 in absolute
+standard errors and then applied the 5\% distance test. Its
+comparator always issued a proposal and applied the 0.25\% test.
+The change below is the number of genuine confirmations per
+attempt for the unscreened rule minus that for the screened rule,
+in percentage points. These signs reverse those in the main text
+to keep the order of subtraction fixed across both tables here.
+The intervals account for twelve comparisons, including the
+other reference policies described above.
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+Discovery & Screened & Unscreened & Change & Lower & Upper\\
+\midrule
+16 & 107,849 & 112,054 & $1.604$ & $0.833$ & $2.375$\\
+32 & 134,536 & 98,193 & $-13.864$ & $-14.634$ & $-13.093$\\
+48 & 109,865 & 48,306 & $-23.483$ & $-24.253$ & $-22.712$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The limiting argument in the preceding analysis was developed
+after this comparison. It applies to the fixed conservative
+threshold and does not establish that screening is needed.
+
+\subsection*{Results on fresh continuous signals}
+The table compares screening at 3.32 discovery standard errors
+with the unscreened rule using the critical values above. Both
+use the same half-height prediction. Each allocation includes
+262,144 continuous signals and 65,536 zero controls. The change
+is the unscreened minus screened difference in genuine
+confirmations per attempt on continuous signals, in percentage
+points. Intervals cover the three differences simultaneously
+at 99\%. The simulations for this comparison used independent
+random streams after the uniform bounds had been calculated.
+
+\begin{center}\small
+\begin{tabular}{rlrrr}
+\toprule
+Discovery & Rule & Genuine & False & False on controls\\
+\midrule
+16 & Screened & 107,860 & 12 & 0\\
+16 & Unscreened & 144,009 & 97 & 7\\
+32 & Screened & 134,065 & 11 & 0\\
+32 & Unscreened & 146,447 & 81 & 12\\
+48 & Screened & 109,698 & 2 & 0\\
+48 & Unscreened & 111,171 & 13 & 2\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{rrrrrr}
+\toprule
+Discovery & Wins & Losses & Change & Lower & Upper\\
+\midrule
+16 & 38,036 & 1,887 & $13.790$ & $13.091$ & $14.488$\\
+32 & 12,382 & 0 & $4.723$ & $4.025$ & $5.422$\\
+48 & 1,473 & 0 & $0.562$ & $-0.137$ & $1.261$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A win denotes a genuine confirmation only by the unscreened
+rule and a loss one only by the screened rule. With 32 or
+48 discovery panels the unscreened rule simply removes a
+restriction. A negative change is impossible for those paired
+records even when a conservative two-sided interval crosses zero.
+
+\clearpage
+\section*{A limit on the value of a published phase estimate}
+
+Could adding a published measurement improve an agent's eclipse
+forecasts by more than one minute per binary? We could rule out that
+gain in the primary cohort before examining any of the 92 scheduled
+evaluation light curves. The reason was quantitative. Only two of
+46 binaries received different forecasts, and the changes were small
+enough that the largest possible mean reduction in loss was
+\(0.00586\) minutes, or approximately \(0.35\) seconds.
+
+\paragraph{From observations to decisions.}
+We processed 179 TESS light curves up to the decision epoch.
+Of 116 early and 63 anchor records, 90 and 53 respectively met the
+timing criteria. An AI assistant (Codex GPT-6, session label)
+made one choice for each of 49 eligible binaries in each of two
+passes. We used seven batches per pass with identical membership.
+The original choices were locked before the additional option was
+shown. The assistant participated in designing this replay and
+retained the conversation context. The two passes took 53 and 56
+seconds summed over request-to-response intervals. These timings
+include interaction overhead. Token counts were unavailable.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& Primary & Previously listed \\
+\midrule
+Binaries enrolled & 46 & 17 \\
+Measurable at both stages & 35 & 14 \\
+Offered the published estimate & 25 & 10 \\
+Switched to that estimate & 2 & 1 \\
+\midrule
+Bound for the recorded choices (min) & 0.00586 & 0.00937 \\
+Bound for any switches from those initial choices (min) & 0.36045 & 1.09926 \\
+Bound for any permitted pair of policies (min) & 0.88422 & 2.60525 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Could a different selector have succeeded?}
+We asked this question after locking both passes. Let \(d_i(k,X)\)
+be the mean clipped distance across eclipse types and scheduled sectors
+between initial option \(k\) and the additional forecast \(X\) for
+binary \(i\). Write \(A\) for the set offered \(X\) and \(K_i\) for
+the initial choices. As the second pass can only retain the initial
+option or switch to \(X\), the gain for any permitted selector is at most
+\[
+ B_{\rm menu}=\frac{1}{N}\sum_{i\in A}\max_{k\in K_i} d_i(k,X).
+\]
+This exploratory calculation allows a different initial choice for
+every binary. Even this upper bound fell below one minute in the
+primary cohort. The conclusion depends on the denominator. Restricting
+the mean to the 25 binaries offered \(X\) would raise the bound to
+\(1.627\) minutes and change the question. The same exclusion did not
+hold for all possible selectors in the previously listed group.
+
+We followed the stopping rule and left the evaluation data unopened.
+The signs of the gains, relative accuracy of the controls and physical
+persistence of the two timing components remain unknown.
+
+\clearpage
+% Methods insert. Independent of the outcome files.
+\section*{How much could a change of forecast improve eclipse timing?}
+
+The value of an additional analysis can be bounded before its predictions
+are tested. Consider two timing forecasts for the same binary and sector.
+The first uses measurements of primary and secondary eclipses up to an
+anchor epoch. The second also has access to a published estimate of the
+earlier phase separation. The additional estimate reuses observations.
+Its value here is the change in the forecast that an agent deploys when
+it can use that analysis. The later measurements are reserved for scoring.
+
+\paragraph{Unit of comparison.}
+We specified 46 binaries for the primary analysis and retained 17 systems
+listed in an earlier timing study as a separate sensitivity group.
+Three systems used to develop the extraction procedure were excluded.
+The selection used the Kepler and TESS catalogues and observing schedules.
+Omission from the earlier study's tables does not establish that a system
+is unstudied. The historical replay cannot exclude prior model exposure
+to public records.
+
+For binary \(i\), let \(T_i\) denote its scheduled scoring sectors and
+\(j\) index the primary and secondary eclipse. All residuals are in minutes.
+Write \(u_{itj}\) and \(v_{itj}\) for the original and revised forecasts.
+For a measured residual \(y\), the loss is
+\(\ell_c(x,y)=\min(c,|x-y|)\), with \(c=30\) minutes.
+If an early measurement or the anchor is inadequate, both policies
+abstain and each incurs \(c\) on a measurable endpoint.
+The paired gain is then zero. Otherwise define
+\[
+ b_{itj}=\min\{c,|u_{itj}-v_{itj}|\},\qquad
+ w_{itj}=\frac{1}{2N|T_i|},\qquad
+ B=\sum_{i,t,j}w_{itj}b_{itj},
+\]
+taking \(b_{itj}=0\) for joint abstention. The weights give every binary
+the same influence regardless of how many eclipses were recorded.
+
+\paragraph{A stopping rule before opening the scoring data.}
+The reverse triangle inequality bounds the change in absolute error
+by the distance between forecasts. Clipping cannot increase this change
+and bounds it by \(c\). Thus the average reduction in loss lies in
+\([-B,B]\). For unrestricted real outcomes, choosing every outcome equal
+to the revised forecast attains the upper bound, and choosing the
+original forecast attains the lower bound. Physical constraints on joint
+eclipse times can narrow the interval. The bound remains valid without
+any independence assumption.
+
+We specified a practical margin of one minute per enrolled binary.
+A single change can contribute at most \(30/46\) minutes to the primary
+mean. Even many changes can fail to clear the margin when their
+predictions are close. If \(B\leq 1\) minute, no scoring outcome can
+establish the specified improvement. The protocol then leaves the
+later flux records unopened. A larger bound only permits a test.
+
+If scoring proceeds, let \(G_{\rm obs}\) be the weighted sum of gains
+for measurable endpoints with their original weights. Let \(B_{\rm mis}\)
+sum \(w_{itj}b_{itj}\) over missing endpoints. The compatible gain lies in
+\([G_{\rm obs}-B_{\rm mis},G_{\rm obs}+B_{\rm mis}]\).
+We require the lower endpoint to exceed the margin. This finite-cohort
+criterion makes no population significance claim.
+
+\paragraph{Physical interpretation.}
+Let \(m\) and \(d\) be errors in the half-sum and half-difference of
+the two residuals. Before clipping, their mean absolute timing error is
+\[
+ \frac{|m-d|+|m+d|}{2}=\max(|m|,|d|).
+\]
+An improved estimate of differential drift can therefore leave the loss
+unchanged when the common error dominates both forecasts. We examine
+the two coordinate errors separately as a diagnostic. The identity
+does not generally survive clipping. A reduction in timing error alone
+cannot distinguish orbital motion from changes in the shape of an eclipse.
+
+\clearpage
+% Protocol details, independent of model replies and late measurements.
+\section*{Historical replay with a published phase estimate}
+
+\paragraph{Observations.}
+We used the orbital periods and reference epochs tabulated by
+Kirk et al.\ for Kepler eclipsing binaries (VizieR J/AJ/151/68).
+The TESS observations come from the Mikulski Archive for Space
+Telescopes at the Space Telescope Science Institute
+(doi:10.17909/t9-nmc8-f686). We assigned sectors 14, 15 and 26 to
+the early interval, sector 54 to the decision epoch and sectors
+81 and 82 to evaluation. The schedule contains 116 early products,
+63 anchor products and 92 potential evaluation products. These
+counts describe the observing schedule. The number of usable
+measurements depends on the light curves. The separate group of
+17 binaries appears in tables 3--9 of Borkovits et al.\
+(arXiv:2502.09480v1).
+
+\paragraph{Timing measurements.}
+We measure the centres of fitted flux minima relative to the
+Kepler ephemeris at phases zero and one half. For each window
+we fit a Gaussian depression against a linear background,
+then refine its centre at fixed width. We require two or more
+orbital cycles in the sector with acceptable fits to both minima,
+a shallower median secondary depth and a measured phase separation
+between 0.3 and 0.7 cycles. Separate medians for the primary and
+secondary residuals over paired cycles define \(P\) and \(S\).
+Our primary analysis uses the corrected flux (PDCSAP).
+Re-evaluating the same forecasts against simple aperture photometry
+(SAP) probes sensitivity to processing. Both measurements use
+the same exposures.
+
+\paragraph{Forecasts.}
+Let \(M=(P+S)/2\) and \(D=(S-P)/2\). Subscripts 0 and 1 denote
+the early and anchor estimates, respectively. Early residuals and
+times are componentwise medians over acceptable sectors, with
+each sector dated at the midpoint of its observing span.
+For \(Z\in\{M,D\}\) and time \(t\) the forecast is
+\[
+ \widehat Z(t)=Z_1+a_Z\frac{t-t_1}{t_1-t_0}(Z_1-Z_0).
+\]
+The five pairs \((a_M,a_D)\) are \((0,0),(1,0),(1,1),
+(1/2,1/2),(0,1)\). A sixth candidate takes the componentwise
+median after transformation back to primary and secondary times.
+The common-drift candidate retains the measured secondary offset
+at the anchor. Its comparison with full drift therefore tests the
+extrapolation of a change in separation.
+
+\paragraph{Additional information and controls.}
+For the extra forecast we use the two phase differences from
+Pr\v{s}a et al.\ (VizieR J/ApJS/258/16), each reduced modulo one.
+Both must lie between 0.4 and 0.6 cycles and differ by at most
+0.02 cycles. For mean phase difference \(q\) and orbital period
+\(p\) in days, we replace \(D_0\) by \(720p(q-1/2)\) minutes in
+the full-drift forecast. A second pass may retain the first choice
+or select this extra forecast. It cannot revise the earlier choice
+in any other way. A fixed rule uses the extra forecast wherever
+available and otherwise extrapolates common drift. This control
+tests whether selective use adds value over automatic adoption.
+The sequential design permits carry-over. Equal numbers of model
+passes and observations leave input length and computing time unequal.
+
+The median candidate duplicates half extrapolation. In each timing
+coordinate, subtract the anchor to obtain \(0,x,y,x+y,(x+y)/2\).
+The first four values form two pairs symmetric about the fifth.
+We counted five distinct baseline forecasts wherever the additional
+option was offered. The duplicate label remained in the recorded menus.
+
+\begin{thebibliography}{1}
+\bibitem{robustradius} Goberna, M. A., Jeyakumar, V., Li, G. \& Vicente-P\'erez, J.
+The radius of robust feasibility of uncertain mathematical programs:
+a survey and recent developments. \textit{Eur. J. Oper. Res.}
+\textbf{296}, 749--763 (2022). \url{https://doi.org/10.1016/j.ejor.2021.04.035}
+\end{thebibliography}
+\end{document}

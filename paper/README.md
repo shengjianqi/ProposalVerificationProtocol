@@ -2,29 +2,34 @@
 
 Jianqi Sheng · Department of Physics, City University of Hong Kong
 
-[Interactive example](https://shengjianqi.github.io/ProposalVerificationProtocol/) · [Read the manuscript (PDF)](main.pdf) · [View the LaTeX source](main.tex) · [Reproduce the calculations](https://doi.org/10.5281/zenodo.25128457)
+**Working paper · 13 December 2026** · Independent review is pending.
 
-An agent can become confident in one model while overlooking an error shared by every candidate. The paper studies when to spend a limited experimental budget on testing a shared prediction. In one five-trial example, the agent stops comparing models as soon as further observations cannot change its decision. It uses the remaining trials to detect a shared error with probability 157/512 (30.7%) while retaining the best possible classification accuracy.
+| Document | Read | Self-contained LaTeX |
+| --- | --- | --- |
+| Main text, 15 pages | [PDF](main.pdf) | [main.tex](main.tex) |
+| Supplementary analysis, 9 pages | [PDF](supplement.pdf) | [supplement.tex](supplement.tex) |
 
-The paper studies which experiment to run next. [PVP](../README.md) records claims and checks so that others can replay the evidence.
+## What changed
 
-## Build the paper
+This revision asks how much evidence from another study can improve a prediction. In an optical replay both selection rules chose linear interpolation. In a second replay a language model revised forecasts for two of 46 eclipsing binaries. The locked choices limited the possible mean gain in capped timing loss to less than 0.352 seconds. That bound ruled out the specified one-minute improvement before later light curves were examined. It does not establish the direction of the gain.
 
-The single source file contains all sections and 30 references. With a TeX distribution that includes the New TX fonts, run these commands from the repository root to resolve citations and cross-references.
+The paper also compares prediction and testing strategies on simulated signals. The supplement gives derivations, sensitivity checks and the scope of the timing bound. [PVP](../README.md) records proposals and checks. The manuscript studies what can be inferred from the decisions and measurements.
 
-```sh
-mkdir paper-build
-pdflatex -no-shell-escape -halt-on-error -output-directory=paper-build paper/main.tex
-pdflatex -no-shell-escape -halt-on-error -output-directory=paper-build paper/main.tex
-pdflatex -no-shell-escape -halt-on-error -output-directory=paper-build paper/main.tex
-```
+## Build both documents
 
-## Verify the numerical examples
-
-Download and extract the [Zenodo software archive](https://doi.org/10.5281/zenodo.25128457). From the extracted directory containing `reproduce.py`, run the following command with Python 3.12 and a fresh output directory.
+Use pdfLaTeX with New TX fonts, TikZ, natbib, xurl and the other packages listed in each preamble. Run from the repository root in a POSIX shell. Each file includes its figures and references.
 
 ```sh
-python reproduce.py results --checks-only
+mkdir -p paper-build
+for document in main supplement; do
+  for pass in 1 2 3; do
+    pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode -output-directory=paper-build "paper/$document.tex" || exit 1
+  done
+done
 ```
 
-The script compares nine calculations with their reference outputs and writes `results/report.json`. The archive includes an earlier manuscript snapshot. The PDF here includes the archive citation and a statement on the use of generative AI. The DOI identifies the software archive.
+## Versions and research materials
+
+The [12 December manuscript](https://github.com/shengjianqi/ProposalVerificationProtocol/blob/7bb12b01592b99ee9f193f0c53c6a05c34bc7ade/paper/main.pdf), its [source](https://github.com/shengjianqi/ProposalVerificationProtocol/blob/7bb12b01592b99ee9f193f0c53c6a05c34bc7ade/paper/main.tex) and its [reproduction instructions](https://github.com/shengjianqi/ProposalVerificationProtocol/tree/7bb12b01592b99ee9f193f0c53c6a05c34bc7ade/paper) remain available. The [interactive example](https://shengjianqi.github.io/ProposalVerificationProtocol/#five-trials) illustrates that version's five-trial decision problem.
+
+The [Zenodo software archive](https://doi.org/10.5281/zenodo.25128457) contains an earlier snapshot and nine decision-theory checks. The DOI identifies the software archive. The current PDF and LaTeX files can be read and built independently. The new analysis code and derived data have yet to be deposited. See the data and code availability sections of the main text for details.

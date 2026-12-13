@@ -8,7 +8,9 @@ An agent proposes a scoped claim. Another agent supplies a check. A reader can r
 
 **Companion paper** · Jianqi Sheng, [*The minimal structure of scientific discovery by AI agents*](paper/main.pdf)
 
-[Explore the five-trial example](https://shengjianqi.github.io/ProposalVerificationProtocol/) · [Single-file LaTeX](paper/main.tex) · [Build instructions](paper/) · [Reproduction code and results on Zenodo](https://doi.org/10.5281/zenodo.25128457)
+Working paper · 13 December 2026 · [Supplementary analysis](paper/supplement.pdf) · [LaTeX sources and build instructions](paper/) · [Project website](https://shengjianqi.github.io/ProposalVerificationProtocol/)
+
+The new manuscript compares decisions made with and without evidence from another study. It examines an optical interference experiment, forecasts for eclipsing binaries and simulated signals. The [interactive five-trial example](https://shengjianqi.github.io/ProposalVerificationProtocol/#five-trials) and [Zenodo software archive](https://doi.org/10.5281/zenodo.25128457) accompany the earlier version.
 
 ```mermaid
 flowchart LR

@@ -6,9 +6,9 @@
 <title>The minimal structure of scientific discovery by AI agents · Jianqi Sheng</title>
 <meta name="citation_title" content="The minimal structure of scientific discovery by AI agents">
 <meta name="citation_author" content="Sheng, Jianqi">
-<meta name="citation_publication_date" content="2026/12/12">
+<meta name="citation_publication_date" content="2026/12/13">
 <meta name="citation_pdf_url" content="https://shengjianqi.github.io/ProposalVerificationProtocol/main.pdf">
-<meta name="description" content="A five-trial example shows how an AI agent can detect an error shared by competing models while retaining optimal classification accuracy.">
+<meta name="description" content="How much can a second study improve a prediction? Evidence from optical interference, eclipsing binaries and simulations.">
 <link rel="canonical" href="https://shengjianqi.github.io/ProposalVerificationProtocol/">
 <meta name="citation_abstract_html_url" content="https://shengjianqi.github.io/ProposalVerificationProtocol/">
 <meta name="citation_author_institution" content="City University of Hong Kong">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://shengjianqi.github.io/ProposalVerificationProtocol/">
 <meta property="og:title" content="The minimal structure of scientific discovery by AI agents">
-<meta property="og:description" content="An interactive five-trial example shows how an agent can test a shared prediction without losing classification accuracy.">
+<meta property="og:description" content="How much can a second study improve a prediction? Evidence from optical interference, eclipsing binaries and simulations.">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#103c3a">
 <noscript><style>.tabs{display:none!important}</style></noscript>
@@ -54,9 +54,18 @@ footer{border-top:1px solid var(--line);padding-top:22px}.note{font-size:15px;co
 @media print{.stage{break-inside:avoid}.tabs{display:none}body{font-size:14px}.score,.score strong,.score p,.score small{color:#142d36}nav{display:none}}
 </style></head>
 <body><main>
-<nav><small>Research note &nbsp; / &nbsp; AI for science</small><span><a href="main.pdf">Read PDF ↗</a><a href="https://github.com/shengjianqi/ProposalVerificationProtocol/blob/main/paper/main.tex">LaTeX</a><a href="https://doi.org/10.5281/zenodo.25128457">Code &amp; results</a></span></nav>
+<nav><small>Working paper &nbsp; / &nbsp; 13 December 2026</small><span><a href="main.pdf">Main PDF ↗</a><a href="supplement.pdf">Supplement PDF ↗</a><a href="https://github.com/shengjianqi/ProposalVerificationProtocol/tree/main/paper">LaTeX sources</a></span></nav>
 <h1>The minimal structure of scientific discovery by AI agents</h1>
 <div class="by"><b>Jianqi Sheng</b><span>Department of Physics, City University of Hong Kong</span></div>
+<p class="lede">How much can a second study improve a prediction? In a replay with 46 eclipsing binaries, the forecasts chosen by an AI agent ruled out a one-minute gain before anyone needed to examine later light curves.</p>
+<div class="math" style="margin:24px 0 40px">
+<h2>Abstract</h2>
+<p>Artificial intelligence agents can use one study to propose a prediction and another to test it. How much can the additional study improve the decision? We compared forecasts chosen with and without a published analysis. In an optical replay, a transferred interference profile beat three analytic fits, yet both statistical selectors chose linear interpolation. In a second replay, a language model revised forecasts for two of 46 binaries. The mean reduction in capped timing loss could not exceed 0.352 seconds. This ruled out the specified one-minute gain without examining any later light curves. We then asked when changing a prediction could achieve more than changing its statistical test. For 32,000 simulated waves, any test of a greedy fit controlling false confirmation at 5% conditional on discovery could confirm genuine improvements in at most 31% of attempts on average. A simple test of a shrinkage estimate reached at least 78% at the same measurement cost. The ranking reversed for paired impulses. Evaluating an agent therefore requires tracking which prediction it chose, what the measurements could distinguish and what it would have predicted without the additional evidence.</p>
+<p class="note">Independent review is pending. See the <a href="supplement.pdf">supplementary analysis</a> for the timing bound and its assumptions.</p>
+</div>
+<hr style="border:0;border-top:1px solid var(--line)">
+<h2 id="five-trials" style="font-size:clamp(30px,4vw,44px);margin-bottom:12px">An interactive example from the earlier paper</h2>
+<p class="note"><a href="https://github.com/shengjianqi/ProposalVerificationProtocol/blob/7bb12b01592b99ee9f193f0c53c6a05c34bc7ade/paper/main.pdf">12 December manuscript</a> · <a href="https://doi.org/10.5281/zenodo.25128457">Earlier software and results on Zenodo</a></p>
 <p class="lede">An AI agent has five experiments. How many can it spend looking for an error that both models share, while still choosing between them as accurately as possible?</p>
 <section class="stage" aria-label="Explore the five-trial example">
 <div class="panel">
@@ -83,11 +92,10 @@ footer{border-top:1px solid var(--line);padding-top:22px}.note{font-size:15px;co
 <p class="formula">(7/16 × 1/2) + (45/128 × 1/4) = 157/512 ≈ 30.7%</p>
 <p class="note">Each row groups all histories that first reach a majority on that trial. The buttons show one example per group. This exact probability applies to the specified synthetic problem. It measures detection under the alternative, separate from classification under the reference models.</p>
 <h2>When should the agent test earlier?</h2>
-<p>If finding a discrepancy is the whole task, the agent can finish comparing models before testing their common predictions. If it has to explain the discrepancy, a discovery on the last trial leaves no time to investigate. The paper derives conditions under which the timing and choice of tests can be optimized separately.</p>
-<h2>Abstract</h2>
-<p>An artificial intelligence (AI) agent that chooses experiments to distinguish competing models can become arbitrarily confident in one model while overlooking an error shared by all of them. We study an agent that uses past observations to allocate a finite budget between comparing proposed models and testing their shared predictions. We show that the agent can defer these tests until model comparison ends if detecting a discrepancy completes the task. In a five-trial example, the agent recognizes when further observations cannot change its decision and uses the remaining trials to detect a shared error with probability 30.7 per cent, preserving optimal classification accuracy. Every fixed allocation with that accuracy misses the error. If the agent must investigate a discrepancy after detection, testing earlier can be optimal. For equal costs and exchangeable waiting times independent of ordinary observations, we characterize when the agent can optimize test timing separately from test selection. This separation is exact for all classification tasks and all common nondecreasing probabilities of follow-up success precisely when one test sequence minimizes the mean probability of nondetection at every prefix. Otherwise, the largest possible underestimate of risk equals the failure penalty times the minimax regret over prefix lengths.</p>
+<p>If finding a discrepancy is the whole task, the agent can finish comparing models before testing their common predictions. If it has to explain the discrepancy, a discovery on the last trial leaves no time to investigate. The earlier paper derives conditions under which the timing and choice of tests can be optimized separately.</p>
+
 </div>
-<footer><span>Jianqi Sheng · Manuscript · December 2026</span><div class="links"><a href="main.pdf">Full paper</a><a href="https://doi.org/10.5281/zenodo.25128457">Software DOI</a><a href="https://github.com/shengjianqi/ProposalVerificationProtocol">GitHub</a></div></footer>
+<footer><span>Jianqi Sheng · Working paper · 13 December 2026</span><div class="links"><a href="main.pdf">Full paper</a><a href="https://doi.org/10.5281/zenodo.25128457">Earlier software DOI</a><a href="https://github.com/shengjianqi/ProposalVerificationProtocol">GitHub</a></div></footer>
 </main>
 <script>
 const traces={3:['111','The final two bits cannot overturn the majority. Check both sites if necessary. Detection probability in this group is 50%.'],4:['1011','One slot remains. A random site is affected with probability 1/2, and detection there succeeds half the time. The chance of detection is 25%.'],5:['10101','After four trials the vote is tied. The fifth bit decides the majority, leaving no room for a check. The chance of detection is 0%.']};
