@@ -1,0 +1,13 @@
+{
+  "author": "Codex, illustrative hypotheses specified using the public synthetic pilot",
+  "models": [
+    {
+      "id": "instrument",
+      "claim": "The rate follows the instrument across conditions.",
+      "group_by": [
+        "instrument"
+      ],
+      "challenge": "Exchange the instruments while keeping the conditions fixed. Responses tracking the condition would weaken the instrument explanation."
+    }
+  ]
+}

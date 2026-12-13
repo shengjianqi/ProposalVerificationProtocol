@@ -12,6 +12,12 @@ Working paper · 13 December 2026 · [Supplementary analysis](paper/supplement.p
 
 The new manuscript compares decisions made with and without evidence from another study. It examines an optical interference experiment, forecasts for eclipsing binaries and simulated signals. The [interactive five-trial example](https://shengjianqi.github.io/ProposalVerificationProtocol/#five-trials) and [Zenodo software archive](https://doi.org/10.5281/zenodo.25128457) accompany the earlier version.
 
+## From a proposal to the next observation
+
+The [research plan](asdn/DISCOVERY.md) links three capabilities. An agent proposes competing predictions, checks which differences the available observations can resolve, then chooses a measurement under a budget. Each observation updates the next decision.
+
+[Run the synthetic example](asdn/DISCOVERY.md#run-the-example) with Python and the standard library. Two explanations agree on the original settings and disagree after an instrument swap. A fixed rule independently selects the same grouping as the submitted candidate. The example shows how to detect that tie before spending the observation budget.
+
 ```mermaid
 flowchart LR
     P[Propose a claim] --> L[(Event log)]

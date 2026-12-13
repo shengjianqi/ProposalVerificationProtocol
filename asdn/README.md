@@ -1,5 +1,7 @@
 # Autonomous Scientific Discovery Network
 
+The [discovery loop](DISCOVERY.md) accepts competing models, checks their observable differences and plans a sequence under a budget. Its synthetic example compares a submitted proposal with a fixed generation rule. The original two-reading demonstration below uses a simpler selection score.
+
 This optional experiment asks whether predictive differences can select the next measurement without first registering a written claim. It runs independently of the PVP log format. Each run uses a fixed set of models and synthetic outcomes. It uses no network service, external model or instrument.
 
 From the repository root run `python -m asdn.demo`. The JSON lists the prior weights, forecasts for outcome one, selection score, observed bit and posterior weights in each round.

@@ -1,0 +1,91 @@
+{
+  "name": "Does a binary response travel with the condition or with the instrument?",
+  "scope": "Synthetic software check only. One unit buys one distinct record.",
+  "features": [
+    "condition",
+    "instrument"
+  ],
+  "history": [
+    {
+      "id": "h1",
+      "x": [
+        "cold",
+        "A"
+      ],
+      "y": 0
+    },
+    {
+      "id": "h2",
+      "x": [
+        "cold",
+        "A"
+      ],
+      "y": 0
+    },
+    {
+      "id": "h3",
+      "x": [
+        "warm",
+        "B"
+      ],
+      "y": 1
+    },
+    {
+      "id": "h4",
+      "x": [
+        "warm",
+        "B"
+      ],
+      "y": 1
+    }
+  ],
+  "menu": [
+    {
+      "id": "repeat",
+      "x": [
+        "warm",
+        "B"
+      ],
+      "cost": 1
+    },
+    {
+      "id": "cross1",
+      "x": [
+        "cold",
+        "B"
+      ],
+      "cost": 1
+    },
+    {
+      "id": "cross2",
+      "x": [
+        "warm",
+        "A"
+      ],
+      "cost": 1
+    },
+    {
+      "id": "new",
+      "x": [
+        "warm",
+        "C"
+      ],
+      "cost": 1
+    }
+  ],
+  "budget": 2,
+  "references": [
+    {
+      "id": "shared",
+      "claim": "The response rate is common across all settings.",
+      "group_by": []
+    },
+    {
+      "id": "condition",
+      "claim": "The rate follows the condition across instruments.",
+      "group_by": [
+        "condition"
+      ]
+    }
+  ]
+}
