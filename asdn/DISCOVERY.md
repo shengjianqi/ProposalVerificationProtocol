@@ -146,6 +146,27 @@ For nonzero d = a − b the distance is |d| times the distance from α to (p −
 
 Supply positive weights, effective forecasts after declared fallbacks, and a nonnegative minimum as integers or decimal strings. Use one unit and a unique ID per distinct target. Retain abstentions and unavailable cases in a separate study ledger. Freeze the cohort, weights, rounding, endpoint rules and information access in advance. The returned interval describes coefficients closest to the submitted predictions. It is neither an uncertainty interval nor a trained comparator. The bound concerns an entire reference family and one absolute-loss contrast. It does not establish skill, replace the four-arm comparison or justify selecting cases after outcomes arrive.
 
+## Test a shared coefficient with two observations
+
+[contrast.plan](contrast.py) addresses a different question from the loss bound. Assume two future observations are jointly Gaussian with known conditional standard deviations and correlation. The null mean is b + λs, where b is the base vector, s is the alternative minus the base and λ is any shared real number. This includes every convex blend. The proposed mean p lies between the endpoints on each coordinate. Fix the two targets, predictions, noise and test size before observing either target.
+
+Take c = (−s₂, s₁) and reverse its sign if necessary so that c·(p−b) is nonnegative. Because c·s = 0, the statistic c·(Y−b) divided by the standard deviation of c·Y is standard normal under every null coefficient. Under the proposal its mean is the reported separation and its variance is one. Reject above the one-sided normal quantile for the specified size. If the signal vanishes, a shared coefficient can reproduce the proposal. The program abstains and records zero rejection probability under both models.
+
+In this synthetic example the proposal drops a correction on one target and keeps it on another. Two dropped corrections would both be consistent with λ = 0. An observation where the proposal agrees with the alternative can therefore be essential.
+
+```python
+from asdn.contrast import plan, evaluate
+
+pair = [dict(id=k, unit="u", base=0, alternative=3, proposal=p, sigma=1)
+        for k, p in [("a", 0), ("b", 3)]]
+locked = plan(pair, correlation="0.5", size="0.05")
+assert locked["separation"] == 3
+observations = {"a": dict(unit="u", value=0), "b": dict(unit="u", value=3)}
+assert evaluate(pair, locked, observations)["decision"] == "reject"
+```
+
+Use integer or decimal string inputs. Save the original rows and plan independently and replay with the same Python version. Replay checks consistency only. Searching over outcomes, repeated looks or errors in the conditional covariance can invalidate calibration. Missing outcomes require a prespecified handling rule. Rejection challenges the shared model under these assumptions. It cannot by itself verify the proposed mean, a mechanism or an agent advantage. [Tests](../test_contrast.py) cover signed corrections, correlated noise, abstention and replay.
+
 ## Research plan
 
 | Milestone | Required evidence |
