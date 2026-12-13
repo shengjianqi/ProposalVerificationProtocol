@@ -62,6 +62,35 @@ Use one variable per request. Supply exact UTC second timestamps for half-open i
 
 Only pass the first return value to a model. Its aliases follow request order with local series first. It contains relative times, durations, units and continuous readings. Keep the second return value with the data custodian. It records the request and view hashes, series IDs and selected source hashes. The caller must authenticate release times and source digests, check the units and prevent access to the ledger, receipts and target data. This adapter cannot enforce process isolation or prevent identification from distinctive values. [Tests](../test_evidence.py) cover withdrawals, later revisions and access arms.
 
+## Can one outcome support all three comparisons?
+
+Before observing one continuous target, the custodian can use [forecast.screen](forecast.py) to check four locked point predictions. Use the same ledger and request as in the example above. In this synthetic software test the four predictions are supplied by hand. The arm names describe the intended experiment.
+
+```python
+from asdn.forecast import ARMS, screen
+
+submissions = {}
+for arm, value in zip(ARMS, [0, 1, 3, 2]):
+    receipt = private_augmented if arm.endswith("_augmented") else private_local
+    submissions[arm] = dict(view_sha256=receipt["view_sha256"], unit="degC", point=value,
+                            claim=f"The point forecast is {value} degC.",
+                            assumptions="The target interval and scale are fixed.",
+                            challenge="Compare absolute error on the same target.")
+check = screen(request, ledger, submissions, minimum_gain=0, fallback="0.5")
+assert check["max_joint_margin"] == "0"
+assert not check["possible_for_one_target"]
+```
+
+Let A and B be absolute errors for the agent using local and augmented evidence. Let C and D be the corresponding errors for the fixed method. All four use the same unknown value. The margins are
+
+* A − B − δ, the agent's improvement beyond the minimum gain
+* D − B, its advantage with both methods using augmented evidence
+* (A − B) − (C − D), its additional improvement relative to the fixed method.
+
+The screen maximizes the smallest margin over every real target. Each difference is constant outside the forecast range and linear between adjacent forecasts. Checking the forecasts and pairwise line intersections in each interval suffices. In this example each separate maximum is positive. Beating the augmented reference requires a target below 1.5, while improving more than the fixed method requires one above 1.5. The three strict conditions cannot hold together.
+
+Use integers or decimal strings for points, the nonnegative minimum gain and the predeclared local fallback. A null point records an abstention and uses the fallback. A positive joint margin establishes only mathematical possibility. The screen estimates neither statistical power nor observed improvement. Its result applies to a single target. Keep all attempts in a study and assess aggregate margins separately. View hashes check consistency with the provided inputs. Independent process isolation, matched budgets, commitment times and genuine agent provenance require separate controls. [Tests](../test_forecast.py) compare the exact calculation with an independent grid for 512 integer cases.
+
 ## Research plan
 
 | Milestone | Required evidence |
