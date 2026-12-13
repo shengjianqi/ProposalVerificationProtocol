@@ -34,6 +34,34 @@ The fixed proposal rule enumerates unused single features and pairs, ranks each 
 
 The exact search targets small tasks. Generation accepts up to eight features. Planning rejects inputs above a conservative 50,000 weighted state estimate. Probabilities and TV use fractions. Entropy uses floating point and treats changes within 1e-12 bits as ties. Replay with the same code and Python environment. Inputs must exclude hidden labels and identifying hints. This module does not issue PVP verification events.
 
+## Freeze the evidence available at prediction time
+
+The [continuous input adapter](evidence.py) prepares separate local and augmented views for forecast proposals. It preserves the original numeric unit. This step precedes prediction and runs separately from the binary model search above. The example below uses synthetic records. Run it from the repository root.
+
+```python
+from asdn.evidence import prepare
+
+request = dict(as_of="2025-01-04T00:00:00Z", target_start="2025-01-05T00:00:00Z",
+               target_end="2025-01-06T00:00:00Z", unit="degC",
+               local=["site-A"], external=["site-B"])
+sample = dict(series="site-A", start="2025-01-01T00:00:00Z", end="2025-01-02T00:00:00Z",
+              available="2025-01-03T00:00:00Z", unit="degC", value=-1.75,
+              source_sha256="a"*64)
+neighbor = dict(sample, series="site-B", value=2.125, source_sha256="b"*64)
+late = dict(sample, available="2025-01-08T00:00:00Z", value=4.0, source_sha256="c"*64)
+ledger = [sample, neighbor, late]
+local, private_local = prepare(request, ledger, external=False)
+augmented, private_augmented = prepare(request, ledger, external=True)
+assert local["series"]["s0"] == augmented["series"]["s0"]
+assert local["series"]["s0"][0]["value"] == -1.75
+assert "s1" not in local["series"]
+assert augmented["series"]["s1"][0]["value"] == 2.125
+```
+
+Use one variable per request. Supply exact UTC second timestamps for half-open intervals. The cutoff must precede or equal the start of the target. For a given series and observation interval, the latest release available by the cutoff wins. A null value withdraws the earlier reading. Ambiguous simultaneous releases, absent availability times and inconsistent units invalidate the input. Distinct windows may overlap and must be handled in the study design. An observation date alone cannot establish when that version was obtainable.
+
+Only pass the first return value to a model. Its aliases follow request order with local series first. It contains relative times, durations, units and continuous readings. Keep the second return value with the data custodian. It records the request and view hashes, series IDs and selected source hashes. The caller must authenticate release times and source digests, check the units and prevent access to the ledger, receipts and target data. This adapter cannot enforce process isolation or prevent identification from distinctive values. [Tests](../test_evidence.py) cover withdrawals, later revisions and access arms.
+
 ## Research plan
 
 | Milestone | Required evidence |
