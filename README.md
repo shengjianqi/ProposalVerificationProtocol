@@ -12,6 +12,12 @@ Working paper · 13 December 2026 · [Supplementary analysis](paper/supplement.p
 
 The 13 December manuscript compares decisions made with and without evidence from another study. It examines an optical interference experiment, forecasts for eclipsing binaries and simulated signals. The [interactive five-trial example](https://shengjianqi.github.io/ProposalVerificationProtocol/#five-trials) and [Zenodo software archive](https://doi.org/10.5281/zenodo.25128457) accompany the earlier version.
 
+## How much evidence must a successor inherit?
+
+**[Minimum information for a scientific handoff](asdn/MINIMAL.md)** · 15 December 2026. Suppose an investigator must leave a record before learning which part of a spectrum the next investigator will ask about. In a constructed ten-pair example, one bit answers the whole-spectrum question. Answering any three-pair window takes seven bits. Any two-pair window takes nine.
+
+Run `python -m asdn.minimal_windows` to reproduce the bounds and decode two questions from one message. The [proof and scope](asdn/MINIMAL.md#why-the-bounds-are-exact) explain what the agents already know and why a shorter message must fail. This offline example is a research update following the December 13 manuscript.
+
 ## From one investigator to the next
 
 **[From a wave spectrum to a revised decision rule](asdn/SUSTAINED.md)** · 14 December 2026. After six observation requests and six successor assessments, a new investigator questioned whether any single exponent could fit each spectrum. A critic then identified an ambiguity in the reporting rule. A successor proposed a correction. The research run required coordination. The correction has passed a logic check and awaits independent evaluation.
