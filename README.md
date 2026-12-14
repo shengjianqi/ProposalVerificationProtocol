@@ -14,6 +14,8 @@ The 13 December manuscript compares decisions made with and without evidence fro
 
 ## How much evidence must a successor inherit?
 
+**[When one lookup answers two questions](asdn/POOLED_SPECTRA.md)** · Consider six groups of two synthetic spectra. Once the control group is known, five lookups guarantee all twelve answers if the two spectra in each group always differ. If they differ with probability 99%, five lookups still give a 95.1% chance of getting everything right, but a guarantee takes ten. Run `python -m asdn.pooled_spectra` for the exact probabilities.
+
 **[Keeping a handoff updatable](asdn/PERSISTENCE.md)** · With one lookup before the question is known, a three-pair window summary can be updated without consulting the archive. Two extra possible message values above the single-handoff minimum suffice at every length. One cannot suffice throughout. Run `python -m asdn.persistent_windows` for the proof certificate and a 601-join example.
 
 **[Minimum information for a scientific handoff](asdn/MINIMAL.md)** · 15 December 2026. Suppose an investigator must leave a record before learning which part of a spectrum the next investigator will ask about. In a constructed ten-pair example, one bit answers the whole-spectrum question. Answering any three-pair window takes seven bits. Any two-pair window takes nine.
