@@ -14,7 +14,9 @@ The 13 December manuscript compares decisions made with and without evidence fro
 
 ## From one investigator to the next
 
-**[How long can agents continue an investigation?](asdn/SUSTAINED.md)** A development run in metal optics follows successive agents as they choose observations and challenge earlier forecasts. The first successor revised a model and tested it at three wavelengths. We track scientific decisions, outside intervention and evidence for new questions separately.
+**[From a wave spectrum to a revised decision rule](asdn/SUSTAINED.md)** · 14 December 2026. After six observation requests and six successor assessments, a new investigator questioned whether any single exponent could fit each spectrum. A critic then identified an ambiguity in the reporting rule. A successor proposed a correction. The research run required coordination. The correction has passed a logic check and awaits independent evaluation.
+
+Run `python -m asdn.continuation` to compare the rules across all 64 possible binary patterns. Run `python -m unittest -v test_continuation` to exercise the [restartable controller](asdn/continuation.py) with a scripted transport. Both run offline. The controller stores the request before submission, accepts one audited reply, and distinguishes an agent's decision to stop from budget exhaustion.
 
 **[When evidence changes the next observation](asdn/SUCCESSION.md)** compares plans recorded before and after access to measurements in three physics studies. One successor moved its entire observation window. None of the three studies established that the new evidence prompted a new physical question. Run `python -m asdn.succession_demo` to inspect a synthetic handoff and recompute the geomagnetic counts.
 
