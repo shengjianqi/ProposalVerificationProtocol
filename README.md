@@ -14,6 +14,8 @@ The 13 December manuscript compares decisions made with and without evidence fro
 
 ## How much evidence must a successor inherit?
 
+**[Keeping a handoff updatable](asdn/PERSISTENCE.md)** · With one lookup before the question is known, a three-pair window summary can be updated without consulting the archive. Two extra possible message values above the single-handoff minimum suffice at every length. One cannot suffice throughout. Run `python -m asdn.persistent_windows` for the proof certificate and a 601-join example.
+
 **[Minimum information for a scientific handoff](asdn/MINIMAL.md)** · 15 December 2026. Suppose an investigator must leave a record before learning which part of a spectrum the next investigator will ask about. In a constructed ten-pair example, one bit answers the whole-spectrum question. Answering any three-pair window takes seven bits. Any two-pair window takes nine.
 
 **[When to consult the archive](asdn/MINIMAL.md#when-to-consult-the-archive)** · After one new pair arrives, the successor can answer one three-pair question with eight bits without archive access, seven bits with one lookup before learning the window, or four bits with one lookup after learning it. Run `python -m asdn.window_timing` to verify all three minima. These constructed examples extend the December 13 manuscript.
