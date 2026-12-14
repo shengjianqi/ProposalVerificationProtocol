@@ -105,7 +105,19 @@ class Controller(unittest.TestCase):
         with self.assertRaises(ValueError):
             run.reserve(state["head"])
 
-    def test_no_untrusted_budget_or_duplicate_rules(self):
+    def test_first_successor_can_challenge_inherited_evidence(self):
+        req, _ = self.run.reserve(self.start)
+        result = self.run.receive(req, response("challenge"), "clean")
+        self.assertEqual(result["status"], "ready")
+        _, body = self.run.reserve(result["head"])
+        self.assertEqual(body["history"][0]["action"], "challenge")
+
+    def test_first_successor_can_revise_inherited_rule(self):
+        req, _ = self.run.reserve(self.start)
+        state = self.run.receive(req, response("revise", NEW), "clean")
+        self.assertEqual(state["history"][0]["result"]["counts"]["correct"], 64)
+
+    def test_no_untrusted_budget(self):
         req, _ = self.run.reserve(self.start)
         state = self.run.receive(req, b'{"action":"stop","reason":"ok","limit":99}', "clean")
         self.assertEqual(state["status"], "invalid_stop")
