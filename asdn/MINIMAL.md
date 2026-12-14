@@ -170,6 +170,86 @@ Across these 9,216 single-question cases, each lookup scheme uses 4,608
 reads. The tests also recompute the certificate by depth-first search and
 check all group boundaries on histories of two through sixteen joins.
 
+## Bounds for arbitrary lengths
+
+Keep the same three-pair question, public update and one lookup after the
+start becomes known. Let $N$ count the old joins. For **601 old joins**,
+216 bits cannot suffice, and 245 bits suffice. The minimum within this
+interval remains open. The [earlier block encoder](window_blocks.py)
+uses 286 bits on this instance and has a much simpler decoder.
+
+Let $R$ be the limiting minimum number of message bits per old join.
+The [certificate checker](window_rate.py) supports the bounds
+
+$$
+\frac{1}{2}\log_2\frac{3+\sqrt{13}}{4}
+\;\leq\; R \;\leq\;
+\frac{1}{6}\log_2\frac{41}{8}.
+$$
+
+The endpoints are approximately 0.361839 and 0.392925. The public update
+does not affect this rate. Fixing it to zero and asking only old questions
+preserves every old lower bound. For the new window the successor can use
+the public bit and read the last old bit.
+
+### What one message can cover
+
+Fix a message. For each old question its decoder reports a failure using
+a constant, a raw drop bit anywhere in the archive, or the complement of
+one bit. A message covers an input only if those decisions work for every
+possible question. No decoder has to execute all the lookups together.
+
+Take $r=\lfloor N/2\rfloor$ pairs of joins, each drawn from 00, 01 and 10.
+Fix an unused final join to zero. Double the weight for every 11 across
+a boundary between pairs. For example, 01 followed by 10 has weight two.
+Total weight obeys $Z_0=1$, $Z_1=3$ and $Z_{r+1}=3Z_r+Z_{r-1}$ since
+only appending 10 to an input ending in 01 creates a bonus.
+
+One message covers at most $2^r$ weight. The proof deletes one or two
+terminal pairs and replaces references to them with constants or single
+bits of the remaining prefix, allowing complements. It tracks a second
+bound of $2^{r-1}$ when the last bit must be one. This halves the cost of
+substitutions used only under that condition. The checker constructs
+and verifies the required substitutions, including decisions that read
+back across the deletion boundary in both directions. The
+[tests](../test_window_rate.py) check the two base cases and all 24
+single-pair and 2,025 double-pair forms before grouping equivalent cases.
+
+Thus at least $Z_r/2^r$ messages are needed. The growth factor of the
+recurrence is $(3+\sqrt{13})/2$, giving the lower rate. Equality for the
+weight of a single message leaves open how efficiently many messages can
+cover the whole archive space.
+
+### Why the upper bound works
+
+Group the old questions into blocks of six, each spanning seven joins.
+Neighboring blocks share one join. Among 164 listed policy copies, at least
+32 answer all six questions correctly on each of the 128 possible local
+inputs. Choose a policy independently for each of $q$ complete blocks.
+For any fixed input the probability of a correct tuple is at least
+$(8/41)^q$. Overlap causes no problem because only the policies are random.
+
+At each step some tuple therefore covers at least this fraction of the
+remaining inputs. Select a tuple of maximum coverage with a fixed tie
+order. After $K=\lceil(6q+2)(41/8)^q\rceil$ steps the number left is at
+most $2^{6q+1}\exp(-(6q+2))<1$. Send the selected tuple's index and one
+endpoint bit per leftover question. This gives a deterministic zero-error
+code. Building the public table can take exponential work. The checker
+verifies the local coverage and the bit budget without building that table.
+
+The limit exists because the minimum message counts for $m$ and $n$ old
+questions multiply to an upper bound for $m+n$ questions. Concatenate
+the codes with one shared join. For any fixed block size, repeated blocks
+and a bounded remainder give an upper limiting rate at most the log message
+count per question for that size. The infimum of those ratios also bounds
+the lower limit. Rounding once and dividing by the number of joins instead
+of questions give the same limit.
+
+```sh
+python -m asdn.window_rate
+python -m unittest -v test_window_rate
+```
+
 ## Scope
 
 The [earlier handoffs](SUSTAINED.md) motivate this question. The counts above

@@ -18,6 +18,8 @@ The 13 December manuscript compares decisions made with and without evidence fro
 
 **[When to consult the archive](asdn/MINIMAL.md#when-to-consult-the-archive)** · After one new pair arrives, the successor can answer one three-pair question with eight bits without archive access, seven bits with one lookup before learning the window, or four bits with one lookup after learning it. Run `python -m asdn.window_timing` to verify all three minima. These constructed examples extend the December 13 manuscript.
 
+**[How the message grows with the archive](asdn/MINIMAL.md#bounds-for-arbitrary-lengths)** · With one lookup after learning the question, 601 old joins require at least 217 bits and at most 245. The upper bound allows an expensive public decoding table. Run `python -m asdn.window_rate` to check the proof certificates.
+
 ## From one investigator to the next
 
 **[From a wave spectrum to a revised decision rule](asdn/SUSTAINED.md)** · 14 December 2026. After six observation requests and six successor assessments, a new investigator questioned whether any single exponent could fit each spectrum. A critic then identified an ambiguity in the reporting rule. A successor proposed a correction. The research run required coordination. The correction has passed a logic check and awaits independent evaluation.
