@@ -1,6 +1,6 @@
 # Sustained scientific discovery by AI agents
 
-The research goal is to test how much of a scientific investigation can proceed without continuing human direction. Given a broad question, permitted resources and a stopping rule, can an agent propose competing explanations, identify a discriminating observation, acquire evidence within budget and revise its knowledge? The first milestone is a follow-up question prompted by the evidence that the system goes on to test. The examples below exercise components of this process.
+The research goal is to test how much of a scientific investigation can proceed without continuing human direction. Given a broad question, permitted resources and a stopping rule, can an agent propose competing explanations, identify a discriminating observation, acquire evidence within budget and revise its knowledge? The [current development study](SUSTAINED.md) tracks consecutive tests before anyone takes over a scientific decision. We assess the origin of new questions separately.
 
 The [optical study](RESEARCH.md) follows one investigation across two GPT agents. The [follow-up studies](CONTINUITY.md) examine what a successor retained, challenged or missed when a program generated the handoff. The runnable examples below use synthetic inputs and require no model.
 
@@ -351,7 +351,8 @@ Here the last target has identical forecasts under both endpoint rules. Its meas
 | Milestone | Required evidence |
 | --- | --- |
 | Complete a research cycle | Record who proposed each question, the competing predictions, the observation chosen, its cost, the independent check and the resulting revision. Preserve negative results, unresolved conflicts and requests for help. |
-| Sustain inquiry | Trace a new question to a specific finding, commit its predictions and run a fresh test. Compare runs with and without that finding. Track handoffs and any human decisions. |
+| Sustain inquiry | Count consecutive scientifically defensible tests assessed by a successor before outside intervention. Include replication, error checks and measurement refinement. Record justified stops separately. |
+| Identify a new question prompted by evidence | Trace a different physical proposition to a specific finding, commit predictions and run a fresh test. Compare plans before and after disclosure and runs with and without that finding. |
 | Transfer an investigation | Give a fresh agent the saved state, data permissions, available tools and remaining budget. Test whether it can reconstruct an unresolved question and choose a defensible next action without a summary from the coordinator. |
 | Measure quality and labor | Compare human-led, fixed automated and agent-led workflows on matched tasks. Define quality floors and noninferiority margins in advance. Measure setup, supervision, repairs, review, compute and elapsed time, including failed runs. |
 | Attribute corrections | Compare a single agent, interacting agents and a centralized method with equivalent information and resources. Count both corrected and newly introduced errors. |

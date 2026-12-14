@@ -14,6 +14,8 @@ The 13 December manuscript compares decisions made with and without evidence fro
 
 ## From one investigator to the next
 
+**[How long can agents continue an investigation?](asdn/SUSTAINED.md)** A development run in metal optics follows successive agents as they choose observations and challenge earlier forecasts. The first successor revised a model and tested it at three wavelengths. We track scientific decisions, outside intervention and evidence for new questions separately.
+
 **[When evidence changes the next observation](asdn/SUCCESSION.md)** compares plans recorded before and after access to measurements in three physics studies. One successor moved its entire observation window. None of the three studies established that the new evidence prompted a new physical question. Run `python -m asdn.succession_demo` to inspect a synthetic handoff and recompute the geomagnetic counts.
 
 **14 December 2026 · [Research update and reproducible checks](asdn/CONTINUITY.md).** A fresh GPT agent inherited a tidal study, tested a new prediction and stopped when the remaining hours could not support a second disjoint test. In a solar study, a successor correctly retained two local results but missed how selecting extreme peaks could favor one interpolation rule.

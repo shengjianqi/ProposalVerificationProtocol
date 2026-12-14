@@ -45,6 +45,28 @@ def geomagnetic_counts():
     }
 
 
+def window_comparison():
+    """Apply the same forward rule to both archived April windows.
+
+    The third day is quiet. Every elevated interval therefore has a
+    successor in the window. Both observed windows had one forward hit.
+    """
+    result = {}
+    for name, first, second in (("apr05_07", 2, 1), ("apr12_14", 1, 2)):
+        counts = Counter()
+        for left in combinations(range(8), first):
+            for right in combinations(range(8, 16), second):
+                high = set(left + right)
+                counts[sum(i + 1 in high for i in high)] += 1
+        result[name] = {
+            "daily_counts": [first, second, 0],
+            "placements_by_hits": [counts[i] for i in range(3)],
+            "at_least_one": sum(v for k, v in counts.items() if k >= 1),
+            "total": sum(counts.values()),
+        }
+    return result
+
+
 def synthetic(directory):
     """Play a scripted example. It makes no inference about agent behavior."""
     db = Session(directory)
@@ -111,7 +133,12 @@ def main():
         example = synthetic(args.save)
     print(
         json.dumps(
-            dict(synthetic=example, conditional_counts=geomagnetic_counts()), indent=2
+            dict(
+                synthetic=example,
+                conditional_counts=geomagnetic_counts(),
+                retrospective_windows=window_comparison(),
+            ),
+            indent=2,
         )
     )
 

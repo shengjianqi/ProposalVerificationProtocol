@@ -6,6 +6,14 @@ Two GPT investigators initially requested the same three days of geomagnetic obs
 
 This distinction matters for a system that is meant to continue research. A change in sampling can be useful even when the question stays fixed. Conversely, an investigator can ask a different question from its predecessor without needing the predecessor's latest observations to formulate it.
 
+## Did moving all three dates change the result?
+
+Both windows had already been acquired, so we could apply the same forward rule to both without obtaining another measurement. The rule counts elevated intervals followed immediately by another elevated interval. Each window had three eligible elevated intervals and one hit. The daily counts were (2, 1, 0) on April 5–7 and (1, 2, 0) on April 12–14. The quiet third day guarantees that each elevated interval has an observable successor.
+
+Under uniform placement conditional on daily counts, reversing the first 16 three-hour slots maps the two sets of possible placements onto each other and preserves the number of adjacent pairs. In each window, 162 placements give zero hits, 61 give one and one gives two. Both upper tails are **62/224**, and both decisions are inconclusive. The demo reports the two enumerations under `retrospective_windows`.
+
+Only the earlier window was tested prospectively with this rule. The later window was originally tested under a different requirement for neighbors. The retrospective calculation shows why changing a sampling plan alone cannot establish scientific progress. It cannot tell us what an agent would have chosen without feedback.
+
 ## Try the checks
 
 From the repository root, with Python 3.9 or later, run

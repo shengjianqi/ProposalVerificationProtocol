@@ -1,11 +1,20 @@
 import unittest
-from asdn.succession_demo import synthetic, geomagnetic_counts
+from asdn.succession_demo import synthetic, geomagnetic_counts, window_comparison
 import tempfile
 from pathlib import Path
 from asdn.succession import Session, view, stage, pending, summary, parse, origin
 
 
 class Tests(unittest.TestCase):
+    def test_fixed_rule_on_both_windows(self):
+        windows = window_comparison()
+        self.assertEqual(windows["apr05_07"]["daily_counts"], [2, 1, 0])
+        self.assertEqual(windows["apr12_14"]["daily_counts"], [1, 2, 0])
+        for window in windows.values():
+            self.assertEqual(window["placements_by_hits"], [162, 61, 1])
+            self.assertEqual(window["at_least_one"], 7 * 8 + 7 - 1)
+            self.assertEqual(window["total"], 28 * 8)
+
     def test_demo_restarts_and_filters_each_branch(self):
         result = synthetic(self.path / "demo")
         self.assertEqual(result["summary"]["charged"], 4)
