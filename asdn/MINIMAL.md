@@ -90,14 +90,93 @@ The seven bits count only the record-dependent message. The public table
 costs memory and the demonstration enumerates exponentially many patterns.
 No source records need to be deleted. Keep raw evidence and provenance for audit.
 
-## What remains open in this project
+## When to consult the archive
+
+Keep ten pairs and a width of three. The sender leaves a fixed-length message.
+An eleventh pair arrives. Everyone learns only whether the new join drops.
+The successor must answer **one** question about any of the nine windows.
+A lookup returns one of the nine original drop bits, including positions outside
+the window. The archive remains intact. We charge only the message and specify
+the lookup budget separately.
+
+| Access to the archive | Minimum bits | What one optimal sender transmits |
+| --- | ---: | --- |
+| None | 8 | Index of the old answers and the final old drop bit jointly |
+| At most one lookup before learning the start | 7 | Index of the old answers |
+| At most one lookup after learning the start | 4 | Drop bits at positions 1, 3, 5 and 7, counting from zero |
+
+**Why an update costs information.** The two old drop strings `10` and `11`
+both fail their only three-pair test. Append a zero to each and the new
+windows give opposite answers. For ten pairs, combining the old vector and the
+last drop gives 151 possibilities. A new zero exposes all 151 distinct vectors
+of answers. A new one makes the last answer negative regardless of history.
+Thus 151 messages suffice and 128 fail. This is the usual distinct-row count
+for [deterministic one-way communication](https://arxiv.org/pdf/1604.05663#page=3).
+
+**Early lookup.** For a fixed incoming zero the message determines whether and
+where to read. The response creates at most two branches per message. Six
+bits therefore distinguish at most 128 vectors. Seven suffice to encode the
+114 old vectors. Read the last old bit if the new join does not drop.
+
+**Late lookup.** Each old window uses two consecutive joins. One is in the
+message. If it drops, the answer is negative. Otherwise read the other join.
+For the new window the public bit takes the place of the stored bit.
+
+To exclude every three-bit scheme, fix the incoming bit to zero and ask only
+old questions. For a fixed message and start, every possible answer function
+is constant, a raw bit or its complement. That gives 20 possibilities.
+The [integer certificate](window_bound.py) weights the 512 histories by a
+total of 1,079. It intersects the sets correctly answered at successive starts,
+discarding intersections too small ever to exceed 132. No policy for one
+message covers more than 132 units. Eight messages cover at most 1,056.
+This proves a four-bit minimum even if different histories with identical
+old answers receive different messages. It leaves the exact minimum number
+of messages between 9 and 16 inclusive.
+
+## Can a longer record beat one bit per two joins?
+
+Yes. With 47 old joins the alternating scheme sends 23 bits. A
+[block encoder](window_blocks.py) sends **22 bits** for the same late lookup
+budget. The optimum for 47 joins remains open.
+
+Split the old joins into groups of seven with a single verbatim join between
+groups. Each group has six internal questions. A row below prescribes one
+action per question. B reports a drop somewhere in the window. L and R read
+the left or right join and report its drop indicator. A window passes exactly
+when the reported indicator is zero.
+
+```text
+BLRBLR  BLRLRB  LRBBLR  LRBLRB  RLLRLR  LRLRRL  RBLRRL
+```
+
+For each of the 128 group histories at least one row gets all six questions
+right. The sender selects the first such row. A question crossing a boundary
+has a verbatim join, so only the other endpoint may need a lookup. The
+appended join is public. For 47 old joins the six row choices and five
+separators give $7^6 2^5 = 3{,}764{,}768$ messages. Number them jointly before
+rounding. For arbitrary lengths each full eight joins contribute a factor of
+14. A final shorter group costs at most three bits. The achievable limiting
+rate is $\log_2(14)/8$ or about 0.476 bits per old join.
+
+## Reproduce the timing comparison
+
+```sh
+python -m asdn.window_timing
+python -m unittest -v test_window_timing test_window_blocks
+```
+
+The timing check covers 512 histories, two updates and nine starts.
+Across these 9,216 single-question cases, each lookup scheme uses 4,608
+reads. The tests also recompute the certificate by depth-first search and
+check all group boundaries on histories of two through sixteen joins.
+
+## Scope
 
 The [earlier handoffs](SUSTAINED.md) motivate this question. The counts above
 come from an exact finite calculation. They do not measure agent performance,
 physical prevalence or a universal minimum for discovery.
 
-The next step is to count attainable answer vectors for general widths without
-enumerating all spectra. Then allow one new measurement and ask which distinctions
-the successor can recover. A separate agent test must check whether a successor
-can actually use a sufficient message. An agent's mistake alone cannot establish
-that the message lacks information.
+The cost measures information available to an ideal decoder. An agent's
+mistake alone cannot establish that the message lacks information. A single
+late lookup guarantees one selected answer. Recovering every answer with that
+same lookup would impose the early-lookup constraint.

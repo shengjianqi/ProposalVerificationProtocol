@@ -16,7 +16,7 @@ The 13 December manuscript compares decisions made with and without evidence fro
 
 **[Minimum information for a scientific handoff](asdn/MINIMAL.md)** · 15 December 2026. Suppose an investigator must leave a record before learning which part of a spectrum the next investigator will ask about. In a constructed ten-pair example, one bit answers the whole-spectrum question. Answering any three-pair window takes seven bits. Any two-pair window takes nine.
 
-Run `python -m asdn.minimal_windows` to reproduce the bounds and decode two questions from one message. The [proof and scope](asdn/MINIMAL.md#why-the-bounds-are-exact) explain what the agents already know and why a shorter message must fail. This offline example is a research update following the December 13 manuscript.
+**[When to consult the archive](asdn/MINIMAL.md#when-to-consult-the-archive)** · After one new pair arrives, the successor can answer one three-pair question with eight bits without archive access, seven bits with one lookup before learning the window, or four bits with one lookup after learning it. Run `python -m asdn.window_timing` to verify all three minima. These constructed examples extend the December 13 manuscript.
 
 ## From one investigator to the next
 
