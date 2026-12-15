@@ -78,9 +78,12 @@ class ShortMessage(unittest.TestCase):
         def top_four(values):
             return sum(sorted(values)[-4:])
 
+        # All neighbourhoods are four-bit masks, including on Python 3.9.
+        sizes = tuple(bin(mask).count("1") for mask in range(16))
+
         def optimal(a, b):
-            both = [(u & v).bit_count() for u in a for v in b]
-            either = [(u | v).bit_count() for u in a for v in b]
+            both = [sizes[u & v] for u in a for v in b]
+            either = [sizes[u | v] for u in a for v in b]
             total = [s+t for s, t in zip(both, either)]
             return sum(both)+top_four(either), top_four(both), sum(both)+top_four(total)
 
