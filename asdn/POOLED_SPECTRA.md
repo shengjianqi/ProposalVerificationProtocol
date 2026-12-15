@@ -547,6 +547,290 @@ assigned to them. Separate checks reverse state names and test all
 A four-read tree through six groups also exercises stopping with only
 a proper prefix of the labels.
 
+### How often can a shorter message succeed?
+
+Take three independent uniform groups of two bits and a uniform independent
+control, with two adaptive late reads. Score one success only for the
+entire correct answer. Three bits guarantee success. With at most four
+possible pre-control messages the best probability is **3/4**, even if
+the sender sees the full history. Send group 1 intact. When it is needed,
+read the other required group. When group 1 is the control, read group 2
+and guess group 3, succeeding with probability $1/4$.
+
+For the upper bound fix any randomness independent of the history and
+control. For one message, the three decision trees each have at most
+four leaves. Collect their possible answers as sets of pairs of group
+values $A_{12}, A_{13}, A_{23}$, reversing the verdict bits. Pad each set
+to size four. For a history $h=(x,y,z)$, let $k(h)$ count the sets
+containing its corresponding pair. At most $k(h)$ controls can succeed
+with this message, even if some listed outputs are unreachable on $h$.
+
+For any such triple, $\sum_h (k(h)-1)_+\le20$. To see this, compress
+the first coordinate in both incident sets. For each fixed $y$ or $z$,
+replace the allowed $x$ values with an initial segment of the same size
+in $0,1,2,3$. For fixed $y,z$ in $A_{23}$, the contribution summed over
+$x$ is the sum of the two segment sizes, unchanged. Otherwise it is the
+size of their intersection, which can only increase. Compress the other
+coordinates in turn. Earlier initial segments persist because nested
+fibres remain nested when sorted by the same rule. Each set now has
+nonzero row lengths 4, 31, 22, 211 or 1111. The executable check enumerates
+the $5^3$ triples and finds maximum 20.
+
+Allow one successful control per history for free, then add each
+message's excess over one across all histories. This bounds the total
+by $64+4\cdot20=144$ out of $64\cdot3=192$. The message must be
+chosen before the control for this count to apply. An isolated correct
+answer therefore cannot show that a successor used all three bits.
+
+### The choice of score changes what is worth retaining
+
+Fix one policy per message before disclosing the control. A policy has
+three decision trees, each evaluated from scratch on the same history.
+Write $C$ for the number of correct history–control pairs and $J$ for
+the number of histories on which **every** control succeeds. The two
+scores are $C/192$ and $J/64$. For at most four messages,
+
+$$
+C\le144,\qquad J\le32,\qquad C+J\le160.
+$$
+
+For one message the histories passing all three tests have at most
+four values in each two-group projection. The projection inequality
+bounds their count by $\sqrt{4^3}=8$. Four messages give $J\le32$.
+For the combined bound, a history with $k$ compatible outputs as above
+contributes at most $1+\binom{k}{2}$ to $C+J$. Charge one per history,
+then sum the pair counts across *all* messages. Each message contributes
+at most 24 pairs. Indeed the same compression proof works for
+$\binom{k}{2}$. For fixed $y,z$, summing over $x$ gives the intersection
+size plus, if $(y,z)\in A_{23}$, the sum of the two fibre sizes.
+The maximum over the same 125 shapes is 24. Thus $C+J\le64+4\cdot24$.
+
+| Drops sent | One random control | All controls on the same history |
+| --- | ---: | ---: |
+| Both from group 1 | 144/192 | 16/64 |
+| First from each of groups 1 and 2 | 128/192 | 32/64 |
+| First from each of the three groups | 192/192 | 64/64 |
+
+In each row read the first two missing noncontrol drops in record order
+and guess zero for any remainder. In the second row the only guess is
+the second drop of group 3 when that group is relevant. Both two-bit
+rows attain the combined bound. Consequently **any** policy maximizing
+random-question accuracy with two bits covers at most one quarter of
+histories for every control. Maximizing coverage instead limits random
+accuracy to two thirds. Mixing the two policies with public randomness
+independent of the history attains the segment between these endpoints
+in expectation.
+
+The checker `score_controls` takes one message ID per history and one
+immutable triple of trees per ID. Each node selects a record and branches
+on its drop. Every leaf specifies six verdicts. Validation checks both
+children, including unused paths, before scoring. The three traversals
+have no shared writable state and receive no other traversal's output.
+They represent alternative questions with two reads each. This tests
+the submitted policy, without establishing that an agent chose a
+question or performed any of the reads.
+
+### The cost of forgetting the first group
+
+From the repository root, run
+
+```sh
+python -m asdn.pooled_message --retention
+```
+
+The same five policies are scored by four rules. **Uniform** counts
+individual questions over all controls. **Requires x** counts only the
+questions that require the first group. **All three** counts histories
+where every branch succeeds. **Panel** counts individual questions on
+the 25 histories below. These are exact counts on synthetic inputs.
+
+Hold the final capacity fixed at three bits and allow two reads as
+above. Retaining the first drop of group 1, then appending one drop
+from each new group, gives $(C,J)=(192,64)$. Suppose instead the first
+state is empty. The final encoder can use both later groups in full.
+The checker enforces this restriction by requiring the same message
+for all four first groups at each fixed suffix. The reader can still
+spend late reads on any group. No other information about the history
+is available to either party.
+The sharp bounds are
+
+$$
+C\le160,\qquad J\le42,\qquad C+J\le192,\qquad C+2J\le232.
+$$
+
+Thus maximizing accuracy on a single random control yields $5/6$ and
+leaves at most half of histories correct for every control. Maximizing
+coverage yields $42/64$ and limits single-control accuracy to $148/192$.
+
+**Proof.** Write the groups as $x,y,z$. Partition the 16 pairs $(y,z)$
+by final message. We can assume eight nonempty cells by subdividing
+cells and duplicating policies. For a cell of size $s$, let $c,j$ be
+its contributions to $C,J$. Every pair in the cell allows all four $x$.
+The histories counted by $j$ have two-group projections of sizes at
+most $4,4,\min(s,4)$ by the four-leaf limit. Consequently
+
+$$
+j\le\lfloor4\sqrt{\min(s,4)}\rfloor
+\le4+(s-1)+\mathbf{1}_{s\ge4}.
+$$
+
+At most two cells have size at least four since the eight cells have
+only eight pairs beyond their first. Summing gives $J\le42$.
+
+View the cell as a grid with rows $y$ and columns $z$. Let $a,b$ be
+the largest row and column sizes. The control omitting $x$ gives at
+most $4s$ successes. Each of the four leaves predicting $(x,y)$ can
+succeed on at most $a$ histories, and each predicting $(x,z)$ on at
+most $b$. Hence $c\le4s+4(a+b)\le8s+4$ since a row and column meet at
+most once. This gives $C\le160$.
+
+If $a+b\le s$, then $c\le8s$. Otherwise the largest row and column
+intersect and cover the cell. At most four joint successes lie in that
+row because their $(x,z)$ values are distinct. Thus if $j>4$, at least
+$j-4$ joint successes lie outside it, each requiring a distinct $(x,y)$
+output in a singleton row. Each such leaf loses at least one from the
+bound $a$ since $a\ge2$ when $j>4$. The column argument gives the same
+loss again. In this case $c\le8s+4-2(j-4)_+$.
+
+In both cases $c+j\le8s+8$ and
+$c+2j\le8s+12+4\mathbf{1}_{s\ge4}$, using $j\le6$ for $s\le3$.
+Summing proves the two joint bounds. All bounds also hold in expectation
+under randomization independent of the inputs.
+
+**Attainment.** Each scheme sends the cell ID. A singleton or a pair
+that differs in just one bit reveals every constant later bit. Read
+missing required bits in order $x,y,z$ up to the cap, guessing zero
+for the rest. For cells of size three or four below, guess the first
+bit of $x$ as zero in advance. This leaves one read for the second
+bit of each required group.
+
+| Partition of later pairs | $C$ | $J$ |
+| --- | ---: | ---: |
+| Send both bits of $y$ and the first of $z$ | 160 | 32 |
+| Two squares, two pairs, four singletons | 152 | 40 |
+| Two squares, one triple, five singletons | 148 | 42 |
+
+For the last two rows, fixing the first bits of $y,z$ makes four
+two-by-two squares. Keep two intact and split one into singletons.
+Divide the fourth into two rows or separate one corner from the other
+three. The test repeats the same 16 message IDs for every $x$ and
+scores the three trees separately. The middle construction attains
+both joint bounds. Public mixtures interpolate along the two segments.
+
+### A smallest test for loss of the first group
+
+With the same three-bit final message and two late reads, **25 histories
+are necessary and sufficient** to expose loss of the first group.
+Both parties may know the entire test set. The encoder sees only the
+later pair $(y,z)$ if the first group was forgotten. It sends the same
+message for all three controls. No trial ID, feedback or state passes
+between evaluations. A history passes only if all three separate
+decision trees return the correct verdicts.
+
+**Why 24 never suffice.** Bundle histories by their four-bit suffix
+$yz$. Give each bundle of size three or four its own message. Pair
+off size-two bundles, joining a leftover double with a singleton if
+possible. Pack remaining singletons in threes. Only the last cell can
+have fewer than three histories, so at most eight messages are needed.
+Each tree can recover the entire history. For up to three distinct
+histories read any varying coordinate, then distinguish the remaining
+pair if necessary. A four-history cell is either a single suffix with
+all four first groups, or two doubles. Read both bits of $x$ in the
+first case. In the second, first distinguish the suffixes, then the
+two possible values of $x$. This argument allows reads of the control.
+
+**A witness.** For each suffix from 0000 through 0111 take
+$x\in\{00,01,10\}$. Add $(x,yz)=(00,1000)$. Nine suffixes and eight
+messages force two suffixes to merge. Pick a control that keeps $x$
+and a later group on which the two suffixes differ. All required
+outputs in this merger are distinct. Two triples need six leaves.
+A triple and the singleton need four, but no first read can split
+them evenly. Each first-group coordinate splits them one against
+three and a suffix coordinate is constant or has the same imbalance.
+The other joins are constant. One further binary read cannot separate
+three possibilities. This obstruction uses the allowed comparison
+addresses as well as the read count.
+
+Retaining the first drop of each group passes all 75 cases. A sender
+that forgot $x$ can still pass **74 of 75**. Merge only 0000 and 1000.
+When $x$ is omitted, one read distinguishes the suffixes. Otherwise
+read both bits of $x$ and assume suffix 0000 in the merged cell.
+Only the added history with $z$ omitted fails. The test is exact for
+deterministic policies. Its sensitivity to a single error makes a
+near-perfect score insufficient evidence of retention.
+
+Passing every case under the stated restrictions rules out a message
+determined solely by the suffix. It does not identify which first-group
+feature was retained. A failure also has no unique cause. A reader
+can make a poor choice even when the message preserves enough evidence.
+
+The tests check all 36 possible suffix collisions against the intensity
+windows, every single-history deletion, and a representative of each
+of the 1,196 possible nonempty bundle-size histograms through size 24.
+The packing argument covers all choices of the histories themselves.
+
+### Which single question best detects early loss?
+
+An evaluator announces a distribution over histories and controls.
+The control is disclosed only after the three-bit message is fixed.
+The evaluator wants to maximize the minimum error over all policies
+that forgot $x$. The distribution is fixed independently of the
+realized message, policy randomness and read results. The unique
+optimal design samples all 64 histories
+uniformly and independently chooses **either $y$ or $z$ as control
+with equal probability**. Both questions require $x$. The guaranteed
+error is $1/4$. Choosing all three controls uniformly gives only $1/6$.
+
+**Value.** Let $p_x,p_y,p_z$ be the control probabilities. Transmit
+both bits of $y$ and the first of $z$. When $x$ is omitted, read the
+missing bit of $z$. Otherwise read $x$ and, only when $y$ is omitted,
+guess the missing bit of $z$. The better constant guess limits error
+to $p_y/2$ even if the control is correlated with the history.
+Interchanging $y,z$ gives the upper bound $\min(p_y,p_z)/2$ on
+guaranteed error. For uniform histories independent of the control,
+the earlier row and column bound gives at most
+$\sum_s 4(s+1)=96$ successes across the 128 cases requiring $x$
+(sum over the eight cells). At least 32 misses therefore have total
+probability at least $32\min(p_y,p_z)/64$. This proves sharpness.
+
+**Uniqueness.** Achieving $1/4$ forces $p_x=0$ and $p_y=p_z=1/2$.
+Any policy missing exactly 32 of the 128 cases must then have error
+exactly $1/4$ under an optimal design. Indeed, XOR translations of
+the six drops and interchange of the later groups take any case to
+every other equally often. Each relabelled policy remains legal:
+the encoder can translate the suffix without $x$, and the reader
+can flip branches and verdicts. Their average error is $1/4$, and
+none can have a smaller error under the proposed optimal design.
+
+Pair suffixes inside each row $y$ by flipping one bit of $z$.
+Send the pair ID. Omitting $z$ is easy. When $y$ is omitted, read
+two of the three unknown bits (both of $x$ and the varying bit of
+$z$) and guess the third. Flipping a guess at just one leaf swaps
+which of two cases fails, preserving the total of 32 misses.
+The two cases must have equal probability. Vary the guessed bit
+and the pairing bit. This gives equal mass to all 16 cases within
+each row under control $y$. The same holds within each column under
+control $z$.
+
+Let these per-case masses be $u_y$ and $v_z$. Tiling a two-by-two
+rectangle by row pairs contributes $4(u_a+u_b)$ to the error for
+rows $a,b$ when we read $x$ and guess the suffix within its pair.
+Switch just that rectangle to column pairs and the contribution
+becomes $4(v_i+v_j)$ for columns $i,j$. Both policies miss 32 cases.
+Equality for every rectangle forces all eight masses equal. Thus no
+reweighting of the 25-history test attains this guarantee. As a check,
+the loss vectors from 520 policy evaluations have rank 128 modulo 257,
+so the corresponding equal-error equations also determine the design.
+
+**Replaying a policy.** If failure instead means that at least one
+of three separately replayed trees fails for the same history, the
+uniform history distribution guarantees $1-42/64=11/32$ error. No
+distribution does better. Translate the 42-success construction by
+each of the 64 XOR masks. Every history succeeds under exactly 42
+translations, so some fixed translation succeeds with probability at
+least $42/64$ under any distribution. This score requires a policy
+for all three branches. A single actual answer cannot supply it.
+
 ## Reproduction
 
 The accompanying standard-library implementation computes the exact
@@ -555,7 +839,8 @@ finite check constructs the intensities, scores windows directly and
 searches over adaptive decision trees through three groups at five
 probabilities. It also verifies both exact rules for all 384 paired and
 24,576 independent six-group assignments including control choices.
-The proof above covers arbitrary group counts. All inputs are synthetic.
+The lookup bounds cover arbitrary group counts. The retention test uses
+three groups. All inputs are synthetic.
 No model calls or prior experimental records are required.
 
 Run the [lookup calculations](pooled_spectra.py), [message encoders](pooled_message.py)

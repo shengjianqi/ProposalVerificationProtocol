@@ -14,6 +14,8 @@ The 13 December manuscript compares decisions made with and without evidence fro
 
 ## How much evidence must a successor inherit?
 
+**[How much can a high score hide?](asdn/POOLED_SPECTRA.md#a-smallest-test-for-loss-of-the-first-group)** · A fixed policy that discards the first group of synthetic spectra can still answer 74 of 75 questions correctly. With a three-bit handoff and two later reads, 25 histories are necessary and sufficient to expose that loss under exhaustive testing. For a single question, the [best sampling design](asdn/POOLED_SPECTRA.md#which-single-question-best-detects-early-loss) raises the minimum error from 1/6 to 1/4. Run `python -m asdn.pooled_message --retention` to replay five policies.
+
 **[What must a successor inherit if the study could end at any step?](asdn/POOLED_SPECTRA.md#a-single-policy-for-every-stopping-time)** · With five lookups, two groups of synthetic spectra need no message if the study ends there. If it might continue, two bits must already survive to guarantee the shortest final message at every stop. The [proof and executable check](asdn/POOLED_SPECTRA.md#which-continuing-records-work-at-every-stop) characterize every optimal continuing record for two free bits per group and at least two lookups. Run `python -m asdn.pooled_message` to compare the costs.
 
 **[When one lookup answers two questions](asdn/POOLED_SPECTRA.md)** · Consider six groups of two synthetic spectra. Once the control group is known, five lookups guarantee all twelve answers if the two spectra in each group always differ. If they differ with probability 99%, five lookups still give a 95.1% chance of getting everything right, but a guarantee takes ten. Run `python -m asdn.pooled_spectra` for the exact probabilities.

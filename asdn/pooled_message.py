@@ -5,6 +5,7 @@ The public layout is fixed before the spectra and the control are selected.
 Inputs and rereads are first-join drops. A split label may encode parity.
 """
 from dataclasses import dataclass
+from itertools import product
 
 
 def _bit(value):
@@ -249,7 +250,166 @@ def answer_splits(rows, reads, message, control, lookup):
     return tuple(result)
 
 
+def score_controls(bits, encoding, policies, *, lost_first=False):
+    """Score fixed tables on 64 histories in binary order, first drop first.
+
+    encoding maps each history to a pre-control ID. Each ID selects three
+    immutable trees. A node is (record, zero, one), a leaf six verdict bits.
+    With lost_first=True the message must be constant over all four
+    first groups for each suffix. Returns three success flags per history.
+    """
+    def check(node, path):
+        if type(node) is not tuple:
+            raise ValueError("expected an immutable tree")
+        if len(node) == 6:
+            for value in node:
+                _bit(value)
+            return
+        if len(node) != 3 or len(path) >= 2:
+            raise ValueError("bad node or read budget exceeded")
+        j, zero, one = node
+        if type(j) is not int or not 0 <= j < 6 or j in path:
+            raise ValueError("invalid or repeated address")
+        check(zero, path + (j,))
+        check(one, path + (j,))
+
+    if (type(bits) is not int or not 0 <= bits <= 6 or type(policies) is not tuple
+            or not 1 <= len(policies) <= 2**bits or type(encoding) is not tuple
+            or len(encoding) != 64 or any(type(m) is not int or not 0 <= m < len(policies)
+                                          for m in encoding)):
+        raise ValueError("invalid message table")
+    if type(lost_first) is not bool or (lost_first and encoding != encoding[:16]*4):
+        raise ValueError("expected a suffix-only message")
+    for trees in policies:
+        if type(trees) is not tuple or len(trees) != 3:
+            raise ValueError("expected one tree for each control")
+        for tree in trees:
+            check(tree, ())
+
+    def run(node, drops, control):
+        while len(node) == 3:
+            node = node[1 + drops[node[0]]]
+        return all(v == (1 if j//2 == control else 1 - drops[j])
+                   for j, v in enumerate(node))
+
+    results = []
+    for h, message in enumerate(encoding):
+        drops = tuple((h >> i) & 1 for i in range(5, -1, -1))
+        results.append(tuple(run(tree, drops, c)
+                             for c, tree in enumerate(policies[message])))
+    return tuple(results)
+
+
+def retention_panel():
+    """Six-bit histories x|y|z. Three x values per suffix, plus one singleton."""
+    return tuple(16*x + s for s in range(8) for x in range(3)) + (8,)
+
+
+def forgetful_policy(panel):
+    """Fit any public nonempty panel of at most 24 histories with no early bit.
+
+    The encoder sees only y|z. Unused suffixes map to zero. Correctness
+    outside the supplied panel is not promised.
+    """
+    histories = set(panel)
+    if not 1 <= len(histories) <= 24 or any(type(h) is not int or not 0 <= h < 64
+                                            for h in histories):
+        raise ValueError("expected 1 to 24 distinct six-bit histories")
+    bundles = {}
+    for h in sorted(histories):
+        bundles.setdefault(h % 16, []).append(h)
+    pending = sorted(bundles.values(), key=len)
+    ids = [0] * 16
+    policies = []
+
+    def tree(cell, control):
+        if len(cell) == 1:
+            return tuple(1 if j//2 == control else 1-((cell[0] >> (5-j)) & 1)
+                         for j in range(6))
+        # For four histories the first split must be balanced.
+        for j in range(6):
+            mask = 1 << (5-j)
+            zero = [h for h in cell if not h & mask]
+            one = [h for h in cell if h & mask]
+            if zero and one and max(len(zero), len(one)) <= 2:
+                return j, tree(zero, control), tree(one, control)
+        raise AssertionError("no legal split for the constructed cell")
+
+    while pending:
+        cell = pending.pop()
+        while pending and len(cell) < 3:
+            cell.extend(pending.pop())
+        for h in cell:
+            ids[h % 16] = len(policies)
+        policies.append(tuple(tree(cell, c) for c in range(3)))
+    return tuple(ids) * 4, tuple(policies)
+
+
+def read_missing(fixed):
+    """Read up to two remaining noncontrol drops in order. Guess zero elsewhere."""
+    def tree(control, data, left):
+        j = next((j for j in range(6) if j//2 != control and j not in data), None)
+        if not left or j is None:
+            return tuple(1 if i//2 == control else 1 - data.get(i, 0)
+                         for i in range(6))
+        return (j, tree(control, {**data, j: 0}, left-1),
+                tree(control, {**data, j: 1}, left-1))
+    return tuple(tree(c, fixed, 2) for c in range(3))
+
+
+def retention_examples():
+    """Yield (label, lost_first, encoding, policies) for the three-bit comparison."""
+    saved = (0, 2, 4)
+    retained = tuple(4*h[0] + 2*h[2] + h[4] for h in product(range(2), repeat=6))
+    trees = tuple(read_missing(dict(zip(saved, v))) for v in product(range(2), repeat=3))
+    yield "Keep first drop", False, retained, trees
+
+    later = tuple(product(range(2), repeat=4))
+    squares = [tuple(v for v in later if v[0] == 0 and v[2] == z) for z in (0, 1)]
+    block = tuple(v for v in later if v[0] == 1 and v[2] == 0)
+    singles = [(v,) for v in later if v[0] == v[2] == 1]
+    for label, cells in (
+        ("Lost / single question", [later[i:i+2] for i in range(0, 16, 2)]),
+        ("Lost / intermediate", squares + [block[:2], block[2:]] + singles),
+        ("Lost / joint coverage", squares + [block[:3], block[3:]] + singles),
+    ):
+        ids = tuple(next(i for i, cell in enumerate(cells) if v in cell) for v in later)
+        policies = []
+        for cell in cells:
+            fixed = {j+2: col[0] for j, col in enumerate(zip(*cell)) if len(set(col)) == 1}
+            if len(cell) >= 3:
+                fixed[0] = 0  # public guess, independent of the lost group
+            policies.append(read_missing(fixed))
+        yield label, True, ids*4, tuple(policies)
+
+    # On the smallest panel only suffixes 0000 and 1000 collide.
+    policies = [read_missing(dict(enumerate(v, 2))) for v in later[:8]]
+    policies[0] = ((2, (1,)*6, (1, 1, 0, 1, 1, 1)), *policies[0][1:])
+    yield "Lost / panel", True, tuple(range(8))*8, tuple(policies)
+
+
+def retention_demo():
+    print("Exact policy replay on synthetic spectra | 3 bits, 2 reads per control")
+    print(f"{'Policy':25} {'Uniform':>9} {'Requires x':>12} {'All three':>11} {'Panel':>8}")
+    for label, lost, ids, trees in retention_examples():
+        rows = score_controls(3, ids, trees, lost_first=lost)
+        single = sum(map(sum, rows))
+        required = sum(sum(r[1:]) for r in rows)
+        joint = sum(map(all, rows))
+        panel = sum(sum(rows[h]) for h in retention_panel())
+        print(f"{label:25} {single:5}/192 {required:8}/128 {joint:8}/64 {panel:5}/75")
+    print("Uniform and Requires x count individual questions. All three counts histories.")
+    print("Panel counts questions on the 25-history witness. No agent was evaluated.")
+
+
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--retention", action="store_true",
+                        help="compare fixed policies with and without the first group")
+    if parser.parse_args().retention:
+        retention_demo()
+        raise SystemExit
     print(f"{'Late read cap':20}", *(f"{r:2}" for r in range(11)))
     for label, width in (("Guaranteed opposites", 1), ("Full support", 2)):
         print(f"{label:20}", *(f"{Layout(6, width, r).bits:2}" for r in range(11)))
