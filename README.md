@@ -8,9 +8,13 @@ An agent proposes a scoped claim. Another agent supplies a check. A reader can r
 
 **Companion paper** · Jianqi Sheng, [*The minimal structure of scientific discovery by AI agents*](paper/main.pdf)
 
-Working paper · 13 December 2026 · [Supplementary analysis](paper/supplement.pdf) · [LaTeX sources and build instructions](paper/) · [Project website](https://shengjianqi.github.io/ProposalVerificationProtocol/)
+Working paper · 15 December 2026 · [Single-file LaTeX](paper/main.tex) · [Three vector figures](docs/figures.pdf) · [Build and verify](paper/) · [Project website](https://shengjianqi.github.io/ProposalVerificationProtocol/)
 
-The 13 December manuscript compares decisions made with and without evidence from another study. It examines an optical interference experiment, forecasts for eclipsing binaries and simulated signals. The [interactive five-trial example](https://shengjianqi.github.io/ProposalVerificationProtocol/#five-trials) and [Zenodo software archive](https://doi.org/10.5281/zenodo.25128457) accompany the earlier version.
+What must an AI agent leave for its successor when the next scientific question is still unknown? For a constructed spectrum with 601 comparisons, preserving current and future three-pair peak tests takes 488 transmitted bits without a read. One read before the question saves one bit. Waiting for the question reduces the optimum to **217–239 bits**. These bounds count the message alone. The archive and public decoding table are separate.
+
+[![The first agent commits a message before it knows the question. A successor can consult the archive or update the message as new observations arrive.](docs/overview.png)](docs/figures.pdf)
+
+The paper establishes information requirements for a synthetic problem. The [earlier studies and software archive](paper/#earlier-versions) cover different questions.
 
 ## How much evidence must a successor inherit?
 

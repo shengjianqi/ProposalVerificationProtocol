@@ -6,9 +6,9 @@
 <title>The minimal structure of scientific discovery by AI agents · Jianqi Sheng</title>
 <meta name="citation_title" content="The minimal structure of scientific discovery by AI agents">
 <meta name="citation_author" content="Sheng, Jianqi">
-<meta name="citation_publication_date" content="2026/12/13">
+<meta name="citation_publication_date" content="2026/12/15">
 <meta name="citation_pdf_url" content="https://shengjianqi.github.io/ProposalVerificationProtocol/main.pdf">
-<meta name="description" content="How much can a second study improve a prediction? Evidence from optical interference, eclipsing binaries and simulations.">
+<meta name="description" content="How much information must an AI agent leave for its successor? Exact handoff costs and bounds for peak tests on constructed spectra.">
 <link rel="canonical" href="https://shengjianqi.github.io/ProposalVerificationProtocol/">
 <meta name="citation_abstract_html_url" content="https://shengjianqi.github.io/ProposalVerificationProtocol/">
 <meta name="citation_author_institution" content="City University of Hong Kong">
@@ -16,8 +16,9 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://shengjianqi.github.io/ProposalVerificationProtocol/">
 <meta property="og:title" content="The minimal structure of scientific discovery by AI agents">
-<meta property="og:description" content="How much can a second study improve a prediction? Evidence from optical interference, eclipsing binaries and simulations.">
-<meta name="twitter:card" content="summary">
+<meta property="og:description" content="How much information must an AI agent leave for its successor? Exact handoff costs and bounds for peak tests on constructed spectra.">
+<meta property="og:image" content="https://shengjianqi.github.io/ProposalVerificationProtocol/overview.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#103c3a">
 <noscript><style>.tabs{display:none!important}</style></noscript>
 <style>
@@ -54,14 +55,17 @@ footer{border-top:1px solid var(--line);padding-top:22px}.note{font-size:15px;co
 @media print{.stage{break-inside:avoid}.tabs{display:none}body{font-size:14px}.score,.score strong,.score p,.score small{color:#142d36}nav{display:none}}
 </style></head>
 <body><main>
-<nav><small>Working paper &nbsp; / &nbsp; 13 December 2026</small><span><a href="main.pdf">Main PDF ↗</a><a href="supplement.pdf">Supplement PDF ↗</a><a href="https://github.com/shengjianqi/ProposalVerificationProtocol/tree/main/paper">LaTeX sources</a></span></nav>
+<nav><small>Working paper &nbsp; / &nbsp; 15 December 2026</small><span><a href="main.pdf">Main PDF ↗</a><a href="figures.pdf">Figures ↗</a><a href="https://github.com/shengjianqi/ProposalVerificationProtocol/tree/main/paper">LaTeX source</a></span></nav>
 <h1>The minimal structure of scientific discovery by AI agents</h1>
 <div class="by"><b>Jianqi Sheng</b><span>Department of Physics, City University of Hong Kong</span></div>
-<p class="lede">How much can a second study improve a prediction? In a replay with 46 eclipsing binaries, the forecasts chosen by an AI agent ruled out a one-minute gain before anyone needed to examine later light curves.</p>
-<div class="math" style="margin:24px 0 40px">
+<p class="lede">An AI agent leaves a record before it knows the next question. How little can it leave while still allowing a successor to test a claim and incorporate new evidence?</p>
+<div class="math" style="margin:24px auto 40px">
+<figure style="margin:0"><a href="figures.pdf"><img src="overview.png" width="880" height="656" style="width:100%;height:auto;display:block" alt="A first agent leaves a message. Its successor can read one comparison before or after a question, or update the message using a new comparison."></a>
+<figcaption class="note">Figure 1 · Access to evidence across a handoff. <a href="figures.pdf">View all three vector figures</a></figcaption></figure>
 <h2>Abstract</h2>
-<p>Artificial intelligence agents can use one study to propose a prediction and another to test it. How much can the additional study improve the decision? We compared forecasts chosen with and without a published analysis. In an optical replay, a transferred interference profile beat three analytic fits, yet both statistical selectors chose linear interpolation. In a second replay, a language model revised forecasts for two of 46 binaries. The mean reduction in capped timing loss could not exceed 0.352 seconds. This ruled out the specified one-minute gain without examining any later light curves. We then asked when changing a prediction could achieve more than changing its statistical test. For 32,000 simulated waves, any test of a greedy fit controlling false confirmation at 5% conditional on discovery could confirm genuine improvements in at most 31% of attempts on average. A simple test of a shrinkage estimate reached at least 78% at the same measurement cost. The ranking reversed for paired impulses. Evaluating an agent therefore requires tracking which prediction it chose, what the measurements could distinguish and what it would have predicted without the additional evidence.</p>
-<p class="note">Independent review is pending. See the <a href="supplement.pdf">supplementary analysis</a> for the timing bound and its assumptions.</p>
+<p>An AI agent can preserve the answer to every current question and still leave its successor unable to interpret the next observation. We study how much information must pass between agents when the follow-up question is unknown at the time of transfer. For a constructed family of spectra, we characterize the smallest state that preserves all fixed-width peak tests under arbitrary extensions. We then allow the successor to inspect one archived comparison. Before the question is revealed, one inspection saves exactly one bit of a fixed-length message. For windows of three spectral pairs, waiting until the question is known can save at least 249 of 488 transmitted bits on a record with 601 comparisons. We also determine the cost of repeated transfer. With the early inspection rule, an agent can update the message indefinitely without consulting the archive during updates. At each length, two message values beyond the optimum for a single transfer suffice. No protocol can reduce this uniform allowance to one. These zero-error bounds isolate a condition for continued scientific inquiry and distinguish information lost at transfer from errors made by an agent using the record.</p>
+<p class="note">This working paper studies a constructed family of spectra. Independent review is pending. <a href="https://github.com/shengjianqi/ProposalVerificationProtocol/tree/main/paper">Build the paper and check the mathematical certificates</a>.</p>
+<p class="note">Earlier research on cross-study predictions · <a href="https://github.com/shengjianqi/ProposalVerificationProtocol/blob/76097ab5b25fa441cbb270d93187da46a79e0321/paper/main.pdf">13 December paper</a> · <a href="supplement.pdf">Supplement for that version</a></p>
 </div>
 <hr style="border:0;border-top:1px solid var(--line)">
 <h2 id="five-trials" style="font-size:clamp(30px,4vw,44px);margin-bottom:12px">An interactive example from the earlier paper</h2>
@@ -95,7 +99,7 @@ footer{border-top:1px solid var(--line);padding-top:22px}.note{font-size:15px;co
 <p>If finding a discrepancy is the whole task, the agent can finish comparing models before testing their common predictions. If it has to explain the discrepancy, a discovery on the last trial leaves no time to investigate. The earlier paper derives conditions under which the timing and choice of tests can be optimized separately.</p>
 
 </div>
-<footer><span>Jianqi Sheng · Working paper · 13 December 2026</span><div class="links"><a href="main.pdf">Full paper</a><a href="https://doi.org/10.5281/zenodo.25128457">Earlier software DOI</a><a href="https://github.com/shengjianqi/ProposalVerificationProtocol">GitHub</a></div></footer>
+<footer><span>Jianqi Sheng · Working paper · 15 December 2026</span><div class="links"><a href="main.pdf">Full paper</a><a href="https://doi.org/10.5281/zenodo.25128457">Earlier software DOI</a><a href="https://github.com/shengjianqi/ProposalVerificationProtocol">GitHub</a></div></footer>
 </main>
 <script>
 const traces={3:['111','The final two bits cannot overturn the majority. Check both sites if necessary. Detection probability in this group is 50%.'],4:['1011','One slot remains. A random site is affected with probability 1/2, and detection there succeeds half the time. The chance of detection is 25%.'],5:['10101','After four trials the vote is tied. The fifth bit decides the majority, leaving no room for a check. The chance of detection is 0%.']};

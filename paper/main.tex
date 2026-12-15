@@ -1,1324 +1,2119 @@
+% Single-source manuscript. Compile main.tex with pdfLaTeX (three passes).
+% Figures, tables, proofs and references are part of this file.
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
-\usepackage[margin=27mm]{geometry}
-\usepackage{newtxtext,amsmath,amssymb,newtxmath,microtype,booktabs,tikz}
-\usepackage[numbers,sort&compress,super]{natbib}
+\usepackage[margin=27mm,headheight=14pt,footskip=13mm]{geometry}
+\usepackage{newtxtext,amsmath,amssymb,amsthm,newtxmath}
+\usepackage{microtype,booktabs}
+\usepackage[pdftex]{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
 \usepackage{xurl}
-\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\definecolor{ink}{HTML}{183D59}
+\definecolor{teal}{HTML}{006D67}
+\definecolor{rust}{HTML}{A84122}
+\usepackage[colorlinks,linkcolor=ink,citecolor=teal,urlcolor=ink]{hyperref}
+% Vector artwork uses only standard TikZ paths and embedded text.
+\usepackage[scaled=.93]{helvet}
+\definecolor{fg}{HTML}{192F43}
+\definecolor{muted}{HTML}{475E70}
+\definecolor{hair}{HTML}{C4D0D9}
+\definecolor{ice}{HTML}{E4EFF9}
+\definecolor{cobalt}{HTML}{316DA8}
+\definecolor{sea}{HTML}{007C73}
+\definecolor{mint}{HTML}{DCF3EB}
+\definecolor{orchid}{HTML}{7752A1}
+\definecolor{lilac}{HTML}{EFE9F8}
+\definecolor{ember}{HTML}{B54D20}
+\definecolor{peach}{HTML}{FCEBDC}
+\newcommand{\artfont}{\sffamily\fontsize{8.5}{10}\selectfont}
+\newcommand{\artsmall}{\sffamily\fontsize{7.5}{9}\selectfont}
+\newcommand{\arthead}{\sffamily\bfseries\fontsize{9.5}{11}\selectfont}
+\tikzset{
+ plate/.style={x=1mm,y=1mm,font=\artfont,text=fg,line cap=round,line join=round,
+   every node/.style={inner sep=0pt,outer sep=0pt}},
+ flow/.style={draw=muted,line width=.72pt,-{Stealth[length=1.8mm,width=1.45mm]}},
+ thread/.style={line width=.5pt,draw=hair},
+ sub/.style={text=muted,font=\artsmall},
+ lab/.style={font=\artfont\bfseries},
+ tag/.style={font=\sffamily\bfseries\fontsize{12}{12}\selectfont,anchor=west,text=black},
+ hed/.style={font=\arthead,anchor=west},
+ witness/.style={circle,fill=white,draw=#1,line width=.85pt,minimum size=4mm},
+ marker/.style={font=\artsmall\bfseries,text=#1},
+ pics/investigator/.style args={#1/#2}{code={
+  \fill[#2] (0,0) circle (9.2);
+  \draw[#1,line width=.85pt] (0,4.5)--(0,6.4);
+  \fill[#1] (0,6.4) circle (.83);
+  \fill[#1] (-7,-.9) rectangle (7,1.9);
+  \draw[fill=white,draw=#1,line width=.8pt,rounded corners=2mm] (-5.9,-3.4) rectangle (5.9,4.6);
+  \fill[fg,rounded corners=1.35mm] (-4.85,-2.05) rectangle (4.85,3.2);
+  \foreach \x in {-2,2}{\draw[white,line width=1.2pt] (\x,.1)--(\x,1.2);}
+  \draw[draw=#1,fill=white,line width=.8pt] (-4.6,-6.9) .. controls (-4.3,-2.95) and (4.3,-2.95) .. (4.6,-6.9) --cycle;
+  \fill[#1] (0,-5.8) circle (.63);
+ }},
+ pics/paperplot/.style={code={
+  \foreach \p in {1.9,.95,0}{
+   \draw[fill=white,draw=cobalt,line width=.56pt,rounded corners=.48mm]
+   (-8+\p,-6+\p) rectangle (6.3+\p,5.1+\p);}
+  \draw[thread] (-6.3,-4.1)--(4.6,-4.1);
+  \foreach \x/\h in {-5.9/-2.7,-4.5/-.6,-3.1/-3,-1.7/-.8,-.3/-1.5,1.1/2.8,2.5/-1.6,3.9/.5}
+   \draw[cobalt,line width=1.05pt] (\x,-4)--(\x,\h);
+ }},
+ pics/message/.style={code={
+  \draw[draw=orchid,fill=lilac,rounded corners=.8mm,line width=.65pt] (-9,-5.4) rectangle (9,5.4);
+  \draw[orchid,line width=.64pt] (-8.7,-5)--(-2,.4) (8.7,-5)--(2,.4);
+  \draw[fill=white,draw=orchid,line width=.74pt,rounded corners=.7mm] (-9,5.4)--(0,-1.4)--(9,5.4)--cycle;
+  \fill[orchid] (0,-1.4) circle (1.34);
+ }},
+ pics/archive/.style={code={
+  \fill[ice] (-4.9,2.6) rectangle (4.9,-2.6);
+  \draw[cobalt,line width=.65pt,fill=ice] (-4.9,2.6)--(-4.9,-2.6) arc (180:360:4.9 and 1.4)--(4.9,2.6);
+  \draw[cobalt,line width=.65pt,fill=white] (0,2.6) ellipse (4.9 and 1.4);
+  \draw[cobalt,line width=.65pt] (-4.9,0) arc (180:360:4.9 and 1.4);
+ }},
+ pics/inspect/.style={code={
+  \draw[fg,line width=2.6pt] (3.3,-3.1)--(7.2,-7);
+  \draw[sea,fill=mint,line width=.9pt] (-1.1,1.1) circle (6.7);
+  \draw[sea,line width=1pt] (-6.2,-.45)--(-4.3,-.45)--(-3,2.7)--(-1.5,.65)--(.3,4.1)--(2.3,-.4)--(3.9,-.4);
+ }}
+}
+\newcommand{\paneltitle}[4]{\node[tag] at (#1,#2) {#3};\node[hed] at ({#1+5.5},#2) {#4};}
+
 \newcommand{\papertitle}{The minimal structure of scientific discovery by AI agents}
-\title{\papertitle}
-\hypersetup{pdftitle={\papertitle},pdfauthor={Jianqi Sheng}}
-\author{Jianqi Sheng\thanks{Correspondence to \href{mailto:sheng.jq@cityu.edu.hk}{\nolinkurl{sheng.jq@cityu.edu.hk}}}\\[4pt]
+\hypersetup{pdftitle={\papertitle},pdfauthor={Jianqi Sheng},
+ pdfsubject={Exact scientific handoffs with limited access to evidence},
+ pdfkeywords={scientific agents, sufficient statistics, one-way communication, bit probes, continual updating}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\bits}[1]{\ceil{\log_2 #1}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\OR}{\mathbin{\vee}}
+\newcommand{\sig}{\mathcal S}
+\newcommand{\Hist}{\mathcal H}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\arxivref}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{1.8em}
+\setlength{\textfloatsep}{15pt plus 3pt minus 3pt}
+\setlength{\intextsep}{14pt plus 3pt minus 3pt}
+\raggedbottom
+\clubpenalty=7000
+\widowpenalty=7000
+\title{\bfseries The minimal structure of scientific discovery\\by AI agents}
+\author{Jianqi Sheng\thanks{Correspondence to
+\href{mailto:sheng.jq@cityu.edu.hk}{\nolinkurl{sheng.jq@cityu.edu.hk}}}\\[5pt]
 {\small Department of Physics, City University of Hong Kong, Hong Kong SAR, China}}
 \date{}
 \begin{document}
 \maketitle
-\vspace{-1em}
-\noindent\begingroup\bfseries
-Artificial intelligence agents can use one study to propose a
-prediction and another to test it.\citep{miao} How much can the
-additional study improve the decision? We compared forecasts
-chosen with and without a published analysis. In an optical replay,
-a transferred interference profile beat three analytic fits, yet
-both statistical selectors chose linear interpolation. In a second
-replay, a language model revised forecasts for two of 46 binaries.
-The mean reduction in capped timing loss could not exceed
-0.352 seconds. This ruled out the specified one-minute gain
-without examining any later light curves. We then asked when changing a
-prediction could achieve more than changing its statistical test.
-For 32,000 simulated waves, any test of a greedy
-fit controlling false confirmation at 5\% conditional on discovery
-could confirm genuine improvements in at most 31\% of attempts
-on average. A simple test of a shrinkage estimate reached at least
-78\% at the same measurement cost. The ranking reversed for paired
-impulses. Evaluating an agent therefore requires tracking which
-prediction it chose, what the measurements could distinguish and
-what it would have predicted without the additional evidence.
-\par\endgroup
+\vspace{-1.6em}
+\begin{abstract}
+An AI agent can preserve the answer to every current question and still leave its successor unable to interpret the next observation. We study how much information must pass between agents when the follow-up question is unknown at the time of transfer. For a constructed family of spectra, we characterize the smallest state that preserves all fixed-width peak tests under arbitrary extensions. We then allow the successor to inspect one archived comparison. Before the question is revealed, one inspection saves exactly one bit of a fixed-length message. For windows of three spectral pairs, waiting until the question is known can save at least 249 of 488 transmitted bits on a record with 601 comparisons. We also determine the cost of repeated transfer. With the early inspection rule, an agent can update the message indefinitely without consulting the archive during updates. At each length, two message values beyond the optimum for a single transfer suffice. No protocol can reduce this uniform allowance to one. These zero-error bounds isolate a condition for continued scientific inquiry and distinguish information lost at transfer from errors made by an agent using the record.
+\end{abstract}
 
-\section*{What does another study add?}
-Paper2Agent linked a computational prediction to experimental
-records from two other studies. A researcher selected one of
-ten proposed analyses.\citep{miao} This division of labour raises
-a question about the decision itself. If an agent gains access to
-another study, does it make a better prediction on observations
-withheld from selection?
+\section{What must survive a change of investigator?}
 
-We compare two ways of choosing predictions. A numerical rule
-selects a fitted curve in an optical experiment. A language model
-selects a forecast from a fixed set for each of a group of binaries.
-In each case we record the decision before and after offering an
-additional candidate. In a statistical experiment
-we can also ask whether fresh observations could establish that a
-fixed output beats every member of a specified reference family.
-These questions require different evidence. The first concerns
-recorded errors. The second concerns the probability of a correct
-decision under repeated measurement.
+Suppose an AI agent reports that a spectrum has more than one peak. Its successor wants to know where the evidence for this conclusion lies. A global verdict supplies no location. Even a complete list of local verdicts can leave the successor unable to evaluate a window that straddles the boundary between the old record and a new observation. The missing information matters only when the investigation continues.
 
-\section*{Transferring a measured interference profile}
-We used a Hong--Ou--Mandel scan from Kun and colleagues\citep{kunoptics,kundata}
-to propose a shape for a heralded interference scan from Faleo
-and colleagues.\citep{faleo,faleodata} The experiments used
-different photon preparations. We transferred only the shape of
-the measured dip and fitted its position, width, offset and amplitude
-on the target scan. Both agents saw the same 24 fitting positions
-and 12 selection positions. The agent without the source profile
-could choose a constant, three analytic shapes or linear interpolation.
-We scored both decisions on 11 withheld positions without
-refitting (Fig.~\ref{fig:transfer}). For loss $L$ on these
-positions, the value of access to a source study is
-\[
- \Delta=L(\hat v_{\mathrm{local}})-L(\hat v_{\mathrm{augmented}}).
-\]
-The two predictions are selected before observing these losses.
-The transferred curve affects $\Delta$ only if it changes the
-selected prediction.
+Research systems increasingly give AI agents access to the tools behind a paper. Paper2Agent turns research code into callable tools and tests them on scientific queries \citep{miao}. The Agentic Publication Protocol places executable research artifacts at the centre of scientific exchange \citep{lu}. These designs motivate a question about the information crossing the boundary between investigators. Once the first agent has stopped, which distinctions between its possible histories must remain available to a second agent?
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
-\definecolor{coast}{HTML}{15578A}
-\definecolor{fire}{HTML}{B8461B}
-\definecolor{slate}{HTML}{465968}
-\node[anchor=west] at (-.96,4.48) {\textbf{a}\quad Fourfold counts on the target scan};
-\node[anchor=west] at (7.36,4.48) {\textbf{b}\quad Error at the 11 scoring positions};
-\draw[coast,line width=1pt](-.15,3.93)--(.32,3.93);
-\node[anchor=west] at (.35,3.93){Interpolation};
-\draw[fire,dashed,line width=1pt](2.65,3.93)--(3.1,3.93);
-\node[anchor=west] at (3.12,3.93){Transfer};
-\fill (5.13,3.93) circle (1.6pt);
-\node[anchor=west] at (5.28,3.93){Scoring data};
-\node[anchor=west,slate] at (7.98,3.93){Mean squared error (counts$^2$)};
-\draw[black!15](0.00000,0.23810)--(6.75000,0.23810);
-\node[anchor=east] at (0.00000,0.23810){800};
-\draw[black!15](0.00000,1.19048)--(6.75000,1.19048);
-\node[anchor=east] at (0.00000,1.19048){1,000};
-\draw[black!15](0.00000,2.14286)--(6.75000,2.14286);
-\node[anchor=east] at (0.00000,2.14286){1,200};
-\draw[black!15](0.00000,3.09524)--(6.75000,3.09524);
-\node[anchor=east] at (0.00000,3.09524){1,400};
-\node[anchor=north] at (0.00000,-0.06000){0};
-\node[anchor=north] at (1.68750,-0.06000){0.25};
-\node[anchor=north] at (3.37500,-0.06000){0.5};
-\node[anchor=north] at (5.06250,-0.06000){0.75};
-\node[anchor=north] at (6.75000,-0.06000){1};
-\node at (3.375,-.72){Relative position on the translation stage};
-\draw[line width=.95pt,coast] (0.00000,2.98571) -- (0.52260,3.12166) -- (0.82374,3.20000) -- (1.16554,3.03010) -- (1.57099,2.82857) -- (2.09937,2.62047) -- (2.30852,2.53810) -- (2.45259,2.03230) -- (2.57030,1.61905) -- (2.67511,1.73196) -- (2.72501,1.78571) -- (2.77417,1.71422) -- (2.82325,1.64286) -- (2.87294,1.65928) -- (2.92411,1.67619) -- (2.97789,1.43607) -- (3.03610,1.17619) -- (3.10213,0.76269) -- (3.14028,0.52381) -- (3.18461,0.82609) -- (3.25551,1.30952) -- (3.31548,0.72704) -- (3.33739,0.51429) -- (3.37500,0.42857) -- (3.41261,0.34286) -- (3.43452,0.54033) -- (3.49449,1.08095) -- (3.56539,0.88172) -- (3.60972,0.75714) -- (3.64787,0.76412) -- (3.71390,0.77619) -- (3.77211,1.18952) -- (3.82589,1.57143) -- (3.87706,1.37094) -- (3.92675,1.17619) -- (3.97583,1.30941) -- (4.02499,1.44286) -- (4.07489,1.59183) -- (4.17970,1.90476) -- (4.29741,2.15314) -- (4.44148,2.45714) -- (4.65063,2.63674) -- (5.17901,3.09048) -- (5.58446,2.96904) -- (5.92626,2.86667) -- (6.22740,3.03030) -- (6.75000,3.31429);
-\draw[line width=.95pt,fire,dashed] (0.00000,3.11632) -- (0.52260,2.97343) -- (0.82374,3.04031) -- (1.16554,2.99017) -- (1.57099,3.05371) -- (2.09937,2.83484) -- (2.30852,2.53867) -- (2.45259,2.21509) -- (2.57030,1.91411) -- (2.67511,1.71578) -- (2.72501,1.60522) -- (2.77417,1.49021) -- (2.82325,1.42495) -- (2.87294,1.41585) -- (2.92411,1.29711) -- (2.97789,1.20755) -- (3.03610,1.09389) -- (3.10213,0.97606) -- (3.14028,0.92667) -- (3.18461,0.88376) -- (3.25551,0.82908) -- (3.31548,0.76050) -- (3.33739,0.73240) -- (3.37500,0.75632) -- (3.41261,0.77975) -- (3.43452,0.78376) -- (3.49449,0.86170) -- (3.56539,0.85174) -- (3.60972,0.89937) -- (3.64787,0.93056) -- (3.71390,0.95880) -- (3.77211,1.08001) -- (3.82589,1.18948) -- (3.87706,1.27072) -- (3.92675,1.22130) -- (3.97583,1.44924) -- (4.02499,1.57275) -- (4.07489,1.72630) -- (4.17970,1.89482) -- (4.29741,2.23043) -- (4.44148,2.58540) -- (4.65063,2.48399) -- (5.17901,2.96314) -- (5.58446,3.10550) -- (5.92626,2.96571) -- (6.22740,2.96923) -- (6.75000,3.11632);
-\filldraw[fill=black,draw=white,line width=.4pt] (1.16554,2.79524) circle (2pt);
-\filldraw[fill=black,draw=white,line width=.4pt] (2.45259,2.33333) circle (2pt);
-\filldraw[fill=black,draw=white,line width=.4pt] (2.77417,1.10000) circle (2pt);
-\filldraw[fill=black,draw=white,line width=.4pt] (2.97789,1.48571) circle (2pt);
-\filldraw[fill=black,draw=white,line width=.4pt] (3.18461,0.99048) circle (2pt);
-\filldraw[fill=black,draw=white,line width=.4pt] (3.37500,0.29048) circle (2pt);
-\filldraw[fill=black,draw=white,line width=.4pt] (3.56539,1.10476) circle (2pt);
-\filldraw[fill=black,draw=white,line width=.4pt] (3.77211,1.68095) circle (2pt);
-\filldraw[fill=black,draw=white,line width=.4pt] (3.97583,1.38095) circle (2pt);
-\filldraw[fill=black,draw=white,line width=.4pt] (4.29741,2.50952) circle (2pt);
-\filldraw[fill=black,draw=white,line width=.4pt] (5.58446,3.08571) circle (2pt);
-\node[anchor=east] at (9.87000,3.18000){Interpolation};
-\fill[coast] (9.98000,3.04000) rectangle (12.39028,3.32000);
-\node[anchor=east] at (14.08000,3.18000){4,044};
-\node[anchor=east] at (9.87000,2.49000){Transfer};
-\fill[fire] (9.98000,2.35000) rectangle (12.41302,2.63000);
-\node[anchor=east] at (14.08000,2.49000){4,082};
-\node[anchor=east] at (9.87000,1.80000){Triangle};
-\fill[slate] (9.98000,1.66000) rectangle (12.60393,1.94000);
-\node[anchor=east] at (14.08000,1.80000){4,402};
-\node[anchor=east] at (9.87000,1.11000){Lorentzian};
-\fill[slate] (9.98000,0.97000) rectangle (12.96766,1.25000);
-\node[anchor=east] at (14.08000,1.11000){5,012};
-\node[anchor=east] at (9.87000,0.42000){Gaussian};
-\fill[slate] (9.98000,0.28000) rectangle (12.97280,0.56000);
-\node[anchor=east] at (14.08000,0.42000){5,021};
-\node[slate,align=left,anchor=west] at (7.92,-.56){Both selection rules chose interpolation.};
-\end{tikzpicture}
-\caption{\textbf{An additional measured profile left the selected prediction unchanged.}
-\textbf{a}, The two candidate curves use the same fitting positions.
-Black points show the recorded counts reserved for scoring.
-\textbf{b}, Scoring errors of the five nonconstant candidates.
-The constant gave a mean squared error of 30,392 counts$^2$.
-Each agent chose its predictor on separate selection positions.
-Data adapted from Kun and Faleo et al.\citep{kundata,faleodata}
-under CC BY 4.0.}
-\label{fig:transfer}
-\end{figure}
+We study a restricted part of discovery. A scientific claim is open to a specified family of challenges. A successor must be able to choose any one of them, possibly after collecting further evidence. We ask for the minimum number of bits that the predecessor must leave under a given rule for access to the evidence. The successor may compute without limit. Any impossibility result therefore applies even to an agent capable of perfect reasoning within the model.
 
-The transferred profile achieved a mean squared error of 4,081.71
-counts$^2$, below the Gaussian, Lorentzian and triangular fits.
-Interpolation achieved 4,043.57. Omitting one scoring position
-at a time reversed this ordering in four of eleven comparisons.
-The primary comparison was between the selected predictions.
-Both agents had chosen interpolation. The gain from providing
-the additional candidate was exactly zero on this scan.
-
-The reported total exceeded the sum of the 18 listed repetitions
-at every position. Repeating the analysis on their sum gave
-the same choice for both agents (Methods). This discrepancy
-remains unexplained. The comparison tests interpolation within
-one recorded scan. It cannot establish how often the source
-profile would help on another instrument.
-
-\section*{An eclipse forecast can change too little to matter}
-
-The optical example raises a practical question. If an agent does
-change its prediction, how much could that change help? We tested
-this question with a language model choosing forecasts for eclipsing
-binaries. We used a Kepler catalogue to set the orbital clock and
-earlier observations from the Transiting Exoplanet Survey Satellite
-(TESS) to estimate the times of both eclipses.\citep{kirkEB,tessLC}
-A published analysis of overlapping TESS observations provided an
-alternative estimate of their phase separation.\citep{prsaEB}
-
-Before retrieving the study light curves, we set a target reduction
-in mean timing loss of more than one minute per enrolled binary.
-We capped each absolute error at 30 minutes. Moving a forecast by
-one second can reduce that error by at most one second, whatever
-the observation. Averaging the capped forecast displacements with
-the scoring weights therefore gives an upper bound on improvement.
-
-Of 46 binaries in the primary group, 35 provided adequate timings
-at both stages. The published estimate supplied an additional
-forecast for 25 of them. The agent switched twice. Across all 46
-binaries, the mean loss could change by less than 0.352 seconds.
-Following the stopping rule, we left all 92 later light curves
-across both groups unopened. We therefore know neither the sign
-of the change nor which timing model was most accurate.
-
-Was the agent simply too reluctant to switch? In an exploratory
-analysis after both decisions were locked, we allowed any initial
-choice for each binary and any subsequent switch to the additional
-forecast. Even the resulting upper bound was only 0.88422 minutes
-per enrolled binary. Averaging over just the 25 offered the new
-option would raise the bound to 1.627 minutes. The exclusion
-depends on the population served and the options available
-(Supplementary Information).
-
-
-\section*{What a failed validation leaves unresolved}
-A new candidate can also change the prediction without leaving
-enough evidence to establish improvement. Agents can propose
-models and choose experiments to distinguish them.\citep{murphy,yuh,hasib}
-Selection itself can exaggerate apparent gains.\citep{gelman,zwet}
-Even with independent validation, a real improvement may remain
-hard to confirm. Work on safe policy selection asks how to
-choose a policy that can pass a subsequent test.\citep{hcpi,seldonian}
-We ask when every valid test of a given prediction must fall
-short of a particular test of another prediction. To separate
-these possibilities we turn to simulations in which the true
-signal is known to the evaluator.
-
-
-Consider a signal with mean $\mu$ at nine sites. The reference
-family $\mathcal C$ contains all multiples of twelve patterns
-that describe a peak at any one site, a constant, a slope or a
-quadratic. Each pattern defines a line. A greedy agent fits the
-best line, adds a second pattern and refits both coefficients
-using four independent panels of measurements. It freezes its
-prediction $v$ before eight further panels arrive.
-
-To reject the family the agent tests for a departure perpendicular
-to each line. To certify its proposal it must establish positive
-gain in squared error per site,
-\[
- D(v,\mu)=\frac{\inf_{\theta\in\mathcal C}\|\mu-\theta\|^2-
-                     \|\mu-v\|^2}{9}.
-\]
-Our initial test requires a one-sided 95\% lower confidence
-bound on $D$ to exceed zero, conditional on discovery.
-
-We simulated equal numbers of opposite impulse pairs, steps and
-sinusoidal waves in independent Gaussian noise. The greedy agent
-rejected the family in 98.10\% of attempts. Its predictions
-improved on the family in 94.86\%, yet the test certified only
-35.05\% (Fig.~\ref{fig:family}a). On waves, rejection reached
-98.77\% and certification just 1.62\%. Shrinking the discovery
-mean towards zero raised certification to 90.93\% with the
-same test (Fig.~\ref{fig:family}b).
-
-\begin{figure}[htbp]
+\begin{figure}[t]
 \centering
-\begingroup
-\definecolor{deepblue}{HTML}{174A78}
-\definecolor{warmred}{HTML}{BD4B18}
-\definecolor{ink}{HTML}{243444}
-\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\footnotesize,text=ink]
-\node[inner sep=0.8pt,anchor=west] at (0.00000,3.550) {\textbf{\large a}};
-\node[inner sep=0.8pt,anchor=west] at (0.46000,3.550) {\textbf{\small Two-term proposals}};
-\draw[black!18,line width=.35pt] (2.0,.35) -- (2.0,2.67);
-\node[inner sep=0.8pt,] at (2.00000,0.090) {0\%};
-\draw[black!18,line width=.35pt] (3.13,.35) -- (3.13,2.67);
-\node[inner sep=0.8pt,] at (3.13000,0.090) {25\%};
-\draw[black!18,line width=.35pt] (4.26,.35) -- (4.26,2.67);
-\node[inner sep=0.8pt,] at (4.26000,0.090) {50\%};
-\draw[black!18,line width=.35pt] (5.39,.35) -- (5.39,2.67);
-\node[inner sep=0.8pt,] at (5.39000,0.090) {75\%};
-\draw[black!18,line width=.35pt] (6.52,.35) -- (6.52,2.67);
-\node[inner sep=0.8pt,] at (6.52000,0.090) {100\%};
-\node[inner sep=0.8pt,anchor=west] at (7.65000,3.550) {\textbf{\large b}};
-\node[inner sep=0.8pt,anchor=west] at (8.11000,3.550) {\textbf{\small Certified improvement}};
-\draw[black!18,line width=.35pt] (9.65,.35) -- (9.65,2.67);
-\node[inner sep=0.8pt,] at (9.65000,0.090) {0\%};
-\draw[black!18,line width=.35pt] (10.780000000000001,.35) -- (10.780000000000001,2.67);
-\node[inner sep=0.8pt,] at (10.78000,0.090) {25\%};
-\draw[black!18,line width=.35pt] (11.91,.35) -- (11.91,2.67);
-\node[inner sep=0.8pt,] at (11.91000,0.090) {50\%};
-\draw[black!18,line width=.35pt] (13.04,.35) -- (13.04,2.67);
-\node[inner sep=0.8pt,] at (13.04000,0.090) {75\%};
-\draw[black!18,line width=.35pt] (14.17,.35) -- (14.17,2.67);
-\node[inner sep=0.8pt,] at (14.17000,0.090) {100\%};
-\node[inner sep=0.8pt,anchor=west] at (0.00000,2.990) {Equal mixture of three signals};
-\node[inner sep=0.8pt,anchor=east] at (1.91000,2.260) {Reject family};
-\fill[ink] (2,2.07) rectangle (6.434308,2.4499999999999997);
-\node[inner sep=0.8pt,anchor=west] at (6.47931,2.260) {98.1};
-\node[inner sep=0.8pt,anchor=east] at (1.91000,1.490) {Truly better};
-\fill[ink!63] (2,1.3) rectangle (6.287879,1.68);
-\node[inner sep=0.8pt,anchor=west] at (6.33288,1.490) {94.9};
-\node[inner sep=0.8pt,anchor=east] at (1.91000,0.720) {Certified};
-\fill[deepblue] (2,0.53) rectangle (3.584213,0.9099999999999999);
-\node[inner sep=0.8pt,anchor=west] at (3.62921,0.720) {35.0};
-\fill[deepblue] (7.800000,2.990) circle (.082);
-\node[inner sep=0.8pt,anchor=west] at (7.96000,2.990) {Two terms};
-\fill[warmred] (10.377000,2.917) rectangle (10.523000,3.063);
-\node[inner sep=0.8pt,anchor=west] at (10.61000,2.990) {Shrinkage};
-\node[inner sep=0.8pt,anchor=east] at (9.56000,2.260) {Two impulses};
-\draw[black!45,line width=1pt] (13.079126,2.26) -- (11.855195,2.26);
-\fill[deepblue] (13.079126,2.260) circle (.082);
-\node[inner sep=0.8pt,anchor=west,text=deepblue] at (13.19913,2.260) {75.9};
-\fill[warmred] (11.782195,2.187) rectangle (11.928195,2.333);
-\node[inner sep=0.8pt,anchor=east,text=warmred] at (11.73520,2.260) {48.8};
-\node[inner sep=0.8pt,anchor=east] at (9.56000,1.490) {Step};
-\draw[black!45,line width=1pt] (10.900486,1.49) -- (11.833019,1.49);
-\fill[deepblue] (10.900486,1.490) circle (.082);
-\node[inner sep=0.8pt,anchor=east,text=deepblue] at (10.78049,1.490) {27.7};
-\fill[warmred] (11.760019,1.417) rectangle (11.906019,1.563);
-\node[inner sep=0.8pt,anchor=west,text=warmred] at (11.95302,1.490) {48.3};
-\node[inner sep=0.8pt,anchor=east] at (9.56000,0.720) {Wave};
-\draw[black!45,line width=1pt] (9.723026,0.72) -- (13.760234,0.72);
-\fill[deepblue] (9.723026,0.720) circle (.082);
-\node[inner sep=0.8pt,anchor=west,text=deepblue,fill=white] at (9.84303,0.720) {1.6};
-\fill[warmred] (13.687234,0.647) rectangle (13.833234,0.793);
-\node[inner sep=0.8pt,anchor=west,text=warmred] at (13.88023,0.720) {90.9};
+\begin{tikzpicture}[plate]
+\paneltitle{0}{111}{a}{Scientific inquiry across successive AI agents}
+\pic at (11,95) {paperplot};
+\pic at (42,95) {investigator=cobalt/ice};
+\pic at (75,95) {message};
+\pic at (109,95) {investigator=sea/mint};
+\pic at (141,95) {inspect};
+\foreach \l/\r in {21/30,54/63,87/97,121/130}{\draw[flow] (\l,95)--(\r,95);}
+\node[lab] at (11,82.5) {Spectrum};
+\node[lab] at (42,82.5) {First agent};
+\node[lab,text=orchid] at (75,82.5) {Message $m_N$};
+\node[lab] at (109,82.5) {Next agent};
+\node[lab] at (141,82.5) {Peak test};
+\node[sub] at (42,77.9) {Encodes and exits};
+\node[sub] at (109,77.9) {Receives new data};
+\draw[flow,rounded corners=1.3mm,draw=cobalt] (11,79)--(11,70)--(39,70);
+\pic at (46,70) {archive};
+\node[anchor=west,text=cobalt] at (53.4,70) {Archived comparisons};
+\draw[flow,rounded corners=1.3mm,draw=cobalt,dashed] (86,70)--(109,70)--(109,74.8);
+\node[sub,anchor=west] at (112,70) {At most one bit};
+\draw[thread] (0,62.8)--(153,62.8);
+\paneltitle{0}{57.5}{b}{When the question determines which bit to read}
+\foreach \y/\when/\lhs/\rhs/\why/\lc/\rc/\lf/\rf in {
+ 48/Early read/Read one bit/Reveal question/One address for all questions/cobalt/ember/ice/peach,
+ 37.5/Late read/Reveal question/Read one bit/The question selects the address/ember/cobalt/peach/ice}{
+ \node[anchor=west,lab] at (1,\y) {\when};
+ \fill[\lf,rounded corners=.85mm] (23,\y-3.6) rectangle (52,\y+3.6);
+ \node[text=\lc] at (37.5,\y) {\lhs};
+ \draw[flow] (54,\y)--(60,\y);
+ \fill[\rf,rounded corners=.85mm] (62,\y-3.6) rectangle (91,\y+3.6);
+ \node[text=\rc] at (76.5,\y) {\rhs};
+ \draw[flow] (93,\y)--(99,\y);
+ \node[anchor=west] at (101,\y) {\why};}
+\draw[thread] (0,29.7)--(153,29.7);
+\paneltitle{0}{24.5}{c}{Updating the record without opening the archive}
+\foreach \x/\id in {10/N,68/N+1,126/N+2}{
+ \begin{scope}[shift={(\x,8.7)},scale=.72,transform shape]\pic {message};\end{scope}
+ \node[text=orchid] at (\x,.3) {$m_{\id}$};}
+\foreach \x/\id/\b in {39/N/1,97/N+1/2}{
+ \draw[flow] (\x-20,8.7)--(\x-7.1,8.7);
+ \draw[flow] (\x+7.1,8.7)--(\x+20,8.7);
+ \draw[fill=mint,draw=sea,line width=.65pt] (\x,8.7) circle (5.55);
+ \node[text=sea] at (\x,8.7) {$U_{\id}$};
+ \draw[flow,draw=sea] (\x,19.5)--(\x,15.2);
+ \node[anchor=west,text=sea,font=\artsmall] at (\x+2,18.4) {New bit $b_{\b}$};}
+\draw[flow] (135,8.7)--(145,8.7);
+\node at (150,8.7) {$\cdots$};
 \end{tikzpicture}
-\endgroup
-\par
-\begingroup
-\definecolor{deepblue}{HTML}{174A78}
-\definecolor{warmred}{HTML}{BD4B18}
-\definecolor{ink}{HTML}{243444}
-\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\footnotesize,text=ink]
-\path (0,0) rectangle (14.95,3.63);
-\node[inner sep=.7pt,anchor=west] at (0.00000,3.3100) {\textbf{\large c}};
-\node[inner sep=.7pt,anchor=west] at (0.46000,3.3100) {\textbf{\small Genuine certifications per attempt}};
-\node[inner sep=.7pt,anchor=west,text=deepblue] at (8.10000,3.3100) {\textbf{Greedy fitting}};
-\node[inner sep=.7pt,anchor=west,text=warmred] at (11.30000,3.3100) {\textbf{Shrinkage}};
-\draw[black!19,line width=.35pt] (2.00000,.36)--(2.00000,2.95);
-\node[inner sep=.7pt,] at (2.00000,0.0900) {0\%};
-\draw[black!19,line width=.35pt] (5.04250,.36)--(5.04250,2.95);
-\node[inner sep=.7pt,] at (5.04250,0.0900) {25\%};
-\draw[black!19,line width=.35pt] (8.08500,.36)--(8.08500,2.95);
-\node[inner sep=.7pt,] at (8.08500,0.0900) {50\%};
-\draw[black!19,line width=.35pt] (11.12750,.36)--(11.12750,2.95);
-\node[inner sep=.7pt,] at (11.12750,0.0900) {75\%};
-\draw[black!19,line width=.35pt] (14.17000,.36)--(14.17000,2.95);
-\node[inner sep=.7pt,] at (14.17000,0.0900) {100\%};
-\node[inner sep=.7pt,anchor=east] at (1.91000,2.5600) {Two impulses};
-\draw[deepblue,line width=1.45pt] (14.17000,2.3750)--(12.94398,2.3750);
-\draw[deepblue,line width=1.15pt] (12.94398,2.2780)--(12.94398,2.4720);
-\node[inner sep=.7pt,anchor=east,text=deepblue] at (12.86898,2.3750) {89.92};
-\draw[warmred,line width=1.45pt] (2.00000,2.7450)--(12.79668,2.7450);
-\draw[warmred,line width=1.15pt] (12.79668,2.6480)--(12.79668,2.8420);
-\node[inner sep=.7pt,anchor=west,text=warmred] at (12.87168,2.7450) {88.72};
-\node[inner sep=.7pt,anchor=east] at (1.91000,1.6600) {Step};
-\draw[deepblue,line width=1.45pt] (2.00000,1.8450)--(8.78698,1.8450);
-\draw[deepblue,line width=1.15pt] (8.78698,1.7480)--(8.78698,1.9420);
-\node[inner sep=.7pt,anchor=west,text=deepblue] at (8.86198,1.8450) {55.77};
-\draw[warmred,line width=1.45pt] (14.17000,1.4750)--(10.46852,1.4750);
-\draw[warmred,line width=1.15pt] (10.46852,1.3780)--(10.46852,1.5720);
-\node[inner sep=.7pt,anchor=east,text=warmred] at (10.39352,1.4750) {69.58};
-\node[inner sep=.7pt,anchor=east] at (1.91000,0.7600) {Wave};
-\draw[deepblue,line width=1.45pt] (2.00000,0.9450)--(5.81022,0.9450);
-\draw[deepblue,line width=1.15pt] (5.81022,0.8480)--(5.81022,1.0420);
-\node[inner sep=.7pt,anchor=west,text=deepblue] at (5.88522,0.9450) {31.31};
-\draw[warmred,line width=1.45pt] (14.17000,0.5750)--(13.85159,0.5750);
-\draw[warmred,line width=1.15pt] (13.85159,0.4780)--(13.85159,0.6720);
-\node[inner sep=.7pt,anchor=east,text=warmred] at (13.77659,0.5750) {97.38};
-\end{tikzpicture}
-\endgroup
-
-\caption{\textbf{Rejecting a family and certifying a replacement.}
-\textbf{a}, Three frequencies among the same 96,000 simulated attempts
-with greedy two-term regression. True improvement uses the known
-mean. Each bar uses all attempts as its denominator.
-\textbf{b}, Certification rates for greedy regression and positive-part
-shrinkage of the discovery mean on the same data. Each signal type
-contributed 1,000 attempts in each of 32 independent runs.
-\textbf{c}, Bounds on genuine certifications per attempt in
-64,000 new simulations per signal type. Segments extending from
-zero give upper bounds for any valid test. Segments extending to
-100\% give lower bounds for the projection test. Blue denotes
-greedy fitting and orange denotes shrinkage. The six one-sided
-limits have simultaneous 99\% confidence.}
-\label{fig:family}
+\caption{\textbf{The information available to a successor.}
+\textbf{a,} The first agent leaves a message before it knows the follow-up question. The successor can consult a separate archive under a fixed access rule (dashed path).
+\textbf{b,} After the message and any new data arrive, the order of the question and the read determines which evidence the successor can select.
+\textbf{c,} In a repeated handoff, the update $U_N$ receives only the current message and a new comparison. The figure depicts the theoretical protocol.}
+\label{fig:timing}
 \end{figure}
 
-\section*{A limit on what another test can recover}
-Suppose a reference prediction $\theta$ comes close to matching
-the proposed prediction $v$. With a true improvement, the
-distance from the mean $\mu$ to a tie with $\theta$ is
+Figure~\ref{fig:timing} shows the two operations available to the successor, answering and updating. First, the complete set of current answers admits a minimal extension that supports future observations. Second, the value of one bit of archive access can grow linearly with the length of the record if its address is chosen after the question arrives. Third, we can require every successor to produce the next message from its inherited message and the new observation alone. For three-pair windows we obtain the exact worst-case excess in the size of this message alphabet over the optimum for an isolated handoff.
+
+\section{A decision model for scientific records}
+\label{sec:model}
+
+Let $\Hist_N$ be a finite set of possible histories at public length $N$. Let $\Q_N$ be a public set of questions, each with a specified answer $f_q(h)$. The first agent sends $E_N(h)$ before learning $q$. Its successor sees only this message, the public information and any evidence permitted by the protocol. We require deterministic correctness for every history and question. An alphabet of $K$ used messages costs $\bits{K}$ bits. The cost excludes the public code, computation and storage of the archive. The public code is fixed independently of the realized history.
+
+\paragraph{Answering.}
+Without further information, define $F(h)=(f_q(h))_{q\in\Q_N}$. The exact number of messages is $|\{F(h):h\in\Hist_N\}|$. Indeed, merging two different answer vectors creates an error on a coordinate where they differ. Conversely, the sender can transmit the lexicographic rank of the vector. This elementary counting argument is the deterministic one-way communication bound \citep{roughgarden}.
+
+\paragraph{Continuing.}
+Suppose every finite word $u$ over a public observation alphabet is an admissible continuation, including the empty word. Write $hu$ for the extended record. Define
+\begin{equation}\label{eq:equivalence}
+ h\sim h' \quad\Longleftrightarrow\quad F(hu)=F(h'u)
+       \quad\text{for every finite }u .
+\end{equation}
+The equivalence classes give the minimum number of states for exact updating without archive access. Distinct classes are separated by some continuation and question. Conversely, $h\sim h'$ implies $hb\sim h'b$ for every next observation $b$, so appending $b$ defines a transition on classes. This is the future-equivalence construction of automata theory \citep{nerode}. Predictive representations of state also describe the past through answers to future tests \citep{littman}. Here the answers are deterministic and the old questions remain available.
+
+\paragraph{Reading evidence.}
+We retain the history in an unmodified binary archive. The message is a separate index that can be read in full. A probe returns the bit at one chosen archive address. This distinction between stored data and an auxiliary index is standard in systematic data structures \citep{gal}. The restriction to a single bit relates our setting to bit-probe models \citep{buhrman}. We vary the time at which its address is chosen. In both orders the message precedes the question. Charging for the archive, permitting a word-sized read or allowing the encoder to rearrange the data would give different problems.
+
+\section{A spectrum with invisible boundaries}
+
+Consider $N+1$ adjacent pairs of positive intensities in frequency order,
+\begin{equation}\label{eq:spectrum}
+ (s_1,2s_1),\ (s_2,2s_2),\ \ldots,\ (s_{N+1},2s_{N+1}),\qquad s_i>0 .
+\end{equation}
+Every high-frequency member contributes $2/3$ of its pair's total. Retaining only these normalized shares removes all information about the scale changes between pairs. We call a window single-peaked if it is weakly increasing up to some point and weakly decreasing thereafter, allowing a peak at either endpoint. Write
 \[
- d_\theta=\frac{\|\mu-\theta\|^2-\|\mu-v\|^2}
-                 {2\|v-\theta\|}.
+ d_i=\mathbf 1\{s_{i+1}<2s_i\},\qquad 1\le i\le N .
 \]
-At the nearest point on this bisector, $v$ cannot beat the
-whole family. Any test controlling false confirmation there
-must discriminate two Gaussian means separated by $d_\theta$.
-For $m$ independent validation panels with unit noise variance
-at each site, even a test told which two means to distinguish
-has power at most $\Phi(\sqrt m\,d_\theta-z_{0.95})$. Here
-$\Phi$ is the standard normal distribution function and
-$z_{0.95}$ its 95th percentile. A close tie with just one
-reference can therefore limit every test.
+The archive contains these $N$ comparisons. A public append supplies the next comparison, including the result of comparing across the boundary. Obtaining that bit from absolute intensities would require a measurement model of its own.
 
-For each improved greedy fit we used the projection of the true
-mean onto each reference line and took the smallest upper
-bound. For shrinkage we bounded the chance that the specified
-test would fail on any line. Both calculations count a proposal
-without true improvement as a failure. They use the simulated
-truth to evaluate the agent. The agent never observes it.
+A window of $r+1$ complete pairs has $r$ internal joins. Since every drop is followed by a strict rise inside the next pair, the indicator of failure of the single-peak test is
+\begin{equation}\label{eq:window}
+ F_i(d)=d_i\OR d_{i+1}\OR\cdots\OR d_{i+r-1},
+ \qquad 1\le i\le m=N-r+1 .
+\end{equation}
+Conversely, if there is no drop the whole window is nondecreasing. Every $d\in\bin^N$ is possible. Start at $s_1=1$ and set $s_{i+1}=s_i$ for $d_i=1$ and $s_{i+1}=2s_i$ otherwise. Thus a lower bound over binary words applies to the positive spectra in Eq.~\eqref{eq:spectrum}.
 
-Holding the original 32,000 wave histories fixed and repeating
-only validation, the expected rate of genuine certifications
-per attempt was at most 30.54\% for any valid test of the
-greedy fit and at least 78.88\% for the initial test of
-shrinkage. This advantage persisted when we required a larger
-improvement from shrinkage. In a post hoc analysis, the chance
-of confirming a reduction in squared error per site exceeding
-one quarter of the noise variance was at least 39.89\%
-for shrinkage, above the greedy ceiling for any positive gain
-(Supplementary Information).
-
-A fresh simulation repeated both discovery and validation.
-The bounds again separated on waves when testing for any
-positive gain. The limits overlapped for impulse pairs and steps.
-The wave result survived small perturbations with unknown
-noise scale, although the planned bounds overlapped for random
-frequencies (Supplementary Information).
-
-The ranking reversed on impulse pairs. A sharper test projected
-the validation mean onto each reference line and allowed for
-uncertainty in that projection. On 64,000 new pairs, its success
-rate for greedy fitting was at least 89.92\%. No valid test
-of shrinkage could exceed 88.72\%. On steps and waves the same
-projection test for shrinkage surpassed the upper limit for
-greedy fitting (Fig.~\ref{fig:family}c).
-
-A better test can still recover some missed improvements.
-For a fixed proposal, replacing the initial
-test with a distance test increased sensitivity on the original
-91,070 genuine greedy improvements from 36.94\% to 55.79\%.
-False certifications rose from 3 to 42 among the other 4,930.
-Both tests used the same observations.
-
-\section*{When the most accurate prediction is harder to confirm}
-Even an agent that knew the true signal could face a conflict
-between accuracy and the probability of confirmation. Consider a
-single reference line. Fix a target mean at distance $R>0$ from
-the line. Proposing the target itself gives the largest possible
-gain, $R^2$, but places a tie only $R/2$ away. The prediction
-halfway from the nearest reference to the target retains
-three quarters of the gain and increases the distance to
-$R/\sqrt{2}$. No prediction can increase it further (Methods).
-
-This difference can change what an experiment establishes.
-At $\sqrt m R=6$, a distance test of the halfway prediction
-misses at most 3.43\% of improvements at this target. Every
-test of the exact target with the same 5\% false confirmation
-limit misses at least 8.76\%. Both predictions are fixed
-before validation. This calculation gives the agent the
-target in advance. It isolates the cost of asking for
-confirmation of a particular prediction.
-
-
-An agent need not know the target exactly to face this choice.
-Suppose it knows only that the mean lies in the rectangle
-$|x|\le0.2$, $1\le y\le1.4$, with the horizontal axis as
-reference. The centre $(0,1.2)$ minimizes worst-case squared
-error. The point $(0,1)$ maximizes the smallest gain over the
-line. A third prediction, $(0,0.6)$, maximizes the smallest
-distance to a tie. It sacrifices gain throughout the rectangle
-relative to both alternatives.
-
-With 64 validation panels the distance test of this third
-prediction misses at most 1.58\% of improvements anywhere
-in the rectangle. At a lower corner, every valid test of
-the centre misses at least 8.37\%, and every valid test of
-$(0,1)$ misses at least 1.69\% (Methods). The rectangle
-specifies where the agent seeks high power. False confirmation
-remains controlled over the full null, including means outside
-the rectangle.
-
-
-Several equally close references can limit the benefit of
-changing the prediction. In 35 of the 36 possible placements
-of opposite impulses, two single-site references constrain
-the prediction from different directions. The optimal prediction
-retains 85.36\% of each signed amplitude. Relative to predicting
-the exact target, this increases the exponential rate at which
-misses disappear with more validation panels by 17.16\%, compared
-with 100\% for one line (Methods). At the two endpoints a linear
-trend fits better than either site and the same argument fails.
-These are calculations at specified signals, independent of
-how often an agent learns them.
-
-
-\section*{Screening predictions before validation}
-What if the agent must estimate the rectangle? We centred a
-95\% confidence square of half-width $r$ on the discovery
-mean $(X,Y)$. A prediction can improve throughout the square
-only when $|Y|>2r$. The distance optimizer is then $(X,Y/2)$.
-Consequently the square changes only when this agent abstains.
-
-In a Gaussian simulation we allocated 16, 32 or 48 of 64
-panels to discovery. Requiring improvement throughout the square
-cost 35.04, 13.37 and 2.78 percentage points of genuine
-confirmations respectively, relative to always testing the same
-prediction (131,072 attempts per allocation, simultaneous
-99\% intervals within 1.11 points of each estimate). In return,
-the probability of a false confirmation per attempt is at most
-0.25\%. A false proposal requires a coverage failure and, given
-the discovery data, passes validation with probability at most
-5\%. This argument does not bound the fraction of false claims
-among confirmations.
-
-
-The same 0.25\% limit can be met by testing every prediction
-at 0.25\%. Which strategy gives more genuine confirmations?
-With few discovery measurements a preliminary screen can reject
-useful predictions. With few validation measurements the stricter
-test can waste precise predictions. For any fixed signal off
-the reference line the ranking reverses as we increase one
-sample size while holding the other fixed (Methods).
-
-A separate simulation on continuous signals revealed this
-reversal and motivated the limiting argument. We held
-$(X,Y/2)$ and the total budget fixed. We replaced the square
-by a 95\% region shaped by the gain inequality. Screening then
-testing at 5\% lost 1.60 percentage points to testing every
-prediction at 0.25\% with 16 discovery panels. It gained 13.86
-and 23.48 points with 32 and 48 discovery panels respectively
-(simultaneous 99\% intervals within 0.78 points). The two
-strategies share an upper bound on errors per attempt. They
-need not make equally many errors.
-
-
-
-The reversal depended on the choice of comparator. Bounding
-the probability of issuing and confirming a wrong prediction
-jointly allowed a less conservative unscreened test at the
-same overall error limit. In a fresh repeat it gained 13.79,
-4.72 and 0.56 points over screening, respectively (simultaneous
-99\% intervals within 0.70 points). The last interval included
-zero. The unscreened test also produced more false confirmations
-at every allocation. At 32 and 48 discovery panels it used the
-same validation threshold as screening, so the only difference
-was the removal of abstentions before testing.
-
-
-\section*{Using signal shapes to choose a prediction}
-Without seeing class labels, an agent chose greedy fitting
-when opposite impulses fitted the discovery data better than
-any supplied step or wave. Otherwise it chose shrinkage.
-It then applied the distance test. Across 576,000 new attempts
-in the balanced mixture its success rate was at least 88.04\%.
-Even with the best valid test, always using shrinkage could
-achieve at most 87.59\% and always using greedy fitting at most
-59.68\% (simultaneous 99\% confidence).
-
-Fitting the same shapes directly beat selection by 8.51
-percentage points in a fresh sample. We then changed the signals
-to equal-sign impulses, rectangular pulses and waves of variable
-frequency. Direct fitting lost to selection by 54.28 points and
-selection lost to shrinkage by 12.36 points (192,000 attempts
-per mixture). On the changed impulses and pulses, no prediction
-in the supplied shapes could beat the better of a single site
-and a constant, even given the true signal.
-
-Seven additional lines are necessary and sufficient to allow
-improvement on every such pair and pulse outside the reference
-family. In 128,000 new attempts on these two classes, one
-such extension gave genuine certifications in only 10.41\%.
-Adding all 51 distinct signal lines outside the reference
-family gave 83.50\%. Both extensions used knowledge of the
-changed population (Supplementary Information).
-
-\section*{Can an agent estimate the best prediction before testing?}
-Replacing the target with the noisy discovery mean can be costly.
-We let an agent mix the direct shape fit and shrinkage in five
-proportions. It chose the prediction with the largest estimated
-distance to a tie. A second agent minimized prediction error by
-cross-validation. Both used the same distance test on independent
-observations.
-
-In 36,000 fresh attempts on the original mixture, maximizing
-estimated distance chose pure shrinkage 26,168 times and never
-chose the direct fit alone. It gave 32,145 genuine confirmations
-against 34,574 for cross-validation, a loss of 6.75 percentage
-points (simultaneous 99\% interval for the loss, 4.67 to 8.83).
-On the changed mixture the difference was inconclusive
-($+0.50$ points, $-1.58$ to $2.58$). In a separate four-shape
-experiment, weighting gains on held-out panels by estimated
-confirmation probabilities also failed to improve certified
-gain reliably over cross-validation (Supplementary Information).
-The distance calculated at a specified target can guide the
-design of an experiment. These comparisons give no general
-rule for choosing a prediction when the target is unknown.
-
-
-\section*{Which measurements can resolve a tie?}
-The distance bound assumes that the instrument can measure all
-directions. A more basic obstacle arises if two means have
-identical readings. An agent that observes only their common
-projection can collect arbitrarily many repeats without
-resolving the difference.
-
-For an unrestricted mean, consider fixed linear measurements
-with independent Gaussian errors. Let $S$ span the differences
-between a frozen proposal and each member of a closed reference
-family. The measurement directions must span a space containing
-$S$. Otherwise every beneficial mean has the same observation
-law as some non-improving mean, so power cannot exceed the
-false certification limit. Conversely, observing this span
-identifies the gain from the observation law.
-
-Randomizing the measurement can help if the error limit
-applies to the whole randomized experiment at each null mean.
-For each setting a different null mean may mimic the true
-signal. If the error limit must hold separately at every
-setting, a single reading from any such setting cannot give
-power above that limit.
-
-For a fixed beneficial mean, this problem reduces to counting.
-Suppose $N$ settings are available, $S$ has dimension $s\leq N$
-and at most $k<s$ readings are allowed. Every set of $s-1$
-settings leaves some non-improving mean indistinguishable.
-A uniformly drawn such set contains any particular $k$ settings
-with probability
-\[
- q=\binom{s-1}{k}\big/\binom{N}{k}.
-\]
-Averaging the error constraints therefore caps power at
-$\min(1,\alpha/q)$ for size $\alpha$, even with adaptive
-sampling. If every $s$ settings span $S$, a random subset chosen
-in advance attains this limit as noise vanishes. At 5\% size
-in nine dimensions, approaching unit power with one reading
-requires 160 available directions. Allowing two reduces this
-minimum from 160 to 34.
-
-Adaptive sensing can improve discrimination among hypotheses.\citep{nitinawarat}
-Here several signals can justify the same proposal. A single
-non-improving mean may mimic different targets on different
-measurement paths. These shared constraints determine the
-limiting mean power for fixed finite sets of targets and
-settings under a hard cap (Supplementary Information).
-
-Consider two equally likely signals in three dimensions
-(Fig.~\ref{fig:targets}). Predicting zero beats every signal of norm
-two exactly inside the unit ball. With seven specified settings,
-an exterior mean can mimic one pair of readings from each target.
-The two paths share a 5\% limit on false certification. Choosing
-both settings in advance caps mean power at 97.5\%. Adapting the
-second setting gives power above 99.99\% at both targets in this
-constructed low-noise example.
-
-Move one target along the shared measurement direction by zero,
-one or four noise standard deviations. The limiting advantages in
-mean power are 2.50, 1.32 and 0.057 percentage points, respectively.
-For any sufficiently small fixed nonzero shift
-the advantage vanishes as noise falls. In the unshifted example,
-increasing noise can raise false certification above 7.9\%.
-Narrowing the tolerance from five standard deviations to 3.5
-restores error control with power above 99.9\% (Supplementary Information).
-
-\begin{figure}[htbp]
+\begin{figure}[t]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\sffamily\footnotesize,inner sep=1.3pt}]
-\definecolor{ink}{HTML}{1D3444}
-\definecolor{colA}{HTML}{095597}
-\definecolor{colB}{HTML}{A7441B}
-\definecolor{zone}{HTML}{E6F1EF}
-\node[anchor=west,text=ink] at (0,5.86) {\textbf{\large a}\quad\textbf{\small Indistinguishable readings}};
-\node[anchor=west,text=ink] at (6.27,5.86) {\textbf{\large b}\quad\textbf{\small Choosing the second setting}};
-\begin{scope}[shift={(.89,.68)},x=3.84cm,y=3.84cm]
-\fill[zone] (0,0)--(1,0) arc[start angle=0,end angle=90,radius=3.84cm]--cycle;
-\draw[ink!55,line width=.65pt] (1,0) arc[start angle=0,end angle=90,radius=3.84cm];
-\draw[ink!70,->] (-.035,0)--(1.27,0) node[right] {$\mu_2$};
-\draw[ink!70,->] (0,-.035)--(0,1.277);
-\node[text=ink] at (-.125,1.18) {$\mu_3$};
-\draw[ink!70] (0,1)--(-.025,1) node[left] {1};
-\draw[ink!70] (1,0)--(1,-.025) node[below] {1};
-\node[below left] at (0,0) {0};
-\node[text=ink!80] at (.532,.55) {Improvement};
-\draw[colA,solid,line width=1pt] (0.3,0)--(1.05,0.125);
-\node[text=colA] at (0.66,-0.084) {0, 1};
-\draw[colB,densely dashed,line width=1pt] (0,0.3)--(1.05,0.125);
-\node[text=colB] at (0.64,0.273) {0, 6};
-\draw[colA,solid,line width=1pt] (0.3,0)--(0,1.2);
-\node[text=colA] at (0.235,0.845) {0, 4};
-\draw[colB,densely dashed,line width=1pt] (0,0.3)--(0,1.2);
-\node[text=colB] at (-0.09,0.665) {0, 3};
-\fill[colA] (0.3,0) circle (2.45pt);
-\node[anchor=north,outer sep=3pt,text=colA] at (0.3,0) {\textbf{A}};
-\fill[colB] (0,0.3) circle (2.45pt);
-\node[anchor=east,outer sep=3pt,text=colB] at (0,0.3) {\textbf{B}};
-\node[rectangle,fill=ink,inner sep=2.15pt] at (1.05,0.125) {};
-\node[anchor=west,outer sep=3pt,text=ink] at (1.05,0.125) {\textbf{C}};
-\node[rectangle,fill=ink,inner sep=2.15pt] at (0,1.2) {};
-\node[anchor=west,outer sep=3pt,text=ink] at (0,1.2) {\textbf{D}};
-\end{scope}
-\draw[ink!20] (6.15,.2)--(6.15,5.45);
-\node[text=ink] at (7.36,5.17) {First setting};
-\node[text=ink] at (10.08,5.17) {First reading};
-\node[text=ink] at (12.83,5.17) {Second setting};
-\node[text=ink] at (14.68,5.17) {Pair};
-\draw[ink!30] (6.5,4.91)--(15.17,4.91);
-\node[draw=ink,circle,minimum size=.55cm,text=ink] at (7.36,4.02) {\textbf{1}};
-\draw[->,solid,colA,line width=.9pt] (7.68,4.02)--(8.37,4.425)--(12.39,4.425);
-\node[fill=white,text=colA,inner xsep=4pt] at (10.08,4.425) {Matches \textbf{A}};
-\node[draw=colA,circle,minimum size=.53cm,text=colA] at (12.83,4.425) {\textbf{3}};
-\node[text=colA] at (14.68,4.425) {1, 3};
-\draw[->,densely dashed,colB,line width=.9pt] (7.68,4.02)--(8.37,3.6149999999999993)--(12.39,3.6149999999999993);
-\node[fill=white,text=colB,inner xsep=4pt] at (10.08,3.6149999999999993) {Matches \textbf{B}};
-\node[draw=colB,circle,minimum size=.53cm,text=colB] at (12.83,3.6149999999999993) {\textbf{0}};
-\node[text=colB] at (14.68,3.6149999999999993) {0, 1};
-\node[draw=ink,circle,minimum size=.55cm,text=ink] at (7.36,2.25) {\textbf{3}};
-\draw[->,solid,colA,line width=.9pt] (7.68,2.25)--(8.37,2.6550000000000002)--(12.39,2.6550000000000002);
-\node[fill=white,text=colA,inner xsep=4pt] at (10.08,2.6550000000000002) {Matches \textbf{A}};
-\node[draw=colA,circle,minimum size=.53cm,text=colA] at (12.83,2.6550000000000002) {\textbf{0}};
-\node[text=colA] at (14.68,2.6550000000000002) {0, 3};
-\draw[->,densely dashed,colB,line width=.9pt] (7.68,2.25)--(8.37,1.845)--(12.39,1.845);
-\node[fill=white,text=colB,inner xsep=4pt] at (10.08,1.845) {Matches \textbf{B}};
-\node[draw=colB,circle,minimum size=.53cm,text=colB] at (12.83,1.845) {\textbf{1}};
-\node[text=colB] at (14.68,1.845) {1, 3};
-\draw[ink!30] (6.5,1.40)--(15.17,1.40);
-\node[anchor=west,text=ink] at (6.57,.95) {Pair omitted at target \textcolor{colA}{\textbf{A}}};
-\node[text=colA] at (14.68,.95) {\textbf{0, 1}};
-\node[anchor=west,text=ink] at (6.57,.45) {Pair omitted at target \textcolor{colB}{\textbf{B}}};
-\node[text=colB] at (14.68,.45) {\textbf{0, 3}};
+\begin{tikzpicture}[plate]
+\paneltitle{0}{99}{a}{Two histories give the same initial verdict}
+\foreach \pos/\nam/\v/\h/\result/\out/\cc/\fc in {
+ 0/A/2/4/Pass/0/sea/mint,79/B/1/2/Fail/1/ember/peach}{
+ \begin{scope}[shift={(\pos,0)}]
+ \node[lab,anchor=west] at (5,91.5) {Record \nam};
+ \node[sub,anchor=east] at (69.5,91.5) {Old window fails};
+ \draw[muted,line width=.55pt] (10,86)--(10,87.4)--(55,87.4)--(55,86);
+ \fill[mint!70] (55.5,57) rectangle (70,85.5);
+ \draw[dashed,muted,line width=.45pt] (55.5,57)--(55.5,85.5);
+ \foreach \tick in {0,2,4,6,8}{
+  \draw[thread,draw=hair!75] (10,57+3.25*\tick)--(70,57+3.25*\tick);
+  \node[sub,anchor=east] at (8.6,57+3.25*\tick) {\tick};}
+ \node[rotate=90,sub] at (1.7,70.5) {Intensity};
+ \foreach \x/\value/\col in {14/1/cobalt,21/2/cobalt,29/1/cobalt,36/2/cobalt,
+  44/\v/cobalt,51/\h/cobalt,59/\h/sea,66/{2*\h}/sea}{
+  \draw[line width=1.7pt,\col] (\x,57)--(\x,57+3.25*\value);
+  \fill[\col] (\x,57+3.25*\value) circle (.91);}
+ \draw[fg,line width=.5pt] (10,57)--(70,57);
+ \foreach \x/\nn in {17.5/1,32.5/2,47.5/3}{
+  \node[sub] at (\x,53.5) {Pair \nn};}
+ \node[marker=sea] at (62.5,53.5) {New};
+ \draw[\cc,line width=.72pt] (25,50.6)--(25,49.1)--(70,49.1)--(70,50.6);
+ \node[text=\cc,lab] at (47.5,45.3) {New window\quad \result\ \ $(F_2=\out)$};
+ \draw[ember,line width=.7pt,-{Stealth[length=1.7mm]}] (22.3,63.1)--(27.65,60.7);
+ \ifnum\v=1
+  \draw[ember,line width=.7pt,-{Stealth[length=1.7mm]}] (37.3,63.1)--(42.65,60.7);
+  \node[marker=ember,fill=white,inner sep=.8pt] at (40,70.9) {Drop};
+ \else
+  \draw[muted,densely dashed] (37.1,63.5)--(42.9,63.5);
+  \node[sub,fill=white,inner sep=.8pt] at (40,70.9) {Level};
+ \fi
+ \draw[sea,densely dashed] (52.1,57+3.25*\h)--(57.9,57+3.25*\h);
+ \end{scope}}
+\draw[thread] (0,39.8)--(153,39.8);
+\paneltitle{0}{34.5}{b}{The old verdict hides the terminal comparison}
+\node[lab] at (14,27.4) {Old joins};
+\node[lab] at (52,27.4) {Current test};
+\draw[thread] (73,1.8)--(73,29.4);
+\node[lab] at (94,27.4) {If the last join is kept};
+\node[lab] at (137,27.4) {After $b=0$};
+\foreach \y/\id/\last/\answer/\col/\bg in {18/A/0/Pass/sea/mint,6/B/1/Fail/ember/peach}{
+ \node[lab,anchor=west] at (2,\y) {\id};
+ \node[font=\artfont] at (12.2,\y) {1};
+ \fill[\bg,rounded corners=.45mm] (16,\y-3) rectangle (22,\y+3);
+ \node[lab,text=\col] at (19,\y) {\last};
+ \draw[flow] (24,\y) ..controls (31,\y) and (33,12).. (40,12);
+ \node[lab,anchor=west] at (78,\y) {\id};
+ \fill[\bg,rounded corners=.7mm] (85,\y-3.45) rectangle (103,\y+3.45);
+ \node[text=\col] at (94,\y) {$d_2=\last$};
+ \draw[flow,draw=\col] (106,\y)--(124,\y);
+ \node[font=\artsmall,text=\col] at (115,\y+2.8) {$\last\vee 0$};
+ \fill[\bg,rounded corners=1mm] (126,\y-3.5) rectangle (148,\y+3.5);
+ \node[text=\col,lab] at (137,\y) {\answer};}
+\fill[ice,rounded corners=1mm] (41.8,7.5) rectangle (62.2,16.5);
+\node[lab] at (52,12) {Fail};
+\node[font=\artsmall] at (52,4.8) {$F_1=1$};
 \end{tikzpicture}
-
-\caption{\textbf{How a second measurement resolves conflicting evidence.}
-\textbf{a}, Section through $\mu_1=0$. The shaded region contains
-means for which the proposal improves prediction. Each segment
-joins means with identical expected readings at the two numbered
-settings. For example, the exterior point C matches A at settings
-0 and 1 and B at 0 and 6. Point D creates a second conflict.
-\textbf{b}, The agent draws one of 20 equally likely branches.
-Eighteen use the same pairs for both targets. In the two branches
-shown, the first reading determines the second setting. Solid
-blue and dashed orange paths match A and B, respectively.
-Omitting one pair at each target breaks both conflicts. Certification
-requires both readings to match the same target within 0.00035
-at noise standard deviation 0.00007, followed by a randomized
-acceptance step to control error.}
-\label{fig:targets}
+\caption{\textbf{A clear join reveals a distinction lost at transfer.}
+\textbf{a,} The initial six-point windows in both records fail the three-pair peak test. Arrows mark drops. The fourth pair (shaded) begins at the previous height, so both records receive the same new comparison $b=0$. The lower brackets mark the new windows.
+\textbf{b,} The old verdict merges the two histories. Retaining $d_2$ separates them because $F_2=d_2\vee b$. Only the comparison is supplied to the successor.}
+\label{fig:collision}
 \end{figure}
 
-\section*{When the agent must change its predictions}
-A certificate of a small gain counts as a success. To measure
-its value, we now credit the true gain $D$ when the agent
-certifies and zero otherwise. A false certificate can incur
-a loss. All gains below are per site per attempt.
+The choice of question already determines three different costs. The existence of a compatible single-peaked spectrum costs zero bits because the all-zero word is a witness. The actual full-spectrum verdict costs one bit because either answer is possible. If any two adjacent pairs may be inspected, every $d_i$ can be requested, giving the deterministic \textsc{Index} problem and a cost of $N$ bits. The same cost suffices for all widths together. We now fix $r$ with $1\le r\le N$.
 
-On waves, shrinkage with noisy validation outperformed even
-a competitor given the truth and free acceptance of its best
-two-term fit (simultaneous 99\% lower bound on expected
-advantage 0.1449). The bounds were inconclusive for impulses and steps.
-In 64,000 fresh wave trials shrinkage earned 1.370 (simultaneous
-99\% interval 1.354 to 1.384). Given the truth, the maximum
-mean gains with four and five terms were 1.31019 and 1.56035
-(integration error below 0.001). Supplying sine and cosine at
-the generating frequency let a two-term fit earn 1.560
-(1.544 to 1.574) with the same noisy data.
+\section{The smallest record that can be extended}
 
-\section*{A fixed output space for measured spectra}
-We next asked how much a common output space can restrict the
-reconstruction of recorded signals. We masked alternate spectral
-channels in two sequences of interferograms from
-FERMI.\citep{fermiStudy,fermiData} An agent selected a predictor
-on calibration rows and reconstructed the missing channels of
-each test row from the visible channels of that same row.
-A competitor could inspect every test target and choose the best
-seven-dimensional affine space for the entire test block.
+Write $\mathcal F_{N,r}$ for the attainable words $F=F_1\cdots F_m$ and $M_{N,r}$ for their number. Define the terminal state
+\[
+ q(d)=\min\{r-1,\ \text{number of consecutive zeros at the end of }d\}.
+\]
+The count is zero when the last join drops. Let $\sig_{N,r}$ be the attainable pairs $(F,q)$ and $A_{N,r}=|\sig_{N,r}|$.
 
-Ridge regression won both calibration comparisons. On the
-extreme-ultraviolet scan its test error was 7.9\% below the
-minimum for the restricted competitor. On the static ultraviolet
-sequence it was 53.9\% below. The smallest affine dimensions at
-which the competitor could match these errors were eight and
-nine, respectively.
+\begin{theorem}[Current and future questions]\label{th:state}
+A binary word of length $m$ belongs to $\mathcal F_{N,r}$ exactly when every run of ones bounded on both sides by zeros has length at least $r$. The pair $(F,q)$ represents precisely the equivalence classes in Eq.~\eqref{eq:equivalence}. In particular,
+\begin{equation}\label{eq:classes}
+ A_{N,r}=\sum_{F\in\mathcal F_{N,r}} w(F),\qquad
+ w(F)=
+ \begin{cases}
+ 1 & \text{if $F$ ends in zero},\\
+ r & \text{if $F$ is all ones},\\
+ \min\{r,\ell\} & \text{otherwise, with $\ell$ terminal ones}.
+ \end{cases}
+\end{equation}
+\end{theorem}
 
-Could a learner use those dimensions as effectively? In a post hoc
-comparison, we trained reduced-rank ridge regression\citep{rrridge}
-on the earlier spectra and selected the penalty separately at
-each dimension by calibration. At eight and nine dimensions its
-errors were 28.0 and 3.34 times the respective unrestricted
-ridge errors. The first dimensions to match or improve on those
-errors were 37 and 44. These crossings use the test scores.
-Choosing the smallest dimension that matched unrestricted ridge
-on calibration rows instead gave 38 and 37. On the test rows,
-these choices reduced error by 3.95\% on the scan and increased
-it by 0.49\% on the static sequence.
+\begin{proof}
+A drop at $j$ marks precisely the window starts in $[j-r+1,j]\cap[1,m]$. An internal run must contain at least one entire such interval. Conversely, take every drop whose interval lies inside the prescribed one-set. Each position in an internal run of length at least $r$ belongs to a length-$r$ subinterval of that run. In a run touching an endpoint we may also use truncated intervals. Thus the union is exactly the prescribed set.
 
-When the competitor could choose a separate
-space for each consecutive third, ridge regression beat seven
-dimensions in only one of the six thirds. Even when we randomly
-assigned the same rows to three groups of these sizes, ridge
-regression won on pooled error in just 98 of 2,048 partitions
-of the scan and none of the static sequence. Withholding the two
-neighbouring channels of each target also removed the advantage
-on the scan. These results concern interpolation of stored
-intensities, including their noise. They do not count physical
-modes or establish prediction of future spectra.
+For an appended comparison $b$ the old answers persist. The new answer is zero precisely when $q=r-1$ and $b=0$. The new terminal state is zero for $b=1$ and $\min\{q+1,r-1\}$ for $b=0$. This proves sufficiency. Different old words are immediately distinguishable. If $q<q'$, append $r-q'$ zeros. The last new window then passes for $q'$ and fails for $q$. At most $r-1$ appended zeros suffice to distinguish all the states.
 
-\section*{What changed between selection and evaluation?}
-A validation rule may appear to improve prediction simply
-because it declines most proposals. In archived photon counts
-from an eight-bin detector,\citep{schData} an agent proposed
-134 corrections in 2,496 groups. It issued six after a second
-block of observations. Only two of the six beat the unchanged
-baseline on the scoring block. Discarding the other 128 changes
-accounted for 95.2\% of the reduction in standardized squared
-error relative to issuing all 134 proposals. Dropping the
-quietest setting reversed the small gain over retaining the
-baseline. The archive does not establish persistence across
-instrument resets.
+If the last window passes, its $r$ zero joins force $q=r-1$. If every window fails, taking all ones followed by $q$ zeros realizes every $0\le q<r$. Otherwise, after the last passing window the first new join must drop. It lies at $N-\ell+1$. Hence $q\le\ell-1$. Starting with any realization through the last passing window, set the remaining joins to ones followed by $q$ zeros. All $\ell$ final windows fail whenever $0\le q\le\min\{r-1,\ell-1\}$. This gives Eq.~\eqref{eq:classes}.
+\end{proof}
 
-An experimental workflow can also change the fitted predictor between
-selection and evaluation. We first examined two long voltage scans from
-a single-photon interference experiment.\citep{kunoptics,kundata} A
-controller could retain a stationary fringe model, add a background
-trend or fit a quadratic phase. It retained the initial model on the
-development scan. On the evaluation scan, quadratic phase reduced
-calibration deviance from 16.35 to 3.57. After both models were refitted
-on the expanded training set, the quadratic model lost on the final
-block (Fig.~\ref{fig:optics}). Omitting each consecutive third of that
-block in turn preserved the ranking.
+Figure~\ref{fig:collision} shows the shortest collision for $r=2$. A static record can preserve every current verdict and discard precisely the distinction revealed by an append. The extra information has a concrete meaning here. It measures the length of the clear suffix that can still enter a future window.
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=0.49cm,y=0.69cm,font=\small]
-\node at (-5.6,4.12) {Mean deviance (lower is better)};
-\node at (-18,3.65) {Fit};\node at (-14.5,3.65) {Score};
-\draw[black!18] (-12,0.55) -- (-12,3.35);
-\node at (-12,0.2) {0};
-\draw[black!18] (-7,0.55) -- (-7,3.35);
-\node at (-7,0.2) {5};
-\draw[black!18] (-2,0.55) -- (-2,3.35);
-\node at (-2,0.2) {10};
-\draw[black!18] (3,0.55) -- (3,3.35);
-\node at (3,0.2) {15};
-\draw[black!18] (8,0.55) -- (8,3.35);
-\node at (8,0.2) {20};
-\node at (-18,3) {1--60};\node at (-14.5,3) {61--80};
-\draw[black!55] (4.34520,3) -- (-8.42518,3);
-\node[blue!65!black] at (4.34520,3) {\large $ \bullet$};
-\node[font=\footnotesize,blue!65!black] at (4.34520,3.34) {16.35};
-\node[red!65!black] at (-8.42518,3) {\large $ \blacktriangle$};
-\node[font=\footnotesize,red!65!black] at (-8.42518,3.34) {3.57};
-\node at (-18,2) {1--60};\node at (-14.5,2) {81--101};
-\draw[black!55] (2.46451,2) -- (-10.39306,2);
-\node[blue!65!black] at (2.46451,2) {\large $ \bullet$};
-\node[font=\footnotesize,blue!65!black] at (2.46451,2.34) {14.46};
-\node[red!65!black] at (-10.39306,2) {\large $ \blacktriangle$};
-\node[font=\footnotesize,red!65!black] at (-10.39306,2.34) {1.61};
-\node at (-18,1) {1--80};\node at (-14.5,1) {81--101};
-\draw[black!55] (-10.90463,1) -- (-7.78222,1);
-\node[blue!65!black] at (-10.90463,1) {\large $ \bullet$};
-\node[font=\footnotesize,blue!65!black] at (-10.90463,1.34) {1.10};
-\node[red!65!black] at (-7.78222,1) {\large $ \blacktriangle$};
-\node[font=\footnotesize,red!65!black] at (-7.78222,1.34) {4.22};
-\node at (-8,-0.65) {\textcolor{blue!65!black}{$\bullet$ Stationary phase rate}\qquad\textcolor{red!65!black}{$\blacktriangle$ Quadratic phase}};
+\paragraph{Counting and encoding.}
+To count $M_{N,r}$, start in state $r$ of an automaton with states $0,\ldots,r$. A one sends $j$ to $\min\{j+1,r\}$. A zero is legal only from $0$ or $r$ and sends either to $0$. All final states are accepted. Starting at $r$ permits a short initial run. Weighting the final state $0$ by one and state $j>0$ by $j$ gives $A_{N,r}$. Counts of completions from each state give a direct ranking code. At a one, skip the entire block of legal completions beginning with zero, then proceed to the next symbol. Within the last block use the rank of $q$ among its allowed values. Decoding reverses these comparisons.
+
+For $r=2$, let $a,b,c$ count failure words ending in zero, ending in $01$, and all remaining words. The respective sets of terminal drops are $\{0\},\{1\},\{0,1\}$. Starting at $N=2$,
+\begin{equation}\label{eq:counts}
+ (a,b,c)=(1,0,1),\qquad (a,b,c)\longmapsto(a+c,a,b+c),
+ \qquad M=a+b+c,\quad A=a+b+2c .
+\end{equation}
+Here and below we suppress $N,r$ when unambiguous. There are $114$ current words and $151$ continuation states for nine joins. Requiring continued use increases the cost from seven to eight bits.
+
+\section{When a single observation is worth more than one bit}
+\label{sec:access}
+
+The sender now has the full history at the moment of transfer. A public continuation $u$ may follow. The receiver answers one question on $du$. It may inspect one coordinate of the original $d$, either before or after learning the window start. The cost of preparing the next handoff is treated separately in Section~\ref{sec:persistent}.
+
+\begin{theorem}[One early probe]\label{th:early}
+For every $N\ge r\ge1$, the minimum alphabet for one handoff with one early probe and arbitrary public continuations is
+\[
+ K^{\rm early}_{N,r}=\ceil{A_{N,r}/2}.
+\]
+The address can be chosen from the message alone. The fixed-length saving relative to transmitting the full continuation state is exactly one bit.
+\end{theorem}
+
+\begin{proof}
+Fix the public continuation to $r-1$ zeros. The old and new answers together distinguish all $A_{N,r}$ states by Theorem~\ref{th:state}. For each message there are at most two read outcomes before the question is known. Hence each message can meet at most two states, even if the encoder splits a state among several messages.
+
+For achievability, group the states by their first $m-1$ answers. Within a group any two distinct states force opposite values at some common archive address. Indeed, for $q<q'$ the join at $N-q$ drops in the first state and is clear in the second. With equal $q$, different last answers require $q=r-1$, and join $N-r+1$ decides the answer. Each pair can therefore share one message whose public decoding rule specifies that address.
+
+For $r\ge2$ every group has exactly one state with $q=0$ and at least one with $q>0$. To see this, take a realization of the answer prefix and append either a drop or a clear join. Pair off every even group internally. In successive odd groups leave out alternately a state with $q=0$ and a state with $q>0$, pairing the others internally. Each two successive leftovers can share a message by reading $d_N$. At most one singleton remains. For $r=1$ the two possible last answers in each group pair directly. Finally $A_{N,r}\ge2$, so rounding the logarithm of the alphabet size saves exactly one bit.
+\end{proof}
+
+\subsection{After the question is known}
+
+Specialize to $r=2$ and write $L_N$ for the minimum number of transmitted bits with one late probe. It suffices to solve the old questions. A new window crossing the boundary uses only $d_N$ and the first public bit, and all later windows use only public bits. Conversely the receiver must handle the old questions when the continuation is empty.
+
+For any fixed message and question, a one-bit decision is a constant, an archive bit, or its complement. A \emph{policy} selects one member of
+\[
+ \mathcal P_N=\{0,1,d_1,\ldots,d_N,1-d_1,\ldots,1-d_N\}
+\]
+for each of the $N-1$ questions. Write $C(P)$ for the histories on which policy $P$ is correct at every start. The number of messages required is exactly the minimum number of sets $C(P)$ covering $\bin^N$. Every decoder supplies such a cover. Given a cover, the encoder sends the first policy that works. This characterization allows two histories with the same answers to be sent to different policies.
+
+\begin{theorem}[One late probe]\label{th:late}
+For the three-pair test with arbitrary old addresses,
+\begin{align}
+ L_9&=4,\qquad 217\le L_{601}\le239,\label{eq:finite}\\
+ \frac12\log_2\!\left(\frac{3+\sqrt{13}}4\right)
+ &\le \lim_{N\to\infty}\frac{L_N}{N}
+ \le \frac{\log_2(8.47705)}8 < 0.38545 .\label{eq:rates}
+\end{align}
+The upper bounds use only endpoints of the requested window. The lower bounds allow complemented reads anywhere in the archive.
+\end{theorem}
+
+\begin{proof}
+A simple scheme transmits every even-indexed comparison. Each requested adjacent OR then needs only the other comparison. For $N=9$ this costs four bits. Appendix~\ref{app:nine} gives a weighted set of histories on which any eight policies together have insufficient coverage.
+
+To see that the rate exists, split $s+t$ questions after question $s$. The two subrecords share one comparison. Send both indices and use the one probe only in the requested subrecord. Thus $J_s=L_{s+1}$ satisfies $J_{s+t}\le J_s+J_t$. For fixed $s$, division into blocks of $s$ questions and a bounded remainder gives $\limsup_t J_t/t\le J_s/s$. Taking the infimum over $s$ proves convergence to $\inf_s J_s/s$, also the limit of $L_N/N$.
+
+For general $N$, assign nonnegative weights to histories. If the total weight is $Z$ and every policy covers weight at most $B$, then at least $Z/B$ messages are necessary. Appendix~\ref{app:lower} constructs weights on $t=\lfloor N/2\rfloor$ adjacent pairs of comparisons for which $Z_0=1$, $Z_1=3$, $Z_{t+1}=3Z_t+Z_{t-1}$ and $B=2^t$. In particular $\bits{(Z_{300}/2^{300})}=217$. The larger characteristic root is $(3+\sqrt{13})/2$, giving the lower rate.
+
+In the other direction, a fractional cover puts weights on policies so that each history is covered with weight at least one. Appendix~\ref{app:upper} verifies a cover by composing rules on eight questions at a time and gives an integer rounding argument. The total fractional weight for 601 joins is about $2^{231.31}$. Fewer than $2^{239}$ policies suffice after rounding. The same construction bounds the rate in Eq.~\eqref{eq:rates}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[plate]
+\paneltitle{0}{102}{a}{Message length depends on when the archive is read}
+\node[lab] at (67,94.2) {9 joins};
+\node[lab] at (121,94.2) {601 joins};
+\foreach \x/\tick in {48/0,57/2,66/4,75/6,84/8,96/0,105/100,114/200,123/300,132/400,141/500}{
+ \draw[thread,draw=hair!65] (\x,61)--(\x,90.5);
+ \node[sub] at (\x,57.9) {\tick};}
+\foreach \y/\name/\v/\w/\col in {
+ 87.5/Current tests only/7/488/muted,
+ 80.5/All tests without a read/8/488/fg,
+ 73.5/One early read/7/487/cobalt,
+ 66.5/One late read/4/217/sea}{
+ \node[anchor=west] at (1,\y) {\name};
+ \fill[\col] (48,\y-1.75) rectangle (48+4.5*\v,\y+1.75);
+ \node[marker=\col,anchor=west] at (49.6+4.5*\v,\y) {\v};
+ \ifnum\w>300
+  \fill[\col] (96,\y-1.75) rectangle (96+.09*\w,\y+1.75);
+  \node[marker=\col,anchor=west] at (97.6+.09*\w,\y) {\w};
+ \fi}
+\draw[sea,line width=.56pt] (117.51,64.0)--(117.51,62.1)--(139.92,62.1)--(139.92,64.0);
+\node[marker=sea,fill=white,inner sep=.7pt] at (128.715,62.1) {$\geq 249$ bits saved};
+\draw[sea,line width=1.4pt] (115.53,66.5)--(117.51,66.5);
+\foreach \x in {115.53,117.51}{\draw[sea,line width=.74pt] (\x,64.5)--(\x,68.5);}
+\node[marker=sea,anchor=west] at (119.3,66.5) {217--239};
+\foreach \x in {48,96}{\draw[fg,line width=.52pt] (\x,61)--(\x,90.5);}
+\node[sub] at (66,53.4) {Message length (bits)};
+\node[sub] at (118.5,53.4) {Message length (bits)};
+\draw[thread] (0,48.5)--(153,48.5);
+\paneltitle{0}{43.4}{b}{Extra message values for repeated transfer}
+\paneltitle{88.5}{43.4}{c}{When two more values cost a bit}
+\foreach \y/\v in {11/0,21/1,31/2}{
+ \draw[thread] (9,\y)--(82.7,\y);
+ \node[sub,anchor=east] at (7.1,\y) {\v};}
+\draw[fg,line width=.52pt] (9,34)--(9,11)--(82.7,11);
+\node[rotate=90] at (1.6,22.6) {$K_N-H_N$};
+\foreach \n/\ex in {2/1,3/1,4/1,5/2,6/2,7/1,8/2,9/2,10/2,11/2,12/2,13/2,14/1}{
+ \pgfmathsetmacro{\mx}{12.5+5.55*(\n-2)}
+ \draw[orchid!65,line width=.9pt] (\mx,11.2)--(\mx,11+10*\ex);
+ \fill[orchid] (\mx,11+10*\ex) circle (.96);
+ \node[sub] at (\mx,7.5) {\n};}
+\node[sub] at (46,2.6) {Archived joins, $N$};
+\draw[orchid,line width=.55pt] (38.9,34.9)--(38.9,36.4)--(80.2,36.4)--(80.2,34.9);
+\node[marker=orchid] at (59.5,38.95) {Repeating schedule};
+\foreach \x/\lab in {99/Joins,120/Values,143/Bits}{
+ \node[font=\artsmall\bfseries] at (\x,34.8) {\lab};}
+\draw[thread] (91,31.4)--(153,31.4);
+\foreach \y/\n/\l/\r/\b/\c/\col/\bg in {25.5/5/8/10/3/4/ember/peach,14.8/6/14/16/4/4/sea/mint}{
+ \node at (99,\y) {\n};
+ \node at (120,\y) {$\l\,\to\,\r$};
+ \fill[\bg,rounded corners=.7mm] (134,\y-3.4) rectangle (152,\y+3.4);
+ \node[text=\col] at (143,\y) {$\b\,\to\,\c$};}
+\draw[thread] (91,9.1)--(153,9.1);
+\node[sub,align=center] at (122,3.2) {Single handoff $\rightarrow$ repeated transfer};
 \end{tikzpicture}
-
-\caption{\textbf{Refitting reversed the ranking on the same optical observations.}
-The first and last rows show the planned comparison. The middle row
-applies the original fits to the final block in a post hoc diagnostic.
-Each point averages predictive deviance over 16 detector pairs and the
-indicated settings of one scan. Data reanalysed from Kun\citep{kundata}
-under CC BY 4.0.}
-\label{fig:optics}
+\caption{\textbf{Evidence access and continued updating have different costs.}
+\textbf{a,} Minimum transmitted bits for three-pair tests. Only the first row excludes extensions. Bars give exact values. The capped interval marks the proven lower and upper bounds for a late read at 601 joins. The saving is measured against no read at the same length.
+\textbf{b,} Extra message values used by the updating construction relative to the single-handoff optimum $H_N$ with an early read. The seven-step schedule starts at $N=7$.
+\textbf{c,} Eight messages fit in three bits, whereas ten require four. Fourteen and sixteen both fit in four bits.}
+\label{fig:costs}
 \end{figure}
 
-Applying the original fits to the final settings preserved
-their ranking. This post hoc comparison isolates the effect of
-refitting. It cannot identify a physical cause. In all four scans,
-voltage and column index change together, so quadratic phase in
-either variable gives identical predictions. With unknown linear
-effects, separating the curvatures requires moving at least three
-settings. We studied alternative orders analytically. No reordered
-scan was acquired (Supplementary Information).
+\paragraph{The size of the timing effect.}
+Let $\lambda>1$ solve $\lambda(\lambda-1)^2=1$. Under Eq.~\eqref{eq:counts} the positive quantity $a+(\lambda-1)b+\lambda(\lambda-1)c$ is multiplied by $\lambda$ at every step. It is bounded above and below by positive constant multiples of $A_{N,2}$. Thus both the no-read and early-read costs are $N\log_2\lambda+O(1)$ bits, with $\log_2\lambda\simeq0.8114$. By Eq.~\eqref{eq:rates}, delaying the read saves over $0.425N$ bits for all sufficiently large $N$.
 
-The same sequence of rankings did not recur in either of two shorter
-exposure scans. The controller retained the stationary model in both.
-On the first scan, refitting reversed the ranking in the opposite
-direction. On the second, the two refitted models made identical
-predictions (Supplementary Information).
+Figure~\ref{fig:costs}a isolates the timing effect. Before the question, a read distinguishes at most two complete answer vectors per message. After the question, different starts can retrieve different missing entries. No single execution retrieves more than one bit. At 601 joins the saving of at least 249 bits concerns the transmitted index alone. The fractional construction establishes existence and may require an impractically large public table. The elementary even-position scheme uses 300 bits at this length and has direct access without a large table.
 
-\section*{Discussion}
-The optical replay illustrates a distinction that matters for
-agents combining published work. An imported candidate can beat
-several conventional fits without improving the decision an
-agent makes. The same problem arises when refitting changes the
-prediction or when a screening rule changes how often the agent
-acts. A comparison of the final decisions against a strong local
-alternative exposes all three effects.
+\section{Repeated transfer without rereading the archive}
+\label{sec:persistent}
 
-For a frozen prediction, the distance to a tie imposes a further
-limit. In the Gaussian experiments even an ideal choice of test
-could leave a large deficit relative to changing the prediction.
-Calculating this limit requires a specified signal or operating
-range. Our archived optical measurements do not supply repeated
-independent realizations of the Gaussian experiments. They
-cannot verify the numerical power bounds.
+A succession of agents imposes an additional constraint. The next agent may have no opportunity to rebuild the index from raw data. For $r=2$, require an updater $U_N$ such that
+\begin{equation}\label{eq:update}
+ E_{N+1}(db)=U_N(E_N(d),b)\qquad(d\in\bin^N,\ b\in\bin).
+\end{equation}
+At every length an agent can instead answer a question, with one early probe as in Theorem~\ref{th:early}. The updater receives neither the archive nor the result of any probe. New comparisons are incorporated one at a time. A future receiver may probe the extended archive. Thus a collision of messages must persist under every common extension.
 
-The choice of measurements is also empirical. In the constructed
-example the first reading revealed which second measurement to
-avoid. In archived mango spectra,\citep{mango} an adaptive policy
-lost to a fixed pair of wavelengths on a held-out season
-(Supplementary Information).
+Let $K_N$ be the number of messages used by a protocol at length $N$ and $H_N=\ceil{A_{N,2}/2}$ the optimum for one isolated handoff. A single public append of zero exposes the full state for this width.
 
-A stronger test of transfer would reserve entire acquisitions
-from other instruments, record the predictions of both agents
-before scoring and compare losses across acquisitions. If the
-agent revises a failed prediction, the revision needs a further
-unused record. The optical comparison concerns one target scan
-with interleaved positions and a discrepancy in the released counts.
-The eclipse comparison excludes a specified gain for a restricted
-set of decisions. It leaves open whether common and differential
-timing shifts persist across observing seasons. Neither comparison
-establishes transfer across laboratories.
+\begin{theorem}[Exact uniform cost of updating]\label{th:persistent}
+Over deterministic exact protocols satisfying Eq.~\eqref{eq:update},
+\[
+ \min_{(E,U)}\ \sup_{N\ge2}\bigl(K_N-H_N\bigr)=2 .
+\]
+The cost is in additional message values. It does not require two extra transmitted bits.
+\end{theorem}
 
-The two limits answer different questions. The eclipse bound
-excludes an effect of the specified size for every possible scoring
-record. The Gaussian power bound concerns the chance of detecting
-an improvement that actually exists. Keeping these questions
-separate identifies when further measurements could change the
-conclusion.
+\begin{proof}
+We first prove necessity. Suppose $K_N\le H_N+1$ for all $N$. A message meets at most two signatures $(F,d_N)$ by the early-probe lower bound. At length ten there are 265 signatures and at most 134 messages. Thus at most $268-265=3$ extra incidences are possible, where each appearance of a signature in a further message uses one incidence.
 
-\section*{Methods}
-\subsection*{Validation of a frozen proposal}
-In the nine-site family experiments the reference predictions are
-the real multiples of each site indicator, the constant vector,
-$x$ and $(3x^2-1)/2$, where $x$ runs from $-1$ to $1$ in steps
-of $1/4$. Each original attempt used four complete panels to construct a
-prediction, eight for validation and one for independent scoring.
-The signal persisted across panels. In the primary simulations
-each new reading had independent Gaussian noise of variance one.
-All methods within an attempt shared the same potential observations.
-The initial nonzero signals had squared length 18. A wave spanned
-two cycles at random phase. The simulator used the true mean to
-evaluate improvement. The scoring panel played no role in testing.
+Consider two distinct signatures sharing a message at length five. Extend both histories by two bits ending in one, and then by a common three-bit tail. The join between the extended prefix and the tail always gives a failed window. The tail has five possible signatures by Eq.~\eqref{eq:counts}. Any forced duplication of a signature after the two-bit extension therefore occurs in five disjoint copies at length ten. This exceeds the available three incidences. We use this observation in four steps.
 
-The initial test bounded the linear contribution to gain
-perpendicular to each reference line and the absolute parallel
-discrepancy separately, assigning error probability 0.025 to
-each. Taking the minimum over lines requires coverage only for
-a true minimizing line. The projection test instead bounded
-the error from substituting the projection of the validation
-mean for the unknown best reference on each line. The distance
-test certified when the validation mean lay more than
-$z_{0.95}/\sqrt{8}$ from every non-improving mean. We compared
-all three tests on the original records before running fresh
-simulations. In subsequent gain comparisons we assigned zero
-to abstentions.
+\begin{enumerate}
+\item Equal answer words with different terminal drops cannot share. Append $01$. The new answers distinguish the two sides. If neither resulting signature splits, one probe must separate the two entire classes. The two colliding histories agree on the appended coordinates. On the old coordinates the history ending in zero, extended by $11$ instead, also realizes the failure side with the same old bits. No coordinate separates the classes.
+\item Distinct words sharing a message must have the same terminal drop. Otherwise append $01$ and $11$ in turn. The side ending in one produces the same signature in both cases. Its two partners differ, forcing that signature to occur in two messages.
+\item Each answer word has at most one distinct partner word across its terminal values. Appending $11$ erases the terminal distinction and would leave the same signature paired with two different partners.
+\item The all-failure word has no partner. After appending $11$, each original coordinate on its side can take either value, as witnessed by all ones or a single zero among the original five bits. The colliding histories agree on the appended coordinates. Again a single probe cannot separate the two full classes.
+\end{enumerate}
 
-We also simulated 32,000 fresh attempts per signal class with
-independent random streams for signals, discovery and validation.
-These used no scoring panel. We compared the chance of certifying
-a genuinely better shrinkage estimate with an upper bound for
-greedy regression at the same validation budget. Both quantities
-include zero contributions for non-improvements. We used six
-one-sided Hoeffding bounds with total error probability 0.01
-(Supplementary Information).
+At length five there are 16 signatures and at most nine messages. Both all-failure signatures must be isolated. The remaining 14 signatures must pair perfectly in seven messages. Of the four words allowing both terminal drops, three remain. Each needs the same partner for both drops, and hence a partner among those three. This is impossible.
 
-A separate follow-up used the projection bound for both
-predictors. We specified the direction of each comparison
-from the earlier results before drawing 64,000 new attempts
-per class. We used the same simultaneous confidence procedure
-within this follow-up. The limits average over discovery and
-validation. Error control for each test still conditions on discovery.
+For sufficiency, pair answer words that force opposite raw values at a common address. Use a shared message for each terminal drop they have in common, and a singleton for each unshared signature. The message always determines the terminal drop. Given $b$, the updater knows the new failure and the new terminal drop. It must carry any two previously paired possibilities into the same child message. An inherited separating address continues to work on their descendants.
 
-The subsequent selector compared squared projection lengths
-on 36 opposite-impulse lines, eight step lines and the sine and
-cosine plane at the simulated frequency. It used these templates
-only to choose the predictor. We drew 192,000 attempts per class
-and inverted a Chernoff bound for three simultaneous one-sided
-limits. Each fixed predictor's upper bound uses the distance
-from the true mean to its nearest non-improving mean. The agent
-used only the validation mean to evaluate this distance for its
-test (Supplementary Information).
+Call the three classes in Eq.~\eqref{eq:counts} A, B and C, respectively. Equal-type pairs remain paired for each possible new answer. A mixed A--C pair produces A--A on a pass and B--C on failure. A B--C pair produces C--C on failure and releases a free A word on a pass. The remaining free words may be paired afresh. Appendix~\ref{app:schedule} gives a periodic schedule and a finite check that the number $D_N$ of singleton signatures never exceeds five. Thus
+\[
+ K_N=(A_{N,2}+D_N)/2\le \ceil{A_{N,2}/2}+2 ,
+\]
+where $D_N$ and $A_{N,2}$ have the same parity. This proves the uniform upper bound.
+\end{proof}
 
-A control used the same 45 subspaces for least-squares
-prediction. We selected the projection of largest norm.
-For this comparison we generated 64,000 new attempts per
-class in each of two mixtures. All four rules shared discovery
-and validation readings and used the distance test. The budgets
-match observation counts. Computational costs differ.
+As shown in Fig.~\ref{fig:costs}b,c, at five joins the construction uses ten values in place of eight and costs one additional bit. At six joins it uses sixteen in place of fourteen, with both fitting in four bits. The theorem concerns a single protocol working at every length. It does not assert that every length incurs the same excess. In particular, the guarantee allows the original process to stop between observations. The retained message and the specified access to evidence suffice to resume the calculation.
 
-\subsection*{Dependence and error control}
-Pooling variance estimates across correlated sites produced
-4,053 false certifications in 16,000 simulated trials at a tie.
-Estimating uncertainty separately for each contrast reduced the
-count to 426. Dependence between panels can limit every test.
-With symmetric errors of unrestricted dispersion, five independent
-validation blocks are necessary and sufficient for certain success
-on a noiseless improvement at fixed budget and 5\% size. Four
-cap power at 80\%. Arbitrary dependence permits copies of a single
-draw, limiting guaranteed power to 10\% (Supplementary Information).
+\section{Implications for scientific agents}
 
-\subsection*{Transfer between archived interference scans}
-We read the source positions and the row labelled
-\texttt{non\_homs} from Kun's scan of 11 November 2024.
-We sorted the 47 positions in the target file
-\texttt{IndependentHOM} and used its second row, described as
-total fourfold coincidences. Starting at zero, even ranks
-were used for fitting, ranks congruent to one modulo four
-for selecting and the remainder for scoring. Before recording
-the local plan we had seen the source counts and checked
-the target file structure, including whether repeated counts
-summed to the reported total. The files were accessible
-throughout. The archives were released in March 2026, with
-the target archive released first.
+The model gives a way to diagnose a failed handoff. First fix the scientific question, the information visible to the receiver and the time at which it can consult the archive. If two possible histories give identical visible evidence and opposite answers, no reasoning procedure can guarantee a correct decision. A failure on a sufficient message has a different interpretation. A verified decoder can exhibit the answer available to the agent. The investigation can then focus on whether the agent selected the right observation or applied the right rule.
 
-We scaled each position range to $[0,1]$. The source dip was
-the maximum count minus the observed count, divided by the
-count range, centred at the deepest point, linearly interpolated
-and set to zero outside its support. For normalized target
-position $x$ we used $z=(x-c)/w$ with 201 equally spaced
-centres on $[0,1]$ and 121 logarithmically spaced widths
-from 0.01 to 3. At each grid point we fitted a nonnegative
-intercept and slope to one minus the dip by least squares.
-The analytic dips were $\exp(-z^2/2)$, $1/(1+z^2)$ and
-$\max(0,1-|z|)$. Adding the source entailed 24,321 more
-fits without increasing the number of target observations.
-Selection minimized mean squared error with ties favouring
-the existing menu. We stored predictions before selection
-and choices before scoring. A separate implementation checked
-the fits and all single-position deletions.
+\paragraph{A prospective test.}
+A controlled experiment could terminate the first agent after it commits a message and start a fresh instance with no access to the original conversation. The evaluator would then reveal an extension and a window start in the specified order. The two spectra of Fig.~\ref{fig:collision} provide matched trials. With the old verdict alone both produce the same input. With the terminal drop available the two outcomes are determined. An unrelated bit of the same length, such as the common first drop, controls for message length. Randomizing which member is shown prevents a fixed answer from succeeding on both equally frequent cases. The archive interface should record the address actually queried. Exact decisions, correct identification of ambiguity and unwarranted certainty should be scored separately. An explicit decoder provides a positive control on each sufficient input.
 
-The reported total was 52,357, compared with 49,478 for
-rows 7--24 combined. Rows 25 and 26 were zero. Using the sum
-of the listed repetitions in a post hoc check gave scoring
-errors of 3,437.62 for interpolation and 3,842.90 for transfer.
-We did not treat positions or the two readings of the file
-as independent experiments.
+\paragraph{Scope.}
+Our spectra are constructed to make every comparison pattern possible. Smoothness constraints, noise and uncertain calibration can change both the admissible histories and the meaning of a correct answer. The public continuation supplies a comparison across the old boundary. If it instead supplied an absolute intensity, the last absolute scale could matter. Repeated late probes, a requirement to justify the answer with a witness, or costs for the public code would also change the resource being minimized.
 
-Replacing the scoring counts by zeros or large artificial
-counts changed the scores without changing the fitted curves
-or the selection. In a positive control we replaced the
-selection counts with the rounded predictions of the transferred
-profile. The augmented agent then chose that profile and the
-local agent chose the Gaussian. These checks concern information
-flow through the code. They cannot establish investigator blinding.
+The theory addresses one component of an autonomous investigation. It gives exact conditions for preserving the ability to challenge a recorded result and incorporate new evidence. The question family is supplied and the proofs use no learned policy. Whether an AI agent can formulate a productive new question, improve its strategy or reduce human effort requires separate evidence. A useful next test is to let a successor propose a question outside the original family and identify which discarded distinction, if any, would change its answer.
 
+\section*{Data and code availability}
+All histories are synthetic. The short certificates are given in the appendices. The source of this article also includes the integer weights for Appendix~\ref{app:upper} as comment lines beginning with \texttt{\%W }. The weights and Python verification programs are available in the
+\href{https://github.com/shengjianqi/ProposalVerificationProtocol/tree/76097ab5b25fa441cbb270d93187da46a79e0321/asdn}{versioned project repository}
+(commit \texttt{76097ab5b25f}). From the repository root the following commands run the checks with the Python standard library and assertions enabled.
+\begin{verbatim}
+python -m asdn.window_bound
+python -m asdn.window_rate
+python -m asdn.window_239_verify
+python -m asdn.persistent_windows
+\end{verbatim}
+The second program verifies the lower bound and a separate, weaker upper bound. The third verifies the sharper upper bound used here. These computations check finite mathematical certificates. They do not evaluate the behaviour of an AI agent.
 
-\subsection*{Decisions on archived eclipse timings}
-We excluded three development systems and used 179 light curves
-from sectors 14, 15, 26 and 54. The primary group excluded
-17 systems listed in tables 3--9 of an earlier study.\citep{borkEB}
-We retained these systems in a separate analysis. The unit was
-one binary. We averaged equally over the primary and secondary
-minima and then over its scheduled sectors (81 or 82 or both).
-We chose the one-minute margin for this comparison. It has no
-status as a threshold for detecting orbital evolution.
+\section*{Use of artificial intelligence}
+OpenAI's ChatGPT and Codex assisted in developing mathematical arguments, preparing and revising the manuscript, and writing and testing verification code. The certificate checks run locally without a language model.
 
-A language model selected a forecast from earlier timings for
-each of 49 eligible systems across both groups. We locked these
-choices before offering the additional forecast. On the second
-pass the model could keep its choice or use that forecast where
-available. For the other 14 binaries both policies abstained and
-the paired difference was zero. The two passes used the same
-measurements, order and grouping, with one response per batch.
-The second pass had access to the first decision. This historical
-replay allows carry-over and prior exposure to public data.
-Local hashes document the sequence without external registration.
-The Supplementary Information gives the extraction rules, choices,
-loss bounds and separate results for the previously listed group.
-
-\subsection*{Prediction and screening}
-We found the largest ball about a specified target throughout
-which a prediction is at least as good as every reference.
-This is a problem of robust feasibility.\citep{robustradius}
-For a target set we enlarged the entire set by the same radius.
-The Supplementary analysis gives the optimal predictions and
-proofs for one line, multiple lines and a rectangle.
-
-In a two-coordinate Gaussian experiment we estimated the
-rectangle from discovery measurements. We used 32,768 trials
-for each of four equally weighted vertical magnitudes (0.35,
-0.70, 1.05 and 1.40) with random signs per allocation. The
-horizontal mean was zero by translation invariance. A subsequent
-study and its repeat each used 262,144 fresh uniform heights
-between $-1.5$ and $1.5$ per allocation. Predictions were fixed
-before validation. We used paired Hoeffding bounds across 15,
-12 and 3 contrasts respectively. Each study had its own 1\%
-simultaneous error allowance.
-
-The tailored region requires $\sqrt n|Y|>3.32$ for $n$
-discovery panels. For the stronger unscreened comparison we
-bounded false confirmation uniformly over the true target
-by integrating conditional Gaussian upper bounds. Critical
-values on the validation distance in standard errors were
-1.85, $z_{0.95}$ and $z_{0.95}$ for increasing discovery
-sizes. The Supplementary analysis gives two calculations
-of the error bound.
-
-
-\subsection*{Selection among mixtures of predictions}
-For each of three equally frequent signal classes per mixture
-we generated 12,000 new attempts. Each candidate assigned
-shrinkage a weight of 0, 0.25, 0.5, 0.75 or 1 and the remaining
-weight to the least-squares shape fit. We summed squared errors
-over four folds, fitting on three discovery panels and predicting
-the fourth. We refitted on all four panels and calculated
-distance to non-improvement at their mean, assigning zero
-inside the null. Distance ties favoured smaller cross-validation
-error, with remaining ties going to smaller shrinkage weights.
-We froze choices and predictions before validation. Paired
-differences in genuine confirmation indicators lie in $[-1,1]$.
-We used two-sided Hoeffding intervals of half-width
-$\sqrt{2\log(2400)/36000}$ for comparisons of distance selection
-with each fixed weight and cross-validation on both mixtures.
-Neither mixture showed superiority to all six alternatives.
-The signal laws were familiar from earlier experiments.
-
-
-\subsection*{Limits and comparisons}
-We compared predictions to an entire family by requiring a
-positive lower bound against each reference line. This uses
-the intersection--union principle.\citep{bergerhsu} Rejecting
-the family and certifying a particular prediction have different
-null hypotheses. Related procedures compare estimators or
-test a class of distributions.\citep{trippe,wasserman} The
-Supplementary Information gives the conditional power calculations,
-the measurement designs and the simulations of learned spaces.
-We treat the reported limits as properties of the specified
-experiments. We did not pool across the different signal laws.
-
-\subsection*{Archival optical measurements}
-We used the two long scans in Kun's dataset \citep{kundata} with 2.5 s
-per point, acquired at fixed channel settings 1.54 and 1.76 V for
-development and evaluation, respectively. We used all pairs between
-channels $\{3,4,7,8\}$ and $\{13,14,15,16\}$. Each point comprised
-16 simultaneous counts. The publication and scan settings were known.
-Analysis choices were recorded locally after inspecting part of one
-development row and before reading evaluation counts.
-
-Let $x$ denote voltage minus 1 V. We fitted channel-specific intercepts
-and sine and cosine coefficients at phase $2\pi fx$. Extensions included
-a linear background or replaced $fx$ by $fx+cx^2$. Ordinary least
-squares minimized total residual sum of squares on the training block.
-The common frequency ranged from 0.5 to 4 in steps of 0.025 and
-curvature from $-0.5$ to 0.5 in steps of 0.05. A constant model
-provided an additional benchmark. We fitted settings 1--60 and required
-at least a 5\% decrease in mean deviance over settings 61--80 to switch.
-After refitting on settings 1--80, predictions were stored before
-scoring settings 81--101. Predicted means were floored at 0.5.
-We averaged $2[y\log(y/\widehat y)-y+\widehat y]$ with a zero log term
-for zero counts. We treated this as a predictive loss without assuming
-independent channel replicates. An independent QR implementation
-repeated the grid search.
-
-\subsection*{Masked spectral channels}
-We used the stored row order of 826 scan spectra and 115 static
-spectra.\citep{fermiStudy,fermiData} We trained on the first half
-and chose the predictor with the lowest mean squared error on
-the next quarter, rounding the two cut indices down.
-We froze predictions before scoring the remaining rows. Test
-inputs were the odd channels, counting from one. Targets were
-the 123 or 179 even channels. We compared a constant predictor,
-linear and cubic interpolation and ridge regression with and
-without a restriction to seven fitted directions. Every row
-required a prediction. We calculated the least attainable error
-in a common affine space from the singular values of the centred
-test targets (Supplementary Information). We used no independence
-assumption for rows or neighbouring channels.
-
-\subsection*{Repeated shots from a time-multiplexed detector}
-We used the eight-bin dataset acquired on 14 June 2021 at Paderborn
-University.\citep{schData} Each record specified the bins registering a
-click across two detectors with four time bins each. We summed the eight
-binary entries per shot. We excluded file index 00 before evaluation
-because inspecting its sparse array dimensions revealed aggregate
-occupancy. The baseline in index 13 had zero sample variance, a
-prespecified exclusion. Indices 01--12 each yielded 208 complete groups.
-We used stored row order. We could not verify acquisition order or
-independence across groups. The records do not document a separate
-instrument reset for each panel.
-
-At each setting the first 20,000 shots gave baseline mean $b$ and sample
-standard deviation $s$. We split subsequent rows into disjoint groups
-of 384 and discarded incomplete tails. Let $D,V$ be the differences
-from $b$ in the means of the first and second 64 shots in a group,
-respectively. The last 256 shots supplied the target mean $F$.
-An alarm required $|D|>1.96h$ with $h=s/8$. On an alarm, raw reuse
-predicted $b+D$. For $r=\mathrm{sign}(D)$, adjustment predicted
-$b+r\max(0,rV-1.644854h)$. The two-gate control retained $D$ only if
-$rV>\max(1.644854h,|D|/2)$. A stricter control used the sum of those
-thresholds. All abstentions returned $b$. The thresholds were
-heuristics for these discrete data. We stored predictions and a digest
-before computing scoring means in a separate invocation. The original
-files were locally accessible throughout.
-
-For an issued change $u$ we scored $[(F-b)^2-(F-b-u)^2]/h^2$ and
-also reported the unscaled numerator. We averaged over groups and then
-equally over settings. The primary contrast was adjustment versus raw
-reuse. The two-gate control happened to accept the same six cases as
-adjustment. We therefore used its predictions to separate the effects
-of abstention and resizing after scoring. For the post hoc random
-comparisons we multiplied the raw gain at each alarm by the fraction
-retained among all alarms or among alarms at its setting, respectively.
-These are exact expectations over uniform subsets of the specified sizes
-conditional on the archive. We examined the sensitivity
-of the mean to removing each setting. We did not treat the groups
-as independent replications.
-
-\subsection*{Checks for use of scoring data}
-We rebuilt the detector and phase replays in an empty directory.
-On separate copies we set each of the final 256 shots per group
-to zero or one click and all counts at scan settings 81--101 to
-zero or 100. Scores changed, but predictions and model choices
-did not. Masking all 1,448 external dry matter values also left
-the spectral predictions unchanged. These checks cannot establish
-blinding or independence between records.
-
-\subsection*{Use of artificial intelligence}
-OpenAI ChatGPT and Codex assisted with research questions, proofs,
-counterexamples, simulation and replay design, drafting and revision.
-Codex checked references, wrote plotting code and implemented and
-ran analyses and verification. The eclipse selector was Codex GPT-6 (session label), operating in the same conversation used for study design. The other evaluated policies used numerical rules. Separate implementations provide computational
-checks only. Independent expert review remains outstanding.
-
-\section*{Data availability}
-We used Schapeler and Bartley's \texttt{8-bin TMD.zip},\citep{schData}
-Kun's scans of 11 November 2024 and 3 March 2025,\citep{kundata} the heralded interference scan from Faleo et al.,\citep{faleodata} two FERMI arrays from
-Ardini et al.\citep{fermiData} and version 1 of the mango spectra and
-dry matter measurements from Anderson et al.\citep{mango} All five data records
-carry \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
-Kun's filename suffixes identify long (\texttt{18\_18\_28}, \texttt{18\_25\_02}),
-short (\texttt{18\_13\_47}, \texttt{18\_20\_21}) and efficiency
-(\texttt{17\_41\_29}) scans. Derived data, simulation records and
-local analysis plans have not yet been deposited.
-
-We accessed the Kepler and TESS catalogues through VizieR at CDS,
-Strasbourg.\citep{kirkEB,prsaEB} We obtained TESS light curves
-from MAST at the Space Telescope Science Institute.\citep{tessLC}
-The NASA Explorer Program supports US institutions participating
-in TESS.
-\section*{Code availability}
-The eclipse analysis used Python 3.12.13, NumPy 2.5.5 and
-Astropy 7.1.1. The choices and order of access are recorded locally.
-
-Zenodo\citep{archive} contains the earlier manuscript, scripts and
-outputs for nine decision-theory checks. The simulation studies
-and optical replays use Python 3.12 and NumPy 2.3.5, with SciPy
-1.16.3 for FERMI and optimization. Changing the single-thread
-OpenBLAS setting affected fringe rounding but preserved the tested
-decisions. The new code has not yet been deposited.
-
-\begingroup
+\clearpage
+\appendix
+\section{An exact certificate for nine joins}\label{app:nine}
+Represent $d$ by $x=\sum_{i=1}^9 2^{i-1}d_i$. The following eight lines, concatenated, give one decimal multiplicity per history in the order $x=0,\ldots,511$. Their sum is 1079.
+\begin{center}
+\begin{minipage}{.86\linewidth}
 \small
-\setlength{\bibsep}{2pt plus 1pt minus 1pt}
-\begin{thebibliography}{10}
-\bibitem{miao} Miao, J., Davis, J. R., Zhang, Y., Pritchard, J. K. \& Zou, J.
-Reimagining research papers as interactive and reliable AI agents.
-\emph{Nature} \textbf{658}, 1272--1280 (2026).
-\url{https://doi.org/10.1038/s41586-026-11044-y}
-\bibitem{kunoptics} Kun, D., Str{\"o}mberg, K. T., Daki{\'c}, B., Walther, P.
-\& Rozema, L. A. Testing single-photon entanglement using self-referential
-measurements. \emph{Optica} \textbf{13}, 745--751 (2026).
-\bibitem{kundata} Kun, D. Testing Single-Photon Entanglement using
-Self-Referential Measurements. Zenodo (2026).
-\url{https://doi.org/10.5281/zenodo.17791923}
-\bibitem{faleo} Faleo, T., Steinhauser, F., Weihs, G., Frick, S. \& Keil, R.
-Photonic hyperentanglement in polarisation and frequency via joint
-spectrum shaping. Preprint at \url{https://arxiv.org/abs/2603.03428} (2026).
-\bibitem{faleodata} Faleo, T., Steinhauser, F., Weihs, G., Frick, S. \& Keil, R.
-Supporting data for the manuscript on photonic hyperentanglement
-in polarisation and frequency via joint spectrum shaping.
-Zenodo \url{https://doi.org/10.5281/zenodo.18833943} (2026).
-\bibitem{kirkEB} Kirk, B. et al. Kepler eclipsing binary stars. VII. The catalog of
-eclipsing binaries found in the entire Kepler data set.
-\emph{Astron. J.} \textbf{151}, 68 (2016).
-\url{https://doi.org/10.3847/0004-6256/151/3/68}
-\bibitem{tessLC} Space Telescope Science Institute. TESS light curves -- all sectors.
-Mikulski Archive for Space Telescopes \url{https://doi.org/10.17909/t9-nmc8-f686}.
-\bibitem{prsaEB} Pr\v{s}a, A. et al. TESS eclipsing binary stars. I.
-Short-cadence observations of 4584 eclipsing binaries in sectors 1--26.
-\emph{Astrophys. J. Suppl. Ser.} \textbf{258}, 16 (2022).
-\url{https://doi.org/10.3847/1538-4365/ac324a}
-\bibitem{murphy} Murphy, K. Model Discovery Agent: LLM-assisted Bayesian
-experiment design for data-efficient discovery of mechanistic world
-models. Preprint at \url{https://arxiv.org/abs/2608.09696v5} (2026).
-\bibitem{yuh} Yuh, J. et al. Bayesian model discovery with language
-models: closing the loop between hypotheses and experiments.
-Preprint at \url{https://arxiv.org/abs/2610.25747} (2026).
-\bibitem{hasib} Hasib, M. M. et al. Unifying AI-assisted scientific
-discovery around exploration, hypothesis generation, and testing.
-\emph{Patterns} \textbf{7}, 101660 (2026).
-\url{https://doi.org/10.1016/j.patter.2026.101660}
-\bibitem{gelman} Gelman, A. \& Carlin, J. Beyond power calculations:
-assessing type S (sign) and type M (magnitude) errors.
-\emph{Perspect. Psychol. Sci.} \textbf{9}, 641--651 (2014).
-\url{https://doi.org/10.1177/1745691614551642}
-\bibitem{zwet} van Zwet, E. W. \& Cator, E. A. The significance filter,
-the winner's curse and the need to shrink. \emph{Stat. Neerl.}
-\textbf{75}, 437--452 (2021).
-\url{https://doi.org/10.1111/stan.12241}
-\bibitem{hcpi} Thomas, P., Theocharous, G. \& Ghavamzadeh, M.
-High confidence policy improvement. In \emph{Proc. 32nd International
-Conference on Machine Learning} \textbf{37}, 2380--2388 (2015).
-\bibitem{seldonian} Thomas, P. S. et al. Preventing undesirable
-behavior of intelligent machines. \emph{Science} \textbf{366},
-999--1004 (2019).
-\bibitem{nitinawarat} Nitinawarat, S., Atia, G. K. \& Veeravalli, V. V.
-Controlled sensing for multihypothesis testing.
-\emph{IEEE Trans. Autom. Control} \textbf{58}, 2451--2464 (2013).
-\url{https://doi.org/10.1109/TAC.2013.2261188}
-\bibitem{fermiStudy} Ardini, B. et al. Generation of interferometrically
-stable pulse pairs from a free-electron laser using a birefringent
-interferometer. \emph{J. Phys. B} \textbf{57}, 075402 (2024).
-\url{https://doi.org/10.1088/1361-6455/ad2e2d}
-\bibitem{fermiData} Ardini, B., Manzoni, C., Uboldi, L. \& Richter, F.
-Raw Data of measurements at FERMI. Zenodo,
-\url{https://doi.org/10.5281/zenodo.10059067} (2023).
-\bibitem{rrridge} Mukherjee, A. \& Zhu, J. Reduced rank ridge regression
-and its kernel extensions. \emph{Stat. Anal. Data Min.} \textbf{4},
-612--622 (2011). \url{https://doi.org/10.1002/sam.10138}
-\bibitem{schData} Schapeler, T. \& Bartley, T. Photon-number and click
-events of SNSPDs and their POVMs. Zenodo (2026).
-\url{https://doi.org/10.5281/zenodo.18483031}
-\bibitem{mango} Anderson, N., Walsh, K. \& Subedi, P. Mango DMC and
-spectra Anderson et al. 2020. Mendeley Data, version 1 (2020).
-\url{https://doi.org/10.17632/46htwnp833.1}
-\bibitem{borkEB} Borkovits, T. et al. Then and now: a new look at the eclipse timing
-variations of hierarchical triple star candidates in the primordial Kepler-field,
-revisited by TESS. Preprint at \url{https://arxiv.org/abs/2502.09480v1} (2025).
-\bibitem{robustradius} Goberna, M. A., Jeyakumar, V., Li, G. \& Vicente-P\'erez, J.
-The radius of robust feasibility of uncertain mathematical programs:
-a survey and recent developments. \textit{Eur. J. Oper. Res.}
-\textbf{296}, 749--763 (2022). \url{https://doi.org/10.1016/j.ejor.2021.04.035}
-\bibitem{bergerhsu} Berger, R. L. \& Hsu, J. C. Bioequivalence trials,
-intersection--union tests and equivalence confidence sets.
-\emph{Stat. Sci.} \textbf{11}, 283--302 (1996).
-\bibitem{trippe} Trippe, B. L., Deshpande, S. K. \& Broderick, T.
-Confidently comparing estimators with the c-value.
-\emph{J. Am. Stat. Assoc.} \textbf{119}, 989--994 (2024).
-\bibitem{wasserman} Wasserman, L., Ramdas, A. \& Balakrishnan, S.
-Universal inference. \emph{Proc. Natl Acad. Sci. USA}
-\textbf{117}, 16880--16890 (2020).
-\bibitem{archive} Sheng, J.-Q. Reproduction package for
-\emph{The minimal structure of scientific discovery by AI agents}.
-Zenodo, \url{https://doi.org/10.5281/zenodo.25128457} (2026).
+\begin{verbatim}
+3360436031603500554045605663000032303320000046605616566040040000
+4450546033602400444045605546000033652160445666000000001000000000
+6140556033666500440240601660000060606600006556006665466000000000
+6665666122006640666666616666120000030040640002400000000000000000
+3316436023063500554045606563000013303320000646406561566004000000
+3350446033601300550355606663000055544360666160200000002000000000
+0600005000045430002003606150000006640000065061003300636040010000
+0000001000000000000000100000000000000000000000000000000000000000
+\end{verbatim}
+\end{minipage}
+\end{center}
+Let $V$ contain the individually labelled copies. For start $i$ and rule $p\in\mathcal P_9$, let $B_{i,p}$ contain all copies for which $p(d)=F_i(d)$. Start with $\mathcal R=\{V\}$ and for each $i$ in order $1,3,5,7,8,6,4,2$ replace
+\[
+ \mathcal R\ \longleftarrow\
+ \{R\cap B_{i,p}:R\in\mathcal R,\ p\in\mathcal P_9,\ |R\cap B_{i,p}|\ge133\}.
+\]
+Each layer is a set, so duplicate intersections are kept once. The successive sizes are
+\[
+ 20,\quad364,\quad3595,\quad10197,\quad9947,\quad4952,\quad1288,\quad0 .
+\]
+Every full policy covering at least 133 copies would survive every layer. The empty final layer proves a maximum of at most 132. Repeating with threshold 132 leaves a nonempty final layer. As $8\cdot132=1056<1079$, three transmitted bits cannot suffice. The order of the intersections affects the work required to run this check, but never the final test.
+
+\section{A lower bound allowing nonlocal probes}\label{app:lower}
+For $t$ pairs of bits use words in $\mathcal D^t$, with $\mathcal D=\{00,01,10\}$. Multiply the weight by two for each $11$ across a pair boundary. The total weight satisfies
+\[
+ Z_0=1,\qquad Z_1=3,\qquad Z_{t+1}=3Z_t+Z_{t-1}.
+\]
+Indeed, the only extra copy comes from appending $10$ to a word ending in one. Such words end in $01$, which has extension weight one. Fix a possible unmatched bit at zero when $N$ is odd. Questions inside the paired part suffice for a lower bound.
+
+\begin{lemma}\label{lem:load}
+For every policy on the adjacent ORs of $2t$ bits, the weight on which all answers are correct is at most $2^t$. The successful weight ending in one is at most $2^{t-1}$.
+\end{lemma}
+
+\begin{proof}
+For $t=1$ no unary decision agrees with OR on all three allowed pairs. Only $01$ ends in one. For $t=2$, enumerating the $10^3$ triples of unary decisions on the nine words gives maximum load four. At every $t\ge2$ the second assertion follows from the first at $t-1$ by fixing the last pair to $01$, dropping the final two questions and substituting constants for those two bits.
+
+Consider the first assertion for $t\ge3$. Remove one terminal pair unless both last decisions ignore that pair, in which case remove two. Write $k\in\{1,2\}$ for the number removed, $z$ for the prefix, $u$ for its last bit and $x$ for the $2k$ removed bits. The extension multiplies the weight by
+\[
+ m(u,x)=(1+ux_1)
+ \begin{cases}
+  1 & k=1,\\
+  1+x_2x_3 & k=2 .
+ \end{cases}
+\]
+Each of the $2k$ decisions involving the suffix, beginning with the crossing question, returns a signed coordinate of $x$ or an external value $y_j(z)$, a constant or signed prefix coordinate. A signed bit may be read directly or complemented. Retain the rows $(u,x)$ satisfying every internal decision. In a successful execution every external $y_j$ has the value of its target OR.
+
+The finite check below gives a list of substitutions for $x$. Each coordinate is a constant or a signed member of $\{u\}\cup\{y_j\}$. An entry applies to every prefix at cost one, or only to prefixes ending in one at cost $1/2$. The total cost is at most $2^k$. Each retained row is reconstructed by at least $m(u,x)$ applicable entries on its required external values.
+
+For each entry, substitute its coordinates into every prefix decision using $x$. Each resulting decision remains a constant or a single signed prefix bit, since composing signed projections preserves this property. By induction the successful prefix weight is at most $2^{t-k}$ for an unrestricted entry and half as much for a restricted entry. For a fixed prefix each entry reconstructs at most one suffix. Counting the entries that reconstruct each successful suffix therefore pays its full extension weight. The total load is at most $2^{t-k}2^k$. This argument permits the prefix and suffix decisions to read each other's coordinates.
+\end{proof}
+
+\paragraph{Finite substitution check.}
+Use letters $a,b,c,d$ for successive suffix bits, capitals for complements and $*$ for an external decision. For $k=1$ enumerate two symbols from $*abAB$, excluding $**$. For $k=2$ use $*abcdABCD$ for each of the first two decisions and $*abAB$ for each of the last two. The restriction follows from the criterion for removing two pairs. For each pattern start with $\bin\times\mathcal D^k$, apply its internal decisions and ignore empty supports. Grouping by the surviving rows and the positions of the stars gives 19 and 619 cases, respectively.
+
+For each case enumerate all $2k$-tuples of allowed substitution coordinates. Evaluate the stars on a row as their target ORs. Form the set $S$ of rows reconstructed exactly by each tuple, and also $S\cap\{u=1\}$. Assign these two options integer costs two and one. The following recursion, with costs in half units, returns true in every case when started at demand $w=m$ and budget $B=2^{k+1}$. It also specifies a direct exhaustive check independent of search heuristics.
+\begin{quote}\small
+\begin{tabbing}
+\quad\=\quad\=\quad\=\kill
+$\mathrm{Cover}(w,B)$\\
+\>If all demands vanish, return true.\\
+\>Choose a row $i$ with $w_i>0$.\\
+\>For each option $(S,c)$ with $i\in S$ and $c\le B$ do\\
+\>\>Set $w'_j=\max(0,w_j-\mathbf 1\{j\in S\})$ for every row $j$.\\
+\>\>If $\mathrm{Cover}(w',B-c)$ returns true, return true.\\
+\>Return false.
+\end{tabbing}
+\end{quote}
+Options may be reused. A subset of another option of equal cost may be dropped. The verification program checks the resulting lists row by row. The bound in Lemma~\ref{lem:load} is attained by reading the odd-indexed endpoint of every question. All words with even bits zero succeed and have unit weight. Attaining the load of one policy need not attain a cover of all histories.
+
+\section{A fractional cover and its finite rounding}\label{app:upper}
+
+For each question allow three actions $L,R,1$, returning respectively the left bit, the right bit and constant one. An action word covers a history if all its decisions give the correct OR. We use a nonnegative weighted collection of action words in which every history has covering weight at least one. The conversion to an integer cover uses the averaging principle underlying greedy set cover \citep{lovasz}.
+
+\subsection{A local certificate}
+For 601 joins divide the 600 questions into 75 blocks of eight. Each block uses nine bits $h_0,\ldots,h_8$ and shares its last bit with the next block. A transition specifies a block role (first, middle or last), input and output states, an eight-action word, and a positive integer numerator in units of $1/D$, with $D=10^8$. The first block starts at a single source labelled 4. The four internal states are numbered 0 to 3. The final block ends at a single sink labelled 0. The 1384 source rows specify all first transitions and the transitions from states 0 and 2 in other blocks. Obtain rows 1 and 3 respectively by interchanging $R$ and $1$ in the first action only, leaving $L$ fixed.
+
+For each role $p$ let $B_p(h)$ be the matrix obtained by retaining only transitions whose eight answers on $h$ are correct, and summing their weights by input and output state. Denote the unfiltered matrix by $B_p$. Products of these matrices multiply weights along a path and sum over paths. Distinct paths spelling the same policy simply add their weights.
+
+Define column vectors
+\[
+ v(0,a)=(1+a,1-a,1,1-2a)^\top,\qquad
+ v(1,a)=(1-a,1+a,1-2a,1)^\top .
+\]
+In a suffix, count the number $k$ of initial zeros among bits at odd offsets $1,3,5,\ldots$ from its starting bit. The parameter assigned to the suffix is
+\[
+ (a_0,a_1,a_2,a_3)=(0,0.24265887,0.31515678,1/3),
+ \qquad a_{k+4}=(85+a_k)/256 .
+\]
+All values lie in $[0,1/3]$. For a local block and a tail parameter $z$, put $\alpha(h,z)=a_j$ if the first one among $h_1,h_3,h_5,h_7$ has zero-based position $j$. If all four vanish put $\alpha(h,z)=(85+z)/256$.
+
+The certificate consists of the following componentwise inequalities for every $h\in\bin^9$:
+\begin{align*}
+ B_{\rm last}(h)\,(1)&\ \ge\ v(h_0,\alpha(h,0)),\\
+ B_{\rm middle}(h)\,v(h_8,z)&\ \ge\ v(h_0,\alpha(h,z)),\\
+ B_{\rm first}(h)\,v(h_8,z)&\ \ge\ 1 .
+\end{align*}
+In the first line $(1)$ denotes the one-entry vector. For the other lines check $z=0,1/3$. Both sides are affine in $z$ for fixed $h$, so the endpoints suffice. Multiplication by $768D$ clears all denominators in these checks. Nonnegative matrices preserve inequalities. Induction from the last block to the first gives weight at least one for every full input, including histories with arbitrary shared boundary bits.
+
+\subsection{Total mass and an integer table}
+
+Write $P=B_{\rm first}$, $Q=B_{\rm middle}$ and $R=B_{\rm last}$. Direct summation of the transition numerators gives
+{\small
+\begin{align*}
+ DP&=(348582680,\ 331464418,\ 96271257,\ 103465004),\\
+ DQ&=\begin{pmatrix}
+339127096&356744233&105239040&77871614\\
+339127096&356744233&105239040&77871614\\
+279051126&294511707&93036001&62954274\\
+279051126&294511707&93036001&62954274
+\end{pmatrix},\\
+ DR&=(875373569,\ 875373569,\ 726210829,\ 726210829)^\top .
+\end{align*}}
+The total mass is $W=PQ^{73}R$, with $\log_2 W\simeq231.310146$.
+
+Order histories coordinatewise. In each class of identical OR answers, retain all minimal histories. In such a history every one has a neighbouring zero. Otherwise it could be deleted without changing the answers. Conversely, a neighbouring zero prevents deletion even together with other deletions. Each action is nondecreasing in the input. A policy correct on a minimal history remains correct on a larger history with the same answers. In particular a constant-one action can occur only where that common answer is one.
+
+The minimal histories avoid $111$ and have neither initial nor terminal $11$. Their count $C$ at length 601 is computed by initializing the counts of $00,01,10,11$ to $(1,1,1,0)$. At each of 599 steps, extend $ab$ by $c$ and add its count to the new entry $bc$ unless $abc=111$. Sum all final entries except $11$.
+
+If $s$ minimal histories remain, some policy covers at least $s/W$ of them by weighted averaging. Greedily choose a policy covering the most remaining histories, with a fixed lexicographic tie rule. Put $x=821/4$ and $T=\ceil{xW}+300$. The finite arithmetic checks are
+\begin{equation}\label{eq:round}
+ C<2W\sum_{j=0}^{300}\frac{x^j}{j!},\qquad T+\ceil{W}<2^{239}.
+\end{equation}
+Since $(1-1/W)^{-T}\ge(1+1/W)^T$, the binomial expansion through term 300 bounds this expression below by the sum in Eq.~\eqref{eq:round}. Indeed $(T-j+1)/W\ge x$ for these terms. Fewer than $2W$ minimal histories remain after $T$ choices. At any question a history forbids at most one of $L,R,1$, so two histories always share a correct action. Pair the survivors and use one policy for each pair, repeating a singleton if needed. The resulting table fits in 239 bits of index space.
+
+For $b\ge2$ blocks, $PQ^{b-2}R$ is the total mass. With $p=(100000,100000,82919,82919)^\top$, direct multiplication gives $Qp\le8.47705p$. Hence the mass is $O(8.47705^b)$. Starting from at most $2^{8b+1}$ histories, the greedy procedure adds at most a factor of order $b$ to this bound. Padding with clear joins to the next length $8b+1$ preserves the original questions. Taking logarithms gives the upper rate in Eq.~\eqref{eq:rates}.
+
+\section{A periodic schedule for repeated transfer}\label{app:schedule}
+
+For compactness this appendix uses \emph{pass} words $y_i=1-F_i$, as in the implementation. A ends in $1$, B ends in $10$, and C includes all other attainable words. Write $D(w)$ for the allowed terminal drops of word $w$. Start at length two with both words $0,1$ free and no pairs. A pair stores a separating position in the public code. Its two words either have the same type (stable) or consist of a single-terminal type and C (mixed).
+
+To advance a length, apply the inheritance rules in the proof of Theorem~\ref{th:persistent}. Stable pairs need no further scheduling. For every free word $w$ put $w0$ in the free pool and also $w1$ if $0\in D(w)$. Add the released pass child of each B--C pair. The following table forms new pairs from this pool. Leave the unused words free. At length $N<7$ use phase $N$, and thereafter use phase $7+((N-7)\bmod7)$. Unlisted phases require no new pairs.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rccr@{\qquad\qquad}rccr@{}}
+\toprule
+Phase & Suffix & Suffix & Offset & Phase & Suffix & Suffix & Offset\\
+\midrule
+3 & \texttt{11}&\texttt{01}&0 &10 &\texttt{100100}&\texttt{000001}&4\\
+4 & \texttt{100}&\texttt{001}&1 &10 &\texttt{000110}&\texttt{000100}&5\\
+6 & \texttt{10001}&\texttt{00011}&3 &11 &\texttt{001111}&\texttt{000001}&4\\
+7 & \texttt{000100}&\texttt{000010}&3 &12 &\texttt{011100}&\texttt{010010}&3\\
+7 & \texttt{000011}&\texttt{000001}&4 &12 &\texttt{010011}&\texttt{000001}&4\\
+9 & \texttt{010011}&\texttt{000001}&4 &13 &\texttt{111001}&\texttt{100011}&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each suffix of length $l$ refers to the last $l$ answers and thus to $l+1$ raw joins. Offsets start at zero within those joins. For each table row, enumerate $\bin^{l+1}$ and keep the words yielding each displayed pass suffix. The two sets of possible bits at the indicated offset are nonempty and disjoint. The separation thus holds for every earlier prefix. For instance, at phase 3 the passing first window in $11$ forces the first bit to zero. In $01$ the second window forces the middle bit to zero and the first window then forces the first bit to one.
+
+To check the cycle, retain only the last six symbols of each free and mixed word, using the full word when shorter. In a mixed pair place the single-terminal word first. Store the zero-based absolute probe position minus $N$. At each step the pool has unique suffixes before its scheduled pairs are removed. At both lengths seven and fourteen the free list is $[\mathtt{000000}]$ and the mixed list is
+\[
+ [(\mathtt{000010},\mathtt{000100},-4)] .
+\]
+Inherited stable pairs never release words. The residual state therefore repeats after seven steps. Counting $\sum_{w\ {\rm free}} |D(w)|$ plus one per mixed pair gives, at lengths two through fourteen,
+\[
+ 3,\ 3,\ 3,\ 4,\ 4,\ 3,\ 4,\ 5,\ 5,\ 5,\ 4,\ 4,\ 3 .
+\]
+This proves the asserted bound for every length. A deterministic ordering of the resulting groups and their terminal values supplies a public index. The updater can follow either representative of a paired message because both children share the same next index for each given append.
+
+\clearpage
+\begin{thebibliography}{9}
+\small
+\bibitem[Miao et al.(2025)]{miao}
+J.~Miao, J.~R. Davis, Y.~Zhang, J.~K. Pritchard and J.~Zou.
+Paper2Agent: Reimagining research papers as interactive and reliable AI agents.
+\arxivref{2509.06917} (2025).
+
+\bibitem[Lu and Qi(2026)]{lu}
+S.~Lu and X.-L. Qi.
+Agentic Publication Protocol: An attempt to modernize scientific publication.
+\arxivref{2606.27386} (2026).
+
+\bibitem[Roughgarden(2015)]{roughgarden}
+T.~Roughgarden.
+Communication complexity (for algorithm designers).
+\arxivref{1509.06257} (2015).
+
+\bibitem[Nerode(1958)]{nerode}
+A.~Nerode.
+\href{https://doi.org/10.1090/S0002-9939-1958-0135681-9}{Linear automaton transformations}.
+\emph{Proceedings of the American Mathematical Society} \textbf{9}, 541--544 (1958).
+
+\bibitem[Littman et al.(2001)]{littman}
+M.~L. Littman, R.~S. Sutton and S.~Singh.
+\href{https://papers.nips.cc/paper_files/paper/2001/hash/1e4d36177d71bbb3558e43af9577d70e-Abstract.html}{Predictive representations of state}.
+In \emph{Advances in Neural Information Processing Systems} \textbf{14} (2001).
+
+\bibitem[G{\'a}l and Miltersen(2007)]{gal}
+A.~G{\'a}l and P.~B. Miltersen.
+\href{https://doi.org/10.1016/j.tcs.2007.02.047}{The cell probe complexity of succinct data structures}.
+\emph{Theoretical Computer Science} \textbf{379}, 405--417 (2007).
+
+\bibitem[Buhrman et al.(2002)]{buhrman}
+H.~Buhrman, P.~B. Miltersen, J.~Radhakrishnan and S.~Venkatesh.
+\href{https://doi.org/10.1137/S0097539702405292}{Are bitvectors optimal?}
+\emph{SIAM Journal on Computing} \textbf{31}, 1723--1744 (2002).
+
+\bibitem[Lov{\'a}sz(1975)]{lovasz}
+L.~Lov{\'a}sz.
+\href{https://doi.org/10.1016/0012-365X(75)90058-8}{On the ratio of optimal integral and fractional covers}.
+\emph{Discrete Mathematics} \textbf{13}, 383--390 (1975).
 \end{thebibliography}
-\endgroup
+% Integer certificate for Appendix C. Remove the first three characters of each
+% weight line to recover window_239_weights.txt. These lines do not typeset.
+%W last 0 0 LLRLLRLR 1
+%W last 0 0 LLRLRRLR 1
+%W last 0 0 LLRR1LLR 1
+%W last 0 0 LLRR1LR1 1
+%W last 0 0 LLR11LRL 1
+%W last 0 0 LLR1111L 1
+%W last 0 0 LRLLRLLR 751610
+%W last 0 0 LRLLRRLR 705653
+%W last 0 0 LRLLRR1L 1
+%W last 0 0 LRLLR1LR 27201
+%W last 0 0 LRLLR11L 734113
+%W last 0 0 LRLLR111 450503
+%W last 0 0 LRLRLLRL 243842
+%W last 0 0 LRLRLLR1 39215
+%W last 0 0 LRLRLRLR 18167026
+%W last 0 0 LRLRLRRL 11169848
+%W last 0 0 LRLRLRR1 11374476
+%W last 0 0 LRLRLR1L 4283922
+%W last 0 0 LRLRLR11 3010570
+%W last 0 0 LRLRL111 1237901
+%W last 0 0 LRLRRLLR 16586900
+%W last 0 0 LRLRRLRL 61311
+%W last 0 0 LRLRRLR1 12795109
+%W last 0 0 LRLRR1LR 19164277
+%W last 0 0 LRLRR11L 5339475
+%W last 0 0 LRLRR111 5658538
+%W last 0 0 LRLR1LRL 12631486
+%W last 0 0 LRLR11LR 577457
+%W last 0 0 LRLR111L 5856047
+%W last 0 0 LRLR1111 5820595
+%W last 0 0 LRRLLRLR 51274
+%W last 0 0 LRRLLRRL 13350752
+%W last 0 0 LRRLLRR1 574367
+%W last 0 0 LRRLRLRL 4951078
+%W last 0 0 LRRLRLR1 4848764
+%W last 0 0 LRRLRRLR 339933
+%W last 0 0 LRRLRR11 1
+%W last 0 0 LRRLR1LR 13315353
+%W last 0 0 LRRLR11L 4483591
+%W last 0 0 LRRLR111 4483591
+%W last 0 0 LRR1LRLR 17980490
+%W last 0 0 LRR1LRR1 13083326
+%W last 0 0 LRR1LR11 618189
+%W last 0 0 LRR11LLR 137444
+%W last 0 0 LRR11LRL 4853673
+%W last 0 0 LRR11LR1 4546732
+%W last 0 0 LRR111LR 13794620
+%W last 0 0 LRR111R1 409255
+%W last 0 0 LRR1111L 4172901
+%W last 0 0 LRR11111 3861958
+%W last 0 0 LR1LLRRL 13305382
+%W last 0 0 LR1LLRR1 673896
+%W last 0 0 LR1LRLLR 508396
+%W last 0 0 LR1LRLRL 4870256
+%W last 0 0 LR1LRLR1 4767943
+%W last 0 0 LR1LRRLR 249193
+%W last 0 0 LR1LR1LR 13269353
+%W last 0 0 LR1LR11L 4714025
+%W last 0 0 LR1LR111 4714025
+%W last 0 0 LR11LRLR 18686428
+%W last 0 0 LR11LRR1 12529172
+%W last 0 0 LR11LR1L 1176883
+%W last 0 0 LR11LR11 700500
+%W last 0 0 LR111LLR 1124285
+%W last 0 0 LR111LRL 4631320
+%W last 0 0 LR111LR1 4733634
+%W last 0 0 LR1111LR 13427368
+%W last 0 0 LR11111L 4479737
+%W last 0 0 LR111111 4885218
+%W last 0 0 RLLRLRLR 15733914
+%W last 0 0 RLLRLRRL 1
+%W last 0 0 RLLRLR1L 12045587
+%W last 0 0 RLLRLR11 11903781
+%W last 0 0 RLLRRLLR 12883827
+%W last 0 0 RLLRRLRL 4621081
+%W last 0 0 RLLRRLR1 4621081
+%W last 0 0 RLLRR1LR 907883
+%W last 0 0 RLLRR11L 4621081
+%W last 0 0 RLLRR111 4762886
+%W last 0 0 RLLR1LLR 13024371
+%W last 0 0 RLLR1LRL 4550178
+%W last 0 0 RLLR1LR1 4550178
+%W last 0 0 RLLR11LR 909143
+%W last 0 0 RLLR111L 4621081
+%W last 0 0 RLLR1111 4479276
+%W last 0 0 RLRLLRLR 11650669
+%W last 0 0 RLRLLRRL 3814642
+%W last 0 0 RLRLLRR1 3959542
+%W last 0 0 RLRLLR1L 5284860
+%W last 0 0 RLRLLR11 4670392
+%W last 0 0 RLRLRLLR 11284791
+%W last 0 0 RLRLRLRL 6321216
+%W last 0 0 RLRLRLR1 6321216
+%W last 0 0 RLRLRRLR 65507
+%W last 0 0 RLRLR1LR 7638289
+%W last 0 0 RLRLR11L 6201146
+%W last 0 0 RLRLR111 6354768
+%W last 0 0 RLRL1111 165418
+%W last 0 0 RLRRLR1L 50803
+%W last 0 0 RLRRLR11 677089
+%W last 0 0 RLRR1RLR 237639
+%W last 0 0 RLRR11LR 1
+%W last 0 0 RLRR111L 348025
+%W last 0 0 RLRR1111 28984
+%W last 0 0 RLR1LRLR 13147718
+%W last 0 0 RLR1LRRL 3688171
+%W last 0 0 RLR1LRR1 3543272
+%W last 0 0 RLR1LR1L 6011183
+%W last 0 0 RLR1LR11 6330224
+%W last 0 0 RLR11LLR 11294670
+%W last 0 0 RLR11LRL 6311337
+%W last 0 0 RLR11LR1 6311337
+%W last 0 0 RLR111LR 7622627
+%W last 0 0 RLR1111L 6142670
+%W last 0 0 RLR11111 5729092
+%W last 0 0 RRLRLLRL 31325
+%W last 0 0 RRLRLLR1 31325
+%W last 0 0 RRLRLRR1 1
+%W last 0 0 RRLRLR1L 1442279
+%W last 0 0 RRLRL11L 58003
+%W last 0 0 RRLRL111 1334842
+%W last 0 0 RRLRRLRL 416939
+%W last 0 0 RRLRRLR1 416939
+%W last 0 0 RRLRR1LR 891299
+%W last 0 0 R1LRLRLR 14782407
+%W last 0 0 R1LRLRR1 1
+%W last 0 0 R1LRLR1L 12188241
+%W last 0 0 R1LRLR11 12542307
+%W last 0 0 R1LRL11L 283164
+%W last 0 0 R1LRRLLR 12862761
+%W last 0 0 R1LRRLRL 5561535
+%W last 0 0 R1LRRLR1 5271737
+%W last 0 0 R1LRR1LR 3180875
+%W last 0 0 R1LRR11L 5180517
+%W last 0 0 R1LRR111 4944175
+%W last 0 0 R1LR1LLR 11518965
+%W last 0 0 R1LR1LRL 4097565
+%W last 0 0 R1LR1LR1 4387364
+%W last 0 0 R1LR11LR 219872
+%W last 0 0 R1LR111L 3691517
+%W last 0 0 R1LR1111 3927859
+%W last 0 0 R11LLRLR 8862626
+%W last 0 0 R11LLRRL 3118185
+%W last 0 0 R11LLRR1 3407984
+%W last 0 0 R11LLR1L 4651970
+%W last 0 0 R11LLR11 4982850
+%W last 0 0 R11LRLLR 11915086
+%W last 0 0 R11LRLRL 6336981
+%W last 0 0 R11LRLR1 6336981
+%W last 0 0 R11LRRLR 1239457
+%W last 0 0 R11LRR11 1
+%W last 0 0 R11LR1LR 6065565
+%W last 0 0 R11LR11L 6266079
+%W last 0 0 R11LR111 6266079
+%W last 0 0 R11RLRLR 1456419
+%W last 0 0 R111LRLR 14130087
+%W last 0 0 R111LRRL 2913031
+%W last 0 0 R111LRR1 2623232
+%W last 0 0 R111LR1L 7316625
+%W last 0 0 R111LR11 7127551
+%W last 0 0 R1111LLR 11565282
+%W last 0 0 R1111LRL 6053818
+%W last 0 0 R1111LR1 6053818
+%W last 0 0 R11111LR 6030744
+%W last 0 0 R11111RL 636465
+%W last 0 0 R11111R1 636465
+%W last 0 0 R111111L 4948913
+%W last 0 0 R1111111 5137987
+%W last 0 0 1LRLLRR1 144900
+%W last 0 0 1LRLRLLR 417656
+%W last 0 0 1LRLR11L 185065
+%W last 0 0 1LRLR111 185065
+%W last 0 0 1LR1LRLR 878383
+%W last 0 0 1LR1LRRL 144900
+%W last 0 0 1LR1LR1L 404150
+%W last 0 0 1LR1LR11 262345
+%W last 0 0 1LR11LLR 433318
+%W last 0 0 1LR11RLR 156471
+%W last 0 0 1LR11R11 1
+%W last 0 0 1LR1111L 525415
+%W last 0 0 1LR11111 430878
+%W last 0 0 111LLRR1 1
+%W last 0 0 111LRLRL 35452
+%W last 0 0 111LRLR1 35452
+%W last 0 0 111LR1LR 631
+%W last 0 0 111RLRLR 142014
+%W last 0 0 1111LR11 141806
+%W last 0 0 1111RLRL 35452
+%W last 0 0 1111RLR1 35452
+%W last 0 0 11111LLR 631
+%W last 0 0 11111LRR 1
+%W last 2 0 LLRRLR1L 1
+%W last 2 0 LLRR1111 1
+%W last 2 0 LRLLRLLR 751610
+%W last 2 0 LRLLRRLR 705653
+%W last 2 0 LRLLR1LR 27201
+%W last 2 0 LRLLR11L 734114
+%W last 2 0 LRLLR111 450503
+%W last 2 0 LRLRLLRL 243842
+%W last 2 0 LRLRLLR1 39215
+%W last 2 0 LRLRLRLR 5726007
+%W last 2 0 LRLRLRRL 4911999
+%W last 2 0 LRLRLRR1 5116626
+%W last 2 0 LRLRLR1L 422248
+%W last 2 0 LRLRL11L 425552
+%W last 2 0 LRLRL111 812349
+%W last 2 0 LRLRRLLR 7322340
+%W last 2 0 LRLRRLR1 6432808
+%W last 2 0 LRLRR1LR 9919389
+%W last 2 0 LRLRR11L 2127669
+%W last 2 0 LRLRR111 2446732
+%W last 2 0 LRLR1LRL 6330494
+%W last 2 0 LRLR111L 2705551
+%W last 2 0 LRLR1111 2670099
+%W last 2 0 LRRLLRLR 1454649
+%W last 2 0 LRRLLRRL 7955984
+%W last 2 0 LRRLLRR1 1480591
+%W last 2 0 LRRLRLLR 267910
+%W last 2 0 LRRLRLRL 3434460
+%W last 2 0 LRRLRLR1 3332146
+%W last 2 0 LRRLRRLR 339933
+%W last 2 0 LRRLR1LR 8497590
+%W last 2 0 LRRLR11L 2966973
+%W last 2 0 LRRLR111 2966973
+%W last 2 0 LRR1LRLR 10510644
+%W last 2 0 LRR1LRRL 1154009
+%W last 2 0 LRR1LRR1 7936343
+%W last 2 0 LRR11LRL 3337055
+%W last 2 0 LRR11LR1 3030115
+%W last 2 0 LRR111LR 9382210
+%W last 2 0 LRR111R1 409255
+%W last 2 0 LRR1111L 2347189
+%W last 2 0 LRR11111 2654434
+%W last 2 0 LR1LLRLR 1465090
+%W last 2 0 LR1LLRRL 7910614
+%W last 2 0 LR1LLRR1 1580120
+%W last 2 0 LR1LRLLR 776305
+%W last 2 0 LR1LRLRL 3353639
+%W last 2 0 LR1LRLR1 3251325
+%W last 2 0 LR1LRRLR 249193
+%W last 2 0 LR1LR1LR 8451589
+%W last 2 0 LR1LR11L 3197407
+%W last 2 0 LR1LR111 3197407
+%W last 2 0 LR11LRLR 11154866
+%W last 2 0 LR11LRR1 6228181
+%W last 2 0 LR11LR1L 1712702
+%W last 2 0 LR11LR11 1854508
+%W last 2 0 LR111LLR 1969199
+%W last 2 0 LR111LRL 3114702
+%W last 2 0 LR111LR1 3217016
+%W last 2 0 LR1111LR 8032600
+%W last 2 0 LR11111L 3272213
+%W last 2 0 LR111111 3059505
+%W last 2 0 RLLRLRLR 15733914
+%W last 2 0 RLLRLR1L 12045587
+%W last 2 0 RLLRLR11 11903781
+%W last 2 0 RLLRRLLR 12883827
+%W last 2 0 RLLRRLRL 4621081
+%W last 2 0 RLLRRLR1 4621081
+%W last 2 0 RLLRR1LR 907883
+%W last 2 0 RLLRR11L 4621081
+%W last 2 0 RLLRR111 4762886
+%W last 2 0 RLLR1LLR 13024371
+%W last 2 0 RLLR1LRL 4550178
+%W last 2 0 RLLR1LR1 4550178
+%W last 2 0 RLLR11LR 909143
+%W last 2 0 RLLR111L 4621081
+%W last 2 0 RLLR1111 4479276
+%W last 2 0 RLRLLRLR 11712384
+%W last 2 0 RLRLLRRL 3814642
+%W last 2 0 RLRLLRR1 3959542
+%W last 2 0 RLRLLR1L 5284860
+%W last 2 0 RLRLLR11 4670392
+%W last 2 0 RLRLRLLR 11284791
+%W last 2 0 RLRLRLRL 6321216
+%W last 2 0 RLRLRLR1 6321216
+%W last 2 0 RLRLRRLR 65507
+%W last 2 0 RLRLR1LR 7638289
+%W last 2 0 RLRLR11L 6201146
+%W last 2 0 RLRLR111 6354768
+%W last 2 0 RLRL1111 165418
+%W last 2 0 RLRRLR1L 50803
+%W last 2 0 RLRRLR11 677089
+%W last 2 0 RLRR1RLR 237639
+%W last 2 0 RLRR111L 348025
+%W last 2 0 RLRR1111 28984
+%W last 2 0 RLR1LRLR 13086003
+%W last 2 0 RLR1LRRL 3688171
+%W last 2 0 RLR1LRR1 3543272
+%W last 2 0 RLR1LR1L 6011183
+%W last 2 0 RLR1LR11 6330224
+%W last 2 0 RLR11LLR 11123019
+%W last 2 0 RLR11LRL 6311337
+%W last 2 0 RLR11LR1 6311337
+%W last 2 0 RLR111LR 7794278
+%W last 2 0 RLR1111L 6142670
+%W last 2 0 RLR11111 5729092
+%W last 2 0 RRLRLLRL 31325
+%W last 2 0 RRLRLLR1 31325
+%W last 2 0 RRLRLRR1 1
+%W last 2 0 RRLRLR1L 107438
+%W last 2 0 RRLRLR11 1334842
+%W last 2 0 RRLRL11L 1392845
+%W last 2 0 RRLRRLRL 416939
+%W last 2 0 RRLRRLR1 416939
+%W last 2 0 RRLRR1LR 891299
+%W last 2 0 R1LLRLLR 1
+%W last 2 0 R1LLRRLR 1
+%W last 2 0 R1LLRR1L 1
+%W last 2 0 R1LLR11L 1
+%W last 2 0 R1LRLRLR 14782407
+%W last 2 0 R1LRLRRL 1
+%W last 2 0 R1LRLR1L 12188241
+%W last 2 0 R1LRLR11 12542307
+%W last 2 0 R1LRL11L 283164
+%W last 2 0 R1LRRLLR 12739331
+%W last 2 0 R1LRRLRL 5561535
+%W last 2 0 R1LRRLR1 5271737
+%W last 2 0 R1LRR1LR 3057445
+%W last 2 0 R1LRR11L 5180517
+%W last 2 0 R1LRR111 4944175
+%W last 2 0 R1LR1LLR 11985697
+%W last 2 0 R1LR1LRL 4097565
+%W last 2 0 R1LR1LR1 4387364
+%W last 2 0 R1LR111L 3691517
+%W last 2 0 R1LR1111 3927859
+%W last 2 0 R11LLRLR 8986056
+%W last 2 0 R11LLRRL 3804788
+%W last 2 0 R11LLRR1 4094587
+%W last 2 0 R11LLR1L 3965367
+%W last 2 0 R11LLR11 4296247
+%W last 2 0 R11LRLLR 11228483
+%W last 2 0 R11LRLRL 6336981
+%W last 2 0 R11LRLR1 6336981
+%W last 2 0 R11LRRLR 1239457
+%W last 2 0 R11LR1LR 6752168
+%W last 2 0 R11LR11L 6266079
+%W last 2 0 R11LR111 6266079
+%W last 2 0 R11RLRLR 1456419
+%W last 2 0 R111LRLR 14006657
+%W last 2 0 R111LRRL 2913031
+%W last 2 0 R111LRR1 2623232
+%W last 2 0 R111LR1L 7316625
+%W last 2 0 R111LR11 7127551
+%W last 2 0 R1111LLR 11221981
+%W last 2 0 R1111LRL 6053818
+%W last 2 0 R1111LR1 6053818
+%W last 2 0 R11111LR 6374045
+%W last 2 0 R11111RL 636465
+%W last 2 0 R11111R1 636465
+%W last 2 0 R111111L 4948913
+%W last 2 0 R1111111 5137987
+%W last 2 0 1LRLLRLR 61716
+%W last 2 0 1LRLLRR1 144900
+%W last 2 0 1LRLRLLR 417656
+%W last 2 0 1LRLR11L 185065
+%W last 2 0 1LRLR111 185065
+%W last 2 0 1LR1LRLR 816668
+%W last 2 0 1LR1LRRL 144900
+%W last 2 0 1LR1LR1L 404150
+%W last 2 0 1LR1LR11 262345
+%W last 2 0 1LR11LLR 261667
+%W last 2 0 1LR11RLR 156471
+%W last 2 0 1LR111LR 171651
+%W last 2 0 1LR1111L 525415
+%W last 2 0 1LR11111 430878
+%W last 2 0 1L111111 1
+%W last 2 0 111LRLRL 35452
+%W last 2 0 111LRLR1 35452
+%W last 2 0 111LR1LR 631
+%W last 2 0 111RLRLR 142014
+%W last 2 0 1111LR11 141806
+%W last 2 0 1111RLRL 35452
+%W last 2 0 1111RLR1 35452
+%W last 2 0 11111LLR 631
+%W middle 0 0 LLRLLR1L 1
+%W middle 0 0 LLRRLR1L 1
+%W middle 0 0 LRLLRLLR 677092
+%W middle 0 0 LRLLRRLR 1163430
+%W middle 0 0 LRLLR11L 453530
+%W middle 0 0 LRLRLRRL 7283575
+%W middle 0 0 LRLRLR1L 9811556
+%W middle 0 0 LRLRL11L 613429
+%W middle 0 0 LRLRRLLR 7083336
+%W middle 0 0 LRLRRLRL 4183056
+%W middle 0 0 LRLRR1LR 2909909
+%W middle 0 0 LRLRR11L 2566579
+%W middle 0 0 LRLR1LLR 733285
+%W middle 0 0 LRLR1LRL 9568918
+%W middle 0 0 LRLR111L 8242782
+%W middle 0 0 LRRLLRRL 3158046
+%W middle 0 0 LRRLLR1L 6152839
+%W middle 0 0 LRRLRLRL 5067566
+%W middle 0 0 LRRLR1LR 1405090
+%W middle 0 0 LRRLR11L 4572803
+%W middle 0 0 LRR1LRRL 3498249
+%W middle 0 0 LRR1LR1L 1026575
+%W middle 0 0 LRR11LLR 3201736
+%W middle 0 0 LRR11LRL 4792091
+%W middle 0 0 LRR1111L 4149108
+%W middle 0 0 LR1LLRLR 2526722
+%W middle 0 0 LR1LLRRL 2981828
+%W middle 0 0 LR1LLR1L 6636281
+%W middle 0 0 LR1LRLLR 1372550
+%W middle 0 0 LR1LRLRL 4809083
+%W middle 0 0 LR1LR1LR 1338633
+%W middle 0 0 LR1LR11L 4815173
+%W middle 0 0 LR11LRLR 6897535
+%W middle 0 0 LR11LRRL 4287277
+%W middle 0 0 LR11LR1L 310530
+%W middle 0 0 LR111LLR 3601077
+%W middle 0 0 LR111LRL 4481482
+%W middle 0 0 LR1111LR 2253451
+%W middle 0 0 LR11111L 4632369
+%W middle 0 0 RLLRLRLR 5820314
+%W middle 0 0 RLLRLRRL 5331972
+%W middle 0 0 RLLRLR1L 7239645
+%W middle 0 0 RLLRRLLR 710653
+%W middle 0 0 RLLRRLRL 4674599
+%W middle 0 0 RLLRR1LR 2635157
+%W middle 0 0 RLLRR11L 4523545
+%W middle 0 0 RLLR1LLR 3340758
+%W middle 0 0 RLLR1LRL 4637706
+%W middle 0 0 RLLR11LR 860832
+%W middle 0 0 RLLR111L 4543112
+%W middle 0 0 RLRLLRLR 1311019
+%W middle 0 0 RLRLLRRL 4939506
+%W middle 0 0 RLRLLR1L 4311206
+%W middle 0 0 RLRLRLLR 2138164
+%W middle 0 0 RLRLRLRL 5416299
+%W middle 0 0 RLRLRL1L 27773
+%W middle 0 0 RLRLR1LR 1463637
+%W middle 0 0 RLRLR11L 6498473
+%W middle 0 0 RLRL111L 561333
+%W middle 0 0 RLR1LRRL 4970890
+%W middle 0 0 RLR1LR1L 4434185
+%W middle 0 0 RLR11LRL 6538550
+%W middle 0 0 RLR111LR 4718777
+%W middle 0 0 RLR1111L 5770848
+%W middle 0 0 RLR11111 508283
+%W middle 0 0 RRLRL111 886252
+%W middle 0 0 RRLRRLRL 663531
+%W middle 0 0 R1LLRRLR 1
+%W middle 0 0 R1LLR11L 1
+%W middle 0 0 R1LRLLRL 115605
+%W middle 0 0 R1LRLRRL 7977206
+%W middle 0 0 R1LRLR1L 5691676
+%W middle 0 0 R1LRL11L 1112600
+%W middle 0 0 R1LRRLRL 5111873
+%W middle 0 0 R1LRR11L 4092663
+%W middle 0 0 R1LR1LLR 2911257
+%W middle 0 0 R1LR1LRL 5205112
+%W middle 0 0 R1LR11LR 3491519
+%W middle 0 0 R1LR111L 4498283
+%W middle 0 0 R11LLRRL 5240810
+%W middle 0 0 R11LLR1L 3699740
+%W middle 0 0 R11LRLRL 6891266
+%W middle 0 0 R11LRRLR 680905
+%W middle 0 0 R11LR1LR 5343583
+%W middle 0 0 R11LR11L 6158594
+%W middle 0 0 R11RLRLR 2039714
+%W middle 0 0 R111LRRL 4870990
+%W middle 0 0 R111LR1L 4562973
+%W middle 0 0 R1111LRL 6208002
+%W middle 0 0 R11111LR 3155044
+%W middle 0 0 R11111RL 417173
+%W middle 0 0 R111111L 3750340
+%W middle 0 0 1LRLLRLR 414362
+%W middle 0 0 1LRLLRRL 220609
+%W middle 0 0 1LRLLRR1 179933
+%W middle 0 0 1LRLLR1L 101953
+%W middle 0 0 1LRLRLLR 252861
+%W middle 0 0 1LRLRRLR 30391
+%W middle 0 0 1LRLR1LR 222512
+%W middle 0 0 1LRLR11L 239626
+%W middle 0 0 1LRL1LLR 260422
+%W middle 0 0 1LRRLRLR 685550
+%W middle 0 0 1LRRLRL1 16242
+%W middle 0 0 1LRRLRR1 46357
+%W middle 0 0 1LR1111L 493756
+%W middle 0 1 LLRLR111 1
+%W middle 0 1 LLRRLR11 1
+%W middle 0 1 LRLLRLLR 493429
+%W middle 0 1 LRLLRLR1 915878
+%W middle 0 1 LRLLRRLR 2412472
+%W middle 0 1 LRLLRR11 125040
+%W middle 0 1 LRLLR111 1338035
+%W middle 0 1 LRLRLLRR 2482637
+%W middle 0 1 LRLRLRLR 2589612
+%W middle 0 1 LRLRLR11 7325565
+%W middle 0 1 LRLRRLLR 5046839
+%W middle 0 1 LRLRRLR1 3055676
+%W middle 0 1 LRLR1LR1 8655595
+%W middle 0 1 LRLR11LR 4956648
+%W middle 0 1 LRLR1111 8032705
+%W middle 0 1 LRRLLRR1 2942336
+%W middle 0 1 LRRLLR11 5173399
+%W middle 0 1 LRRLRLLR 3178399
+%W middle 0 1 LRRLRLR1 4904617
+%W middle 0 1 LRRLR1LR 4007069
+%W middle 0 1 LRRLR111 3985188
+%W middle 0 1 LRR1LRLR 6260922
+%W middle 0 1 LRR1LRR1 3863303
+%W middle 0 1 LRR1LR11 555292
+%W middle 0 1 LRR11LLR 1955630
+%W middle 0 1 LRR11LRR 611
+%W middle 0 1 LRR11LR1 4059863
+%W middle 0 1 LRR111LR 2924189
+%W middle 0 1 LRR11111 3420146
+%W middle 0 1 LR1LLRR1 2685273
+%W middle 0 1 LR1LLR11 6730676
+%W middle 0 1 LR1LRLLR 3988937
+%W middle 0 1 LR1LRLR1 5087372
+%W middle 0 1 LR1LRL11 178951
+%W middle 0 1 LR1LR1LR 4027902
+%W middle 0 1 LR1LR111 5787081
+%W middle 0 1 LR11LRLR 1326187
+%W middle 0 1 LR11LRR1 3932020
+%W middle 0 1 LR11LR11 589270
+%W middle 0 1 LR111LR1 4726379
+%W middle 0 1 LR1111LR 2985485
+%W middle 0 1 LR111111 4072976
+%W middle 0 1 RLLRLLRR 39861
+%W middle 0 1 RLLRLRR1 2367846
+%W middle 0 1 RLLRLR11 6421260
+%W middle 0 1 RLLRRLLR 1060126
+%W middle 0 1 RLLRRLR1 4772249
+%W middle 0 1 RLLRR1LR 1172503
+%W middle 0 1 RLLRR111 4058551
+%W middle 0 1 RLLR1LLR 4396377
+%W middle 0 1 RLLR1LR1 4487434
+%W middle 0 1 RLLR11LR 4376170
+%W middle 0 1 RLLR1111 4619094
+%W middle 0 1 RLRLLRLR 7019283
+%W middle 0 1 RLRLLRR1 4296690
+%W middle 0 1 RLRLLR11 5193824
+%W middle 0 1 RLRLRLLR 5950186
+%W middle 0 1 RLRLRLR1 6626311
+%W middle 0 1 RLRLRL11 2344
+%W middle 0 1 RLRLR1LR 5411077
+%W middle 0 1 RLRLR111 6277481
+%W middle 0 1 RLRL1111 2695413
+%W middle 0 1 RLRRLRLR 3418014
+%W middle 0 1 RLRRLRR1 1609004
+%W middle 0 1 RLRRLR11 182499
+%W middle 0 1 RLR1LRLR 3735871
+%W middle 0 1 RLR1LRR1 4979900
+%W middle 0 1 RLR1LR11 4313247
+%W middle 0 1 RLR11LLR 3145137
+%W middle 0 1 RLR11LRR 391885
+%W middle 0 1 RLR11LR1 4777566
+%W middle 0 1 RLR11RLR 624071
+%W middle 0 1 RLR111LR 3074032
+%W middle 0 1 RLR11111 4006415
+%W middle 0 1 RRLRLLRR 1598263
+%W middle 0 1 R1LLR111 650922
+%W middle 0 1 R1LRLLRR 2499297
+%W middle 0 1 R1LRLR11 3324894
+%W middle 0 1 R1LRRLR1 3643669
+%W middle 0 1 R1LRR1LR 1502799
+%W middle 0 1 R1LRR111 213108
+%W middle 0 1 R1LR1LLR 576519
+%W middle 0 1 R1LR1LRR 30391
+%W middle 0 1 R1LR1LR1 5394362
+%W middle 0 1 R1LR11LR 6173816
+%W middle 0 1 R1LR1111 4503329
+%W middle 0 1 R11LLRR1 3817224
+%W middle 0 1 R11LLR11 2237182
+%W middle 0 1 R11LRLLR 2677188
+%W middle 0 1 R11LRLR1 8825590
+%W middle 0 1 R11LRRLR 5655102
+%W middle 0 1 R11LR1LR 4278843
+%W middle 0 1 R11LR111 7098407
+%W middle 0 1 R11RLRLR 6312586
+%W middle 0 1 R11RLRL1 1313755
+%W middle 0 1 R111LRLR 2225744
+%W middle 0 1 R111LRR1 3945205
+%W middle 0 1 R111LR11 4084518
+%W middle 0 1 R1111LR1 5959972
+%W middle 0 1 R11111LR 3347128
+%W middle 0 1 1LLRR111 599678
+%W middle 0 1 1LRLLRLR 1283667
+%W middle 0 1 1LRLLR11 822810
+%W middle 0 1 1LRLRLLR 539429
+%W middle 0 1 1LRLR1LR 68561
+%W middle 0 1 1LRLR111 125475
+%W middle 0 1 1LRL11LR 360936
+%W middle 0 1 1LRL1111 1239417
+%W middle 0 1 1LRRLRLR 903655
+%W middle 0 1 1LRRLRR1 823622
+%W middle 0 1 1LRRLR11 724959
+%W middle 0 1 1LRR1LRR 1
+%W middle 0 1 11LRLRR1 957142
+%W middle 0 1 11LRRLLR 123741
+%W middle 0 2 LRLRLLRL 1208479
+%W middle 0 2 LRLRLRLR 5781989
+%W middle 0 2 LRLRL11L 1439559
+%W middle 0 2 LRLRR1LR 3212190
+%W middle 0 2 LRLR1LLR 676357
+%W middle 0 2 LRLR11LR 2318596
+%W middle 0 2 LRRLLRLR 1388619
+%W middle 0 2 LRRLRLLR 3204194
+%W middle 0 2 LRRLR1LR 1907950
+%W middle 0 2 LRR1LRLR 6969694
+%W middle 0 2 LRR111LR 3397570
+%W middle 0 2 LR1LRLLR 2465458
+%W middle 0 2 LR1LR1LR 1944175
+%W middle 0 2 LR1111LR 1534178
+%W middle 0 2 RLLRLRLR 1153863
+%W middle 0 2 RLLRRLLR 5516795
+%W middle 0 2 RLLR11LR 1000954
+%W middle 0 2 RLRLLRLR 4353175
+%W middle 0 2 RLRLLRRL 151037
+%W middle 0 2 RLRLRLLR 2542259
+%W middle 0 2 RLRLRR1L 1
+%W middle 0 2 RLRLR1LR 3857610
+%W middle 0 2 RLR1LRLR 7399475
+%W middle 0 2 RLR11LLR 3994963
+%W middle 0 2 RRLRLRLL 353725
+%W middle 0 2 RRLRLRRL 666524
+%W middle 0 2 RRLRLR1L 155094
+%W middle 0 2 RRLRLR11 803195
+%W middle 0 2 RRLRL11L 1601425
+%W middle 0 2 R1LRLLRL 1505553
+%W middle 0 2 R1LRLRLL 1142803
+%W middle 0 2 R1LRLRLR 2941218
+%W middle 0 2 R1LRLR1L 271095
+%W middle 0 2 R1LRL11L 216931
+%W middle 0 2 R1LRRLLR 868993
+%W middle 0 2 R1LRR1LR 5402833
+%W middle 0 2 R1L11LRL 1
+%W middle 0 2 R11LLRLL 254631
+%W middle 0 2 R11LLRLR 2736505
+%W middle 0 2 R11LRLLR 4309435
+%W middle 0 2 R11LR11L 72554
+%W middle 0 2 R111LRLL 441678
+%W middle 0 2 R111LRLR 6835577
+%W middle 0 2 R111LRRL 365902
+%W middle 0 2 R1111LLR 2386479
+%W middle 0 2 R11111LR 1810286
+%W middle 0 2 R11111RL 1851399
+%W middle 0 2 R11111R1 38390
+%W middle 0 2 1LLRLRLR 223415
+%W middle 0 2 1LRLLRR1 108454
+%W middle 0 2 11LRLRLR 455805
+%W middle 0 3 LLRRLRL1 1
+%W middle 0 3 LRLLRLRR 80337
+%W middle 0 3 LRLLR1LR 117323
+%W middle 0 3 LRLRLLRR 242497
+%W middle 0 3 LRLRLLR1 2628761
+%W middle 0 3 LRLRLRLR 3986844
+%W middle 0 3 LRLRLRL1 5029710
+%W middle 0 3 LRLRRLRR 10178
+%W middle 0 3 LRLRR1LR 4646814
+%W middle 0 3 LRLR1LLR 1313408
+%W middle 0 3 LRLR1LRR 438763
+%W middle 0 3 LRLR1LR1 793915
+%W middle 0 3 LRRLLRLR 1223957
+%W middle 0 3 LRRLLR11 122424
+%W middle 0 3 LRRLRLRR 1280
+%W middle 0 3 LRRLR111 93603
+%W middle 0 3 LRR11LLR 1586229
+%W middle 0 3 LRR11LRR 153105
+%W middle 0 3 LR1LLRLR 2660516
+%W middle 0 3 LR11LRLR 5973885
+%W middle 0 3 LR111LLR 2780830
+%W middle 0 3 RLLRLLRR 215338
+%W middle 0 3 RLLRLLR1 471012
+%W middle 0 3 RLLRLRLR 6149656
+%W middle 0 3 RLLRLR11 249757
+%W middle 0 3 RLLRR1LR 2391161
+%W middle 0 3 RLRRLRL1 421412
+%W middle 0 3 RLR1LRLR 1097837
+%W middle 0 3 RLR11LLR 51216
+%W middle 0 3 RLR11LR1 922963
+%W middle 0 3 RLR111LR 1206168
+%W middle 0 3 RRLRLLR1 1641898
+%W middle 0 3 RRLRLRL1 1546749
+%W middle 0 3 RRLRLR11 1059467
+%W middle 0 3 RRLRRLRR 61123
+%W middle 0 3 R1LLR1LR 1
+%W middle 0 3 R1LRLLRR 962240
+%W middle 0 3 R1LRLLR1 3920784
+%W middle 0 3 R1LRLRLR 2848094
+%W middle 0 3 R1LRLRL1 5689598
+%W middle 0 3 R1LRRLR1 60782
+%W middle 0 3 R1LRR1LR 472393
+%W middle 0 3 R1LR1LLR 1616462
+%W middle 0 3 R1LR11LR 1279898
+%W middle 0 3 R11LLRR1 361643
+%W middle 0 3 R11LRLLR 1065225
+%W middle 0 3 R11LRLRR 658024
+%W middle 0 3 R11LRR11 1
+%W middle 0 3 R11LR1LR 2510405
+%W middle 0 3 R111LRLR 1289264
+%W middle 0 3 R111LRL1 586864
+%W middle 0 3 R1111LLR 879304
+%W middle 0 3 R1111LRR 743001
+%W middle 0 3 1LLRLRL1 433946
+%W middle 0 3 1LRLLRL1 35803
+%W middle 0 3 1LRLRLLR 35453
+%W middle 0 3 1LRRLRLR 259637
+%W middle 0 3 11LRLRLR 686444
+%W middle 0 3 11LRLRR1 106211
+%W middle 2 0 LLRRLR11 1
+%W middle 2 0 LRLLRLLR 838331
+%W middle 2 0 LRLLRRLR 858958
+%W middle 2 0 LRLLR11L 528930
+%W middle 2 0 LRLRLLRL 690168
+%W middle 2 0 LRLRLRRL 3074412
+%W middle 2 0 LRLRLR11 1827467
+%W middle 2 0 LRLRL111 58431
+%W middle 2 0 LRLRRLRL 3461895
+%W middle 2 0 LRLRR11L 1808255
+%W middle 2 0 LRLR1LRL 3646616
+%W middle 2 0 LRLR11LR 3086407
+%W middle 2 0 LRLR111L 2533036
+%W middle 2 0 LRRLLRRL 2048592
+%W middle 2 0 LRRLLR1L 2510733
+%W middle 2 0 LRRLRLRL 3613841
+%W middle 2 0 LRRLR1LR 2456576
+%W middle 2 0 LRRLR11L 2829353
+%W middle 2 0 LRR1LRRL 3559845
+%W middle 2 0 LRR1LR1L 1390349
+%W middle 2 0 LRR11LLR 936488
+%W middle 2 0 LRR11LRL 3387838
+%W middle 2 0 LRR111LR 2375742
+%W middle 2 0 LRR1111L 2513309
+%W middle 2 0 LR1LLRLR 3360667
+%W middle 2 0 LR1LLRRL 2633434
+%W middle 2 0 LR1LLR1L 1987967
+%W middle 2 0 LR1LRLRL 3214981
+%W middle 2 0 LR1LRRLR 1264
+%W middle 2 0 LR1LR1LR 2930925
+%W middle 2 0 LR1LR11L 3493442
+%W middle 2 0 LR11LRLR 2556692
+%W middle 2 0 LR11LRRL 3583601
+%W middle 2 0 LR11LR1L 1186509
+%W middle 2 0 LR111LRL 2923749
+%W middle 2 0 LR1111LR 2777866
+%W middle 2 0 LR11111L 3239151
+%W middle 2 0 RLLRLRLR 6177625
+%W middle 2 0 RLLRLRRL 5467713
+%W middle 2 0 RLLRLR1L 7097357
+%W middle 2 0 RLLRRLRL 4617198
+%W middle 2 0 RLLRR1LR 3024101
+%W middle 2 0 RLLRR11L 4518204
+%W middle 2 0 RLLR1LLR 3132861
+%W middle 2 0 RLLR1LRL 4757197
+%W middle 2 0 RLLR11LR 1381132
+%W middle 2 0 RLLR111L 4608474
+%W middle 2 0 RLRLLRLR 1247471
+%W middle 2 0 RLRLLRRL 4877509
+%W middle 2 0 RLRLLR1L 4605729
+%W middle 2 0 RLRLRLLR 2732989
+%W middle 2 0 RLRLRLRL 5431531
+%W middle 2 0 RLRLRLR1 103194
+%W middle 2 0 RLRLRRLR 165108
+%W middle 2 0 RLRLR1LR 1160354
+%W middle 2 0 RLRLR11L 6370022
+%W middle 2 0 RLRL111L 664200
+%W middle 2 0 RLRR111L 88056
+%W middle 2 0 RLR1LRRL 4844870
+%W middle 2 0 RLR1LR1L 4400214
+%W middle 2 0 RLR11LLR 379061
+%W middle 2 0 RLR11LRL 6491241
+%W middle 2 0 RLR111LR 2842144
+%W middle 2 0 RLR1111L 5787334
+%W middle 2 0 RLR11111 376105
+%W middle 2 0 RRLRL111 395290
+%W middle 2 0 RRLRRLRL 639587
+%W middle 2 0 R1LLRRLR 560952
+%W middle 2 0 R1LRLRRL 7140881
+%W middle 2 0 R1LRLR1L 3827457
+%W middle 2 0 R1LRLR11 1419685
+%W middle 2 0 R1LRL11L 1159557
+%W middle 2 0 R1LRRLRL 5742390
+%W middle 2 0 R1LRR11L 3449234
+%W middle 2 0 R1LR1LLR 3006916
+%W middle 2 0 R1LR1LRL 5597020
+%W middle 2 0 R1LR11LR 3816630
+%W middle 2 0 R1LR111L 4165151
+%W middle 2 0 R11LLRRL 5487440
+%W middle 2 0 R11LLR1L 3840565
+%W middle 2 0 R11LRLRL 6481910
+%W middle 2 0 R11LRRLR 1274350
+%W middle 2 0 R11LR1LR 5207101
+%W middle 2 0 R11LR11L 5772808
+%W middle 2 0 R11RLRLL 48900
+%W middle 2 0 R11RLRLR 2496637
+%W middle 2 0 R111LRRL 3894640
+%W middle 2 0 R111LR1L 4620648
+%W middle 2 0 R1111LRL 6278235
+%W middle 2 0 R11111LR 3613364
+%W middle 2 0 R11111RL 879345
+%W middle 2 0 R111111L 3262282
+%W middle 2 0 R1111111 215447
+%W middle 2 0 1LRLLRLR 11680
+%W middle 2 0 1LRLLRRL 117485
+%W middle 2 0 1LRLLRR1 157157
+%W middle 2 0 1LRLLR1L 320075
+%W middle 2 0 1LRLRLLR 627767
+%W middle 2 0 1LRLRRLR 162782
+%W middle 2 0 1LRLR1LR 196503
+%W middle 2 0 1LRLR11L 265230
+%W middle 2 0 1LRL1LLR 5102
+%W middle 2 0 1LRRLRLR 1136461
+%W middle 2 0 1LRRLRR1 71207
+%W middle 2 0 1LR1111L 410440
+%W middle 2 1 LRLLRLR1 744664
+%W middle 2 1 LRLLRRLR 1488042
+%W middle 2 1 LRLLRR11 232771
+%W middle 2 1 LRLLR111 1029495
+%W middle 2 1 LRLRLLRR 228376
+%W middle 2 1 LRLRRLR1 2335628
+%W middle 2 1 LRLRR1LR 2047039
+%W middle 2 1 LRLR1LR1 3299426
+%W middle 2 1 LRLR11LR 4700341
+%W middle 2 1 LRLR1111 2792490
+%W middle 2 1 LRRLLRR1 1756368
+%W middle 2 1 LRRLLR11 2142113
+%W middle 2 1 LRRLRLR1 3467403
+%W middle 2 1 LRRLR1LR 2975087
+%W middle 2 1 LRRLR111 2561032
+%W middle 2 1 LRR1LRLR 1785107
+%W middle 2 1 LRR1LRR1 3542262
+%W middle 2 1 LRR1LR11 747124
+%W middle 2 1 LRR11LLR 174572
+%W middle 2 1 LRR11LRR 121543
+%W middle 2 1 LRR11LR1 2449979
+%W middle 2 1 LRR111LR 2517755
+%W middle 2 1 LRR11111 2292618
+%W middle 2 1 LR1LLRR1 2675041
+%W middle 2 1 LR1LLR11 2107933
+%W middle 2 1 LR1LRLLR 625815
+%W middle 2 1 LR1LRLRL 40016
+%W middle 2 1 LR1LRLR1 3490662
+%W middle 2 1 LR1LRL11 3087
+%W middle 2 1 LR1LR1LR 3664204
+%W middle 2 1 LR1LR111 4140371
+%W middle 2 1 LR11LRLR 3248928
+%W middle 2 1 LR11LRR1 3418606
+%W middle 2 1 LR11LR11 1361803
+%W middle 2 1 LR111LRR 31410
+%W middle 2 1 LR111LR1 3115468
+%W middle 2 1 LR1111LR 2625521
+%W middle 2 1 LR111111 2432173
+%W middle 2 1 RLLRLLRR 259458
+%W middle 2 1 RLLRLRR1 3507356
+%W middle 2 1 RLLRLR11 6464662
+%W middle 2 1 RLLRRLLR 773656
+%W middle 2 1 RLLRRLR1 4917473
+%W middle 2 1 RLLRR1LR 686815
+%W middle 2 1 RLLRR111 4180095
+%W middle 2 1 RLLR1LLR 4273033
+%W middle 2 1 RLLR1LR1 4618987
+%W middle 2 1 RLLR11LR 5074106
+%W middle 2 1 RLLR1111 4358539
+%W middle 2 1 RLRLLRLR 7280100
+%W middle 2 1 RLRLLRR1 4358176
+%W middle 2 1 RLRLLR11 4963516
+%W middle 2 1 RLRLRLLR 5953601
+%W middle 2 1 RLRLRLR1 6241932
+%W middle 2 1 RLRLRL11 139163
+%W middle 2 1 RLRLR1LR 5294423
+%W middle 2 1 RLRLR111 6348745
+%W middle 2 1 RLRL1111 2306199
+%W middle 2 1 RLRRLRLR 3087916
+%W middle 2 1 RLRRLRR1 1142974
+%W middle 2 1 RLR1LRLR 3641596
+%W middle 2 1 RLR1LRR1 4803105
+%W middle 2 1 RLR1LR11 4743119
+%W middle 2 1 RLR11LLR 3409727
+%W middle 2 1 RLR11LRR 286331
+%W middle 2 1 RLR11LR1 5355993
+%W middle 2 1 RLR11RLR 479298
+%W middle 2 1 RLR111LR 4103982
+%W middle 2 1 RLR11111 4297318
+%W middle 2 1 RRLRLLRR 1133407
+%W middle 2 1 R1LLRRLR 1067703
+%W middle 2 1 R1LLR111 622034
+%W middle 2 1 R1LRLLRR 2069575
+%W middle 2 1 R1LRLR11 4050718
+%W middle 2 1 R1LRRLR1 3346924
+%W middle 2 1 R1LRR1LR 1074511
+%W middle 2 1 R1LRR111 487673
+%W middle 2 1 R1LR1LLR 1490466
+%W middle 2 1 R1LR1LR1 5379103
+%W middle 2 1 R1LR11LR 5168951
+%W middle 2 1 R1LR1111 4040422
+%W middle 2 1 R11LLRR1 4012524
+%W middle 2 1 R11LLR11 2380766
+%W middle 2 1 R11LRLLR 2547789
+%W middle 2 1 R11LRLR1 8630182
+%W middle 2 1 R11LRRLR 5697892
+%W middle 2 1 R11LR1LR 3718112
+%W middle 2 1 R11LR111 6957428
+%W middle 2 1 R11RLRLR 6821879
+%W middle 2 1 R11RLRL1 290356
+%W middle 2 1 R111LLRR 211815
+%W middle 2 1 R111LRLR 2382921
+%W middle 2 1 R111LRR1 4010265
+%W middle 2 1 R111LR11 3952833
+%W middle 2 1 R1111LR1 6063260
+%W middle 2 1 R11111LR 4252071
+%W middle 2 1 1LLRR111 358982
+%W middle 2 1 1LRLLRLR 1039955
+%W middle 2 1 1LRLLR11 923282
+%W middle 2 1 1LRLRLLR 514572
+%W middle 2 1 1LRLRRLR 93796
+%W middle 2 1 1LRLR1LR 304054
+%W middle 2 1 1LRL1111 1286718
+%W middle 2 1 1LRRLRLR 914797
+%W middle 2 1 1LRRLRR1 779613
+%W middle 2 1 1LRRLR11 264199
+%W middle 2 1 11LRLRR1 406492
+%W middle 2 2 LLR1LLRL 1
+%W middle 2 2 LRLRLRLR 625531
+%W middle 2 2 LRLRLRRL 952469
+%W middle 2 2 LRLRLR1L 1507661
+%W middle 2 2 LRLRL11L 2413519
+%W middle 2 2 LRLRRLLR 475350
+%W middle 2 2 LRLRR1LR 1685590
+%W middle 2 2 LRLR1LLR 2501029
+%W middle 2 2 LRL11LRL 25589
+%W middle 2 2 LRRLLRLR 2511142
+%W middle 2 2 LRRLLRRL 8530
+%W middle 2 2 LRRLRLLR 1526791
+%W middle 2 2 LRRLR1LR 400007
+%W middle 2 2 LRR1LRLR 2612685
+%W middle 2 2 LRR111LR 690231
+%W middle 2 2 LR1LLRLR 671829
+%W middle 2 2 LR1LRLLR 1841918
+%W middle 2 2 LR111LLR 2387553
+%W middle 2 2 LR1111LR 23683
+%W middle 2 2 RLLRLRLR 1146293
+%W middle 2 2 RLLRRLLR 6658977
+%W middle 2 2 RLRLLRLR 4057184
+%W middle 2 2 RLRLRLLR 1896283
+%W middle 2 2 RLRLR1LR 4044904
+%W middle 2 2 RLR1LRLR 7777481
+%W middle 2 2 RLR11LLR 3824186
+%W middle 2 2 RLR111LR 1969483
+%W middle 2 2 RRLRLRLL 979038
+%W middle 2 2 RRLRLRRL 145764
+%W middle 2 2 RRLRLR11 1078104
+%W middle 2 2 RRLRL11L 1161276
+%W middle 2 2 RRLRL111 383009
+%W middle 2 2 R1LRLLRL 667861
+%W middle 2 2 R1LRLRLL 1178692
+%W middle 2 2 R1LRLRLR 2781994
+%W middle 2 2 R1LRLR1L 2084064
+%W middle 2 2 R1LRL11L 1009999
+%W middle 2 2 R1LRRLLR 515111
+%W middle 2 2 R1LRR1LR 4847256
+%W middle 2 2 R11LLRLL 154307
+%W middle 2 2 R11LLRLR 1670290
+%W middle 2 2 R11LRLLR 4468888
+%W middle 2 2 R11LR11L 527333
+%W middle 2 2 R111LRLL 12400
+%W middle 2 2 R111LRLR 7372847
+%W middle 2 2 R111LRRL 1646133
+%W middle 2 2 R1111LLR 2506034
+%W middle 2 2 R11111LR 663581
+%W middle 2 2 R11111RL 1944360
+%W middle 2 2 R11111R1 530870
+%W middle 2 2 1LLRLRL1 1251
+%W middle 2 2 1LR1LRLR 225891
+%W middle 2 2 11LRLRLR 243749
+%W middle 2 3 LRLLRLRR 5687
+%W middle 2 3 LRLLR1LR 418852
+%W middle 2 3 LRLRLLRR 2822921
+%W middle 2 3 LRLRLLR1 1787399
+%W middle 2 3 LRLRLRLR 606690
+%W middle 2 3 LRLRLRL1 2343306
+%W middle 2 3 LRLRRLR1 81968
+%W middle 2 3 LRLRR1LR 12880
+%W middle 2 3 LRLR1LRR 264753
+%W middle 2 3 LRLR1LR1 323691
+%W middle 2 3 LRRLLRLR 335071
+%W middle 2 3 LRRLRLLR 1673159
+%W middle 2 3 LRR1LRLR 419292
+%W middle 2 3 LRR11LLR 1752173
+%W middle 2 3 LRR11LR1 297375
+%W middle 2 3 LR1LLRLR 3237765
+%W middle 2 3 LR1LRLLR 1593495
+%W middle 2 3 LR11LRLR 2282679
+%W middle 2 3 LR111LLR 896845
+%W middle 2 3 RLLRLRLR 7312400
+%W middle 2 3 RLLRLR11 169153
+%W middle 2 3 RLLRRLLR 90927
+%W middle 2 3 RLLRRLRR 22333
+%W middle 2 3 RLLRR1LR 2563784
+%W middle 2 3 RLLR1LR1 33499
+%W middle 2 3 RLRRLRL1 603530
+%W middle 2 3 RLR1LRLR 1107157
+%W middle 2 3 RLR11LR1 581192
+%W middle 2 3 RRLRLLR1 1634721
+%W middle 2 3 RRLRLRL1 1396245
+%W middle 2 3 RRLRLR11 153124
+%W middle 2 3 R1LRLLRR 1546972
+%W middle 2 3 R1LRLLR1 3406189
+%W middle 2 3 R1LRLRLR 1156764
+%W middle 2 3 R1LRLRL1 4586675
+%W middle 2 3 R1LRRLRR 323297
+%W middle 2 3 R1LRRLR1 967488
+%W middle 2 3 R1LRR1LR 144453
+%W middle 2 3 R1LR1LLR 1858019
+%W middle 2 3 R1LR1LR1 224679
+%W middle 2 3 R1LR11LR 1508857
+%W middle 2 3 R11LLRR1 12052
+%W middle 2 3 R11LRLLR 1026708
+%W middle 2 3 R11LRLRR 823037
+%W middle 2 3 R11LR1LR 2936890
+%W middle 2 3 R11RLRL1 992121
+%W middle 2 3 R111LRLR 1039847
+%W middle 2 3 R111LRL1 619640
+%W middle 2 3 R1111LRR 1184358
+%W middle 2 3 1LLRLRLR 579678
+%W middle 2 3 1LLRLRL1 441430
+%W middle 2 3 1LRRLRLR 548838
+%W middle 2 3 11LRLRR1 202216
+%W first 4 0 LLRR111L 1
+%W first 4 0 LLR1111L 1
+%W first 4 0 LRLLRLLR 1085338
+%W first 4 0 LRLLRRLR 1877843
+%W first 4 0 LRLLR11L 3321183
+%W first 4 0 LRLRLLRL 1172082
+%W first 4 0 LRLRLRRL 11973760
+%W first 4 0 LRLRLR1L 3776471
+%W first 4 0 LRLRL11L 4309078
+%W first 4 0 LRLRRLRL 7207608
+%W first 4 0 LRLRR1LR 238235
+%W first 4 0 LRLR1LRL 8695277
+%W first 4 0 LRLR11LR 10142167
+%W first 4 0 LRLR111L 7002873
+%W first 4 0 LRRLLRLR 5585139
+%W first 4 0 LRRLLRRL 4894614
+%W first 4 0 LRRLLR1L 7686238
+%W first 4 0 LRRLRLRL 3998017
+%W first 4 0 LRRLR1LR 3073088
+%W first 4 0 LRRLR11L 4011026
+%W first 4 0 LRR1LRRL 7449119
+%W first 4 0 LRR1LR1L 412154
+%W first 4 0 LRR11LLR 103322
+%W first 4 0 LRR11LRL 4644194
+%W first 4 0 LRR111LR 7379979
+%W first 4 0 LRR1111L 1077954
+%W first 4 0 LRR11111 349321
+%W first 4 0 LR1LLRLR 1230564
+%W first 4 0 LR1LLR1L 2232052
+%W first 4 0 LR1LRLRL 6658834
+%W first 4 0 LR1LR1LR 2266152
+%W first 4 0 LR1LR11L 4925310
+%W first 4 0 LR11LRLR 4852903
+%W first 4 0 LR11LRRL 4152944
+%W first 4 0 LR11LR1L 407589
+%W first 4 0 LR111LLR 2248458
+%W first 4 0 LR111LRL 4422523
+%W first 4 0 LR1111LR 149934
+%W first 4 0 LR11111L 5815823
+%W first 4 0 RLLRLRLR 1200854
+%W first 4 0 RLLRLRRL 3072341
+%W first 4 0 RLLRRLLR 733302
+%W first 4 0 RLLRRLRL 2031272
+%W first 4 0 RLLRR1LR 108749
+%W first 4 0 RLLR1LLR 484543
+%W first 4 0 RLLR1LRL 4377107
+%W first 4 0 RLLR11LR 109680
+%W first 4 0 RLLR111L 5275999
+%W first 4 0 RLRLLRLR 2297975
+%W first 4 0 RLRLLRRL 1948692
+%W first 4 0 RLRLLR1L 4474673
+%W first 4 0 RLRLRLLR 2932536
+%W first 4 0 RLRLRLRL 1592077
+%W first 4 0 RLRLR1LR 2873608
+%W first 4 0 RLRLR11L 3614272
+%W first 4 0 RLR1LRRL 3945807
+%W first 4 0 RLR1LR11 618
+%W first 4 0 RLR11LLR 153120
+%W first 4 0 RLR11LRL 3618861
+%W first 4 0 RLR111LR 2275691
+%W first 4 0 RLR1111L 4424944
+%W first 4 0 RL1111LR 57938
+%W first 4 0 RL11111L 1283502
+%W first 4 0 RRLRLR1L 746176
+%W first 4 0 R1LLRRLR 1
+%W first 4 0 R1LRLRRL 5086679
+%W first 4 0 R1LRLR1L 3872377
+%W first 4 0 R1LRRLLR 1239690
+%W first 4 0 R1LRRLRL 3073243
+%W first 4 0 R1LRR11L 3711065
+%W first 4 0 R1LR1LRL 1373672
+%W first 4 0 R1LR11LR 3862845
+%W first 4 0 R11LLRRL 1850180
+%W first 4 0 R11LLR1L 3806491
+%W first 4 0 R11LRLLR 581486
+%W first 4 0 R11LRLRL 2458530
+%W first 4 0 R11LRRLR 452752
+%W first 4 0 R11LR1LR 2484803
+%W first 4 0 R11LR11L 2699116
+%W first 4 0 R11RLRLR 3302484
+%W first 4 0 R111LRRL 2877662
+%W first 4 0 R111LR1L 1022117
+%W first 4 0 R111RLRL 1044278
+%W first 4 0 R1111LRL 3771408
+%W first 4 0 R11111RL 1046374
+%W first 4 0 1LLRLRRL 3072341
+%W first 4 0 1LLRLR1L 1370728
+%W first 4 0 1LLRRLRL 2031272
+%W first 4 0 1LLR1LRL 4377107
+%W first 4 0 1LLR111L 5275999
+%W first 4 0 1LRLLRLR 1177112
+%W first 4 0 1LRLLRRL 1886127
+%W first 4 0 1LRLLR1L 3912686
+%W first 4 0 1LRLRLLR 3276095
+%W first 4 0 1LRLRLRL 1592077
+%W first 4 0 1LRLR1LR 40009
+%W first 4 0 1LRLR11L 3614272
+%W first 4 0 1LR1LLRL 1
+%W first 4 0 1LR1LRRL 3321255
+%W first 4 0 1LR1LR11 618
+%W first 4 0 1LR11LLR 2049041
+%W first 4 0 1LR11LRL 3618861
+%W first 4 0 1LR111LR 641400
+%W first 4 0 1LR1111L 4424944
+%W first 4 0 1L11LR1L 1249105
+%W first 4 0 1L1111LR 57938
+%W first 4 0 1L11111L 1283502
+%W first 4 0 11LRLRLR 2106786
+%W first 4 0 11LRLRRL 6177288
+%W first 4 0 11LRLR1L 3715555
+%W first 4 0 11LRRLLR 847849
+%W first 4 0 11LRRLRL 2885332
+%W first 4 0 11LRR11L 3508396
+%W first 4 0 11LR1LRL 1666847
+%W first 4 0 11LR11LR 4618927
+%W first 4 0 111LLRRL 623687
+%W first 4 0 111LLR1L 4287345
+%W first 4 0 111LRLLR 1181470
+%W first 4 0 111LRLRL 2324794
+%W first 4 0 111LR1LR 630699
+%W first 4 0 111LR11L 2930257
+%W first 4 0 1111LRRL 2723629
+%W first 4 0 1111LR1L 819448
+%W first 4 0 1111RLRL 2280355
+%W first 4 0 11111LRL 2564978
+%W first 4 0 111111RL 335790
+%W first 4 1 LLRLR1LR 1
+%W first 4 1 LRLLRRLR 6347463
+%W first 4 1 LRLLR111 478817
+%W first 4 1 LRLRLRLR 479755
+%W first 4 1 LRLRLR11 4268126
+%W first 4 1 LRLRRLR1 3683602
+%W first 4 1 LRLRR111 88429
+%W first 4 1 LRLR1LR1 8777774
+%W first 4 1 LRLR11LR 9098205
+%W first 4 1 LRLR1111 5421774
+%W first 4 1 LRRLLRR1 970166
+%W first 4 1 LRRLLR11 7274206
+%W first 4 1 LRRLRLLR 1229211
+%W first 4 1 LRRLRLR1 4886567
+%W first 4 1 LRRLR1LR 2363161
+%W first 4 1 LRRLR111 2818691
+%W first 4 1 LRR1LRLR 3019194
+%W first 4 1 LRR1LRR1 4247134
+%W first 4 1 LRR1LR11 2229710
+%W first 4 1 LRR11LRR 1
+%W first 4 1 LRR11LR1 1529394
+%W first 4 1 LRR111LR 401234
+%W first 4 1 LR1LLRR1 2922406
+%W first 4 1 LR1LLR11 522078
+%W first 4 1 LR1LRLLR 2118526
+%W first 4 1 LR1LRLR1 5446884
+%W first 4 1 LR1LR1LR 5010679
+%W first 4 1 LR1LR111 9103419
+%W first 4 1 LR11LRLR 654399
+%W first 4 1 LR11LRR1 7466195
+%W first 4 1 LR111LLR 1313160
+%W first 4 1 LR111LR1 6797989
+%W first 4 1 LR1111LR 7797338
+%W first 4 1 LR111111 6062772
+%W first 4 1 RLLRLLRR 713745
+%W first 4 1 RLLRLRLR 1074634
+%W first 4 1 RLLRLR11 61822
+%W first 4 1 RLLR1LR1 5932016
+%W first 4 1 RLLR11LR 7751062
+%W first 4 1 RLLR1111 5448797
+%W first 4 1 RLRLLRLR 4444360
+%W first 4 1 RLRLLRR1 2099417
+%W first 4 1 RLRLLR11 5388004
+%W first 4 1 RLRLRLLR 1729183
+%W first 4 1 RLRLRLR1 2264796
+%W first 4 1 RLRLR1LR 1371934
+%W first 4 1 RLRLR111 2332367
+%W first 4 1 RLRL1111 4486260
+%W first 4 1 RLRRLRLR 2603725
+%W first 4 1 RLRR1LR1 1
+%W first 4 1 RLR1LRLR 569306
+%W first 4 1 RLR1LRR1 4097766
+%W first 4 1 RLR1LR11 40648
+%W first 4 1 RLR11LLR 678077
+%W first 4 1 RLR11LRR 436651
+%W first 4 1 RLR11LR1 1782482
+%W first 4 1 RL1LLR11 173345
+%W first 4 1 RL111LLR 472945
+%W first 4 1 RL111LR1 1178432
+%W first 4 1 RL1111LR 2044400
+%W first 4 1 R1LLRR11 1
+%W first 4 1 R1LRLR11 5065280
+%W first 4 1 R1LRRLR1 3442344
+%W first 4 1 R1LR1LLR 1964194
+%W first 4 1 R1LR1LR1 555052
+%W first 4 1 R1LR11LR 292169
+%W first 4 1 R1LR1111 333912
+%W first 4 1 R11LLR11 3332906
+%W first 4 1 R11LRLLR 3375112
+%W first 4 1 R11LRLR1 5308097
+%W first 4 1 R11LRRLR 2337140
+%W first 4 1 R11LRR11 368997
+%W first 4 1 R11LR1LR 1906123
+%W first 4 1 R11LR111 3979786
+%W first 4 1 R11RLRLR 3612218
+%W first 4 1 R11RLRR1 294912
+%W first 4 1 R111LRR1 1820439
+%W first 4 1 R1111LR1 2124418
+%W first 4 1 1LLRLLRR 368311
+%W first 4 1 1LLRLRLR 1016816
+%W first 4 1 1LLRR1LR 1873657
+%W first 4 1 1LLR1LR1 5932016
+%W first 4 1 1LLR11LR 6055005
+%W first 4 1 1LLR1111 5448797
+%W first 4 1 1LRLLRLR 4420084
+%W first 4 1 1LRLLRR1 2036852
+%W first 4 1 1LRLLR11 5512391
+%W first 4 1 1LRLRLLR 3389195
+%W first 4 1 1LRLRLR1 2264796
+%W first 4 1 1LRLR1LR 3460634
+%W first 4 1 1LRLR111 2332367
+%W first 4 1 1LRL1111 4486260
+%W first 4 1 1LRRLRLR 3862397
+%W first 4 1 1LR1LRLR 1085109
+%W first 4 1 1LR1LRR1 3473214
+%W first 4 1 1LR1LR11 727022
+%W first 4 1 1LR11LRR 436651
+%W first 4 1 1LR11LR1 1782482
+%W first 4 1 1LR111LR 1675120
+%W first 4 1 1L1LLR11 49702
+%W first 4 1 1L111LR1 1178432
+%W first 4 1 1RLRLLRR 345435
+%W first 4 1 11LRLR11 5026825
+%W first 4 1 11LRRLR1 4271492
+%W first 4 1 11LR1LLR 985144
+%W first 4 1 11LR1LR1 337492
+%W first 4 1 11LR1111 131243
+%W first 4 1 111LLR11 3051230
+%W first 4 1 111LRLLR 3731908
+%W first 4 1 111LRLR1 4668037
+%W first 4 1 111LRRLR 2207610
+%W first 4 1 111LRR11 928857
+%W first 4 1 111LR1LR 3382434
+%W first 4 1 111LR111 4210926
+%W first 4 1 111RLRLR 5669076
+%W first 4 1 111RLRR1 504736
+%W first 4 1 111RLR11 194570
+%W first 4 1 1111LRR1 2182314
+%W first 4 1 11111LR1 2650044
+%W first 4 2 LLR11LLR 1
+%W first 4 2 LRLRLLRL 720018
+%W first 4 2 LRLRLRLR 3931800
+%W first 4 2 LRLRLR1L 853543
+%W first 4 2 LRLRL11L 1668007
+%W first 4 2 LRLRR1LR 2221141
+%W first 4 2 LRLR1LLR 2854666
+%W first 4 2 LRRLRLLR 3567643
+%W first 4 2 LRRLR1LR 5009685
+%W first 4 2 LRR1LRLR 1542545
+%W first 4 2 LRR11LLR 2314836
+%W first 4 2 LR1LLRLR 3454953
+%W first 4 2 LR1LRLLR 705856
+%W first 4 2 LR11LRRL 175896
+%W first 4 2 RLLRLR1L 1117069
+%W first 4 2 RLRLLRLR 121567
+%W first 4 2 RLR1LRLR 3838925
+%W first 4 2 RLR11LLR 1731325
+%W first 4 2 RLR111LR 405761
+%W first 4 2 RLR1111L 1
+%W first 4 2 RL11LRLR 2401708
+%W first 4 2 RRLRLRLL 1942776
+%W first 4 2 RRLRLRL1 785810
+%W first 4 2 R1LLRR1L 1
+%W first 4 2 R1LRLRLL 312164
+%W first 4 2 R1LRLRLR 2002563
+%W first 4 2 R1LRLR1L 226913
+%W first 4 2 R1LRL1LL 533317
+%W first 4 2 R1LRRLLR 1588626
+%W first 4 2 R1LRR1LR 4712405
+%W first 4 2 R11LLRLR 415521
+%W first 4 2 R11LRLLR 1914026
+%W first 4 2 R111LRLR 2107752
+%W first 4 2 R1111LLR 1045740
+%W first 4 2 R11111LR 1559883
+%W first 4 2 1LLRLRLL 390246
+%W first 4 2 1LLRLR1L 1117069
+%W first 4 2 1LLR1LLR 874286
+%W first 4 2 1LLR11LR 561987
+%W first 4 2 1LRLLRLR 2864308
+%W first 4 2 1LRLR1LR 2490040
+%W first 4 2 1LR1LRLR 4618754
+%W first 4 2 1LR11LLR 178964
+%W first 4 2 1LR111LR 1696494
+%W first 4 2 1RLRLRLL 1552530
+%W first 4 2 1RLRLRL1 785810
+%W first 4 2 11LRLRLR 3601650
+%W first 4 2 11LRLR1L 1129821
+%W first 4 2 11LRL1LL 689521
+%W first 4 2 11LRRLLR 1916262
+%W first 4 2 11LRR1LR 4228570
+%W first 4 2 111LLRLR 630083
+%W first 4 2 111LRLLR 1435878
+%W first 4 2 111LRRLR 571251
+%W first 4 2 111LR1LR 1884752
+%W first 4 2 1111LRLR 1882883
+%W first 4 2 11111LLR 1420875
+%W first 4 2 111111LR 1264541
+%W first 4 2 111111RL 700239
+%W first 4 3 LRLLRLRR 1502274
+%W first 4 3 LRLLRLR1 1950807
+%W first 4 3 LRLRLLRR 5133036
+%W first 4 3 LRLRLLR1 6471427
+%W first 4 3 LRLRLRLR 3806778
+%W first 4 3 LRLRLRL1 8752963
+%W first 4 3 LRLRRLR1 302605
+%W first 4 3 LRLRR1LR 5322675
+%W first 4 3 LRLR1LR1 1
+%W first 4 3 LRRLLRL1 23822
+%W first 4 3 LRRLRLLR 583638
+%W first 4 3 LRR1LRLR 3287323
+%W first 4 3 LRR11LLR 1648685
+%W first 4 3 LR1LLRL1 390846
+%W first 4 3 LR1LRLLR 2229623
+%W first 4 3 LR11LRLR 8202611
+%W first 4 3 LR111LLR 2577592
+%W first 4 3 RLLRLLRR 2099222
+%W first 4 3 RLLRLLR1 3113819
+%W first 4 3 RLLRLRLR 2743410
+%W first 4 3 RLLRLRL1 4374154
+%W first 4 3 RLLRR1LR 1579002
+%W first 4 3 RLLR1LLR 811872
+%W first 4 3 RLRLRLLR 1622329
+%W first 4 3 RLRLR1LR 1802923
+%W first 4 3 RLRLR111 1
+%W first 4 3 RLRRLRL1 873301
+%W first 4 3 RLR1LRLR 1127326
+%W first 4 3 RLR11LR1 873301
+%W first 4 3 RLR111LR 603616
+%W first 4 3 RL11LRLR 1834672
+%W first 4 3 R1LRLLRR 984623
+%W first 4 3 R1LRLLR1 904587
+%W first 4 3 R1LRLRLR 1654986
+%W first 4 3 R11LRRLR 179110
+%W first 4 3 R11LR1LR 1815838
+%W first 4 3 R11RLRL1 1798583
+%W first 4 3 R111LRR1 126709
+%W first 4 3 R1111LRR 593437
+%W first 4 3 1LLRLLRR 2099222
+%W first 4 3 1LLRLLR1 3113819
+%W first 4 3 1LLRLRLR 625221
+%W first 4 3 1LLRLRL1 4374154
+%W first 4 3 1LLRR1LR 329897
+%W first 4 3 1LLR1LLR 624704
+%W first 4 3 1LRLRLLR 935212
+%W first 4 3 1LRLR111 1
+%W first 4 3 1LRRLRL1 873301
+%W first 4 3 1LR1LRLR 1841135
+%W first 4 3 1LR11LLR 865245
+%W first 4 3 1LR11LR1 873301
+%W first 4 3 11LLRLRR 1
+%W first 4 3 11LRLLRR 555020
+%W first 4 3 11LRLLR1 48144
+%W first 4 3 11LRLRL1 1096173
+%W first 4 3 11LR1LLR 921893
+%W first 4 3 1111LRR1 126709
+%W first 4 3 11111LRR 458325
 \end{document}
