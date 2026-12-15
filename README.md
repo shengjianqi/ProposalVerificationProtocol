@@ -26,7 +26,7 @@ The 13 December manuscript compares decisions made with and without evidence fro
 
 **[When to consult the archive](asdn/MINIMAL.md#when-to-consult-the-archive)** · After one new pair arrives, the successor can answer one three-pair question with eight bits without archive access, seven bits with one lookup before learning the window, or four bits with one lookup after learning it. Run `python -m asdn.window_timing` to verify all three minima. These constructed examples extend the December 13 manuscript.
 
-**[How the message grows with the archive](asdn/MINIMAL.md#bounds-for-arbitrary-lengths)** · With one lookup after learning the question, 601 old joins require at least 217 bits and at most 245. The upper bound allows an expensive public decoding table. Run `python -m asdn.window_rate` to check the proof certificates.
+**[How the message grows with the archive](asdn/MINIMAL.md#bounds-for-arbitrary-lengths)** · With one lookup after learning the question, the published certificates bound the minimum for 601 old joins between 217 and 239 bits. The upper bound allows an exponentially large public table. Run `python -m asdn.window_rate` for the lower bound and `python -m asdn.window_239_verify` for the improved upper bound.
 
 ## From one investigator to the next
 

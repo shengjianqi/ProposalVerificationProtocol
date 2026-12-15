@@ -174,20 +174,21 @@ check all group boundaries on histories of two through sixteen joins.
 
 Keep the same three-pair question, public update and one lookup after the
 start becomes known. Let $N$ count the old joins. For **601 old joins**,
-216 bits cannot suffice, and 245 bits suffice. The minimum within this
+216 bits cannot suffice, and **239 bits suffice**. The minimum within this
 interval remains open. The [earlier block encoder](window_blocks.py)
 uses 286 bits on this instance and has a much simpler decoder.
 
 Let $R$ be the limiting minimum number of message bits per old join.
-The [certificate checker](window_rate.py) supports the bounds
+The [lower bound](window_rate.py) and [new upper bound](window_239_verify.py)
+give
 
 $$
 \frac{1}{2}\log_2\frac{3+\sqrt{13}}{4}
 \;\leq\; R \;\leq\;
-\frac{1}{6}\log_2\frac{41}{8}.
+\frac{1}{8}\log_2(8.47705) < 0.38545.
 $$
 
-The endpoints are approximately 0.361839 and 0.392925. The public update
+The endpoints are approximately 0.361839 and 0.385445. The public update
 does not affect this rate. Fixing it to zero and asking only old questions
 preserves every old lower bound. For the new window the successor can use
 the public bit and read the last old bit.
@@ -220,7 +221,71 @@ recurrence is $(3+\sqrt{13})/2$, giving the lower rate. Equality for the
 weight of a single message leaves open how efficiently many messages can
 cover the whole archive space.
 
-### Why the upper bound works
+### How shared endpoints reduce the message to 239 bits
+
+Each rule gives an action for each old question. It reads the left join,
+reads the right join or returns a failure without a lookup. A failure is
+the OR of the two drops. A rule must work for all questions on an input,
+but only the requested action runs. For the new window, use the public
+update and the last old join as above.
+
+Split the 600 questions into 75 blocks of eight. Each block sees nine
+joins, sharing a single endpoint with its neighbor. The [certificate](window_239_weights.txt)
+assigns weights to local rules connecting four states. Multiply the
+weights along a path to obtain the weight of its concatenated rule. The
+states are summed over in the proof. The recipient needs only a rule
+index and never has to infer a hidden state from the archive.
+
+**Why local checks suffice.** Label the suffix starting at a shared join
+as $y_0,x_1,y_1,x_2,y_2,\ldots$. Let $k$ count the initial zeros among
+the $x_i$. Set $a(0),\ldots,a(3)$ to $0,0.24265887,0.31515678,1/3$ and
+$a(k+4)=(85+a(k))/256$. For $a=a(k)$ the required weight of correct
+suffix paths in the four states is
+
+$$
+v(0,a)=(1+a,1-a,1,1-2a),\qquad v(1,a)=(1-a,1+a,1-2a,1).
+$$
+
+For each local input, discard incorrect rules and sum the remaining
+weights into a matrix. Multiplying it by the outgoing requirement must
+cover the incoming requirement in every row. The first block requires
+scalar one. The last block has an empty continuation of weight one.
+If the block contains a nonzero $x_i$, the new leading count is known
+locally. Otherwise four zeros are prepended. Both sides are affine in
+the outgoing parameter on $[0,1/3]$, so testing both endpoints suffices.
+Induction from the right now gives weight at least one on each complete
+input. The weights themselves never depend on the actual joins.
+
+**From weights to an integer table.** Let $F$ be the total weight before
+discarding any rule. Its base-two logarithm is about 231.31015. Keep
+only inputs minimal under deleting ones without changing the answers.
+Each remaining one must touch a zero. This excludes 111 and initial or
+terminal 11. Each action is monotone and bounded above by the true OR,
+so covering the minimal inputs covers every input.
+
+Greedily select a rule covering the most remaining minimal inputs, with
+fixed tie order. Averaging shows each step covers at least a fraction
+$1/F$. The [checker](window_239_verify.py) uses a finite binomial bound
+to certify at most $2F$ survivors after $\lceil 821F/4\rceil+300$ steps.
+**Any two survivors can share a rule.** On each question an input rules
+out at most one of three actions, leaving a common action for the pair.
+For example, 01 and 10 require different reads but both allow constant
+one. Pairing survivors takes at most $\lceil F\rceil$ additional entries.
+The total is strictly below $2^{239}$. Transmit the first correct entry's
+index. The proof avoids constructing this exponentially large table.
+
+**Longer archives.** Let $C$ be the middle matrix with all rules included
+and $r=(100000,100000,82919,82919)^T$. The checker verifies
+$Cr\leq 8.47705r$ componentwise. For $b$ blocks the first and last
+matrices are fixed, so $F=O(8.47705^b)$. Starting with at most $2^{8b+1}$
+inputs, greedy covering needs only $O(bF)$ entries. Padding with zeros
+to the next block boundary leaves every original action valid. This
+proves the stated upper rate.
+
+### Earlier six-question construction
+
+The original certificate gives 245 bits for 601 joins and an upper rate
+of about 0.392925. It remains reproducible with the original checker.
 
 Group the old questions into blocks of six, each spanning seven joins.
 Neighboring blocks share one join. Among 164 listed policy copies, at least
@@ -247,7 +312,8 @@ of questions give the same limit.
 
 ```sh
 python -m asdn.window_rate
-python -m unittest -v test_window_rate
+python -m asdn.window_239_verify
+python -m unittest -v test_window_rate test_window_239
 ```
 
 ## Scope
