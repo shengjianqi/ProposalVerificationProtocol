@@ -335,6 +335,218 @@ and read budgets through one past the number of free bits. For three
 full-support groups with an empty first message, all 65,535 nonempty
 subsets of final group pairs are checked as possible message classes.
 
+### How much earlier storage buys back the last bit?
+
+Consider exactly the range with a one-bit penalty, $b=2$ and
+$n-1\le r\le 2n-4$. Announce a horizon $n$ before the first group arrives.
+The reader may stop at any earlier prefix and ask any allowed question.
+An update uses only the previous message and the incoming group. To reach
+the fresh minimum $L=k+1$ at the horizon, where $k=2(n-1)-r$, the least
+message length after $t$ groups is
+
+$$
+M_t=\max\{0,t+n-1-r\},\qquad 1\le t\le n.
+$$
+
+One scheme attains these minima simultaneously. Ignore the first
+$r+1-n$ groups in the message, then append one first-member drop per
+group. For $t<n$ there are at most $r$ unstored bits, even counting
+the control. At $n$ there are $r+1$, but each possible control contains
+at least one unstored bit that the reader can skip.
+
+**Necessity.** For counting, take all $2n$ free bits independent and
+uniform. Write $X$ for the first $t<n$ groups, $Y$ for the remaining
+$s=n-t$ groups, $U$ for the prefix message and $F$ for the final one.
+Since $F$ is computed from $(U,Y)$ and $Y$ is independent of $(X,U)$,
+the final message can reveal at most $m$ bits about $X$ when $U$ has
+length $m$. Hence $H(X\mid F)\ge 2t-m$. Also
+$H(X,Y\mid F)\ge 2n-L=r+1$.
+
+For each later group $i$ used as control, a depth-$r$ tree must recover
+$(X,Y_{-i})$ given $F$. Sum the conditional entropies over these controls.
+The chain rule counts $X$ in every term and each later group at least
+$s-1$ times, since omitting an earlier conditioning variable cannot
+reduce the entropy of a term. Thus
+
+$$
+sr\ \ge\ \sum_{i=1}^{s}H(X,Y_{-i}\mid F)
+\ \ge\ (s-1)H(X,Y\mid F)+H(X\mid F)
+\ \ge\ (s-1)(r+1)+2t-m .
+$$
+
+Rearranging gives $m\ge t+n-1-r$. This excludes shorter nonlinear
+messages and allows adaptive reads. At $t=n$ the bound is the static
+minimum itself.
+
+**Price of planning.** At a proper prefix the excess over $P(t,2,r)$
+is $\max\{0,\min(t+n-1-r,n-t-1)\}$. Its maximum is
+$\lfloor k/2\rfloor$, attained at $t=\lfloor r/2\rfloor$. For six groups
+and five reads, the shortest continuing prefixes have lengths 0, 0, 1,
+3, 5. Planning for a six-bit final message requires 1, 2, 3, 4, 5.
+Both schemes have five bits just before the end. Extra capacity at that
+last prefix alone cannot restore what was discarded earlier. For
+$r=n-1$, saving one final bit costs up to $\lfloor(n-1)/2\rfloor$ extra
+bits relative to the continuing minimum at the same earlier step.
+This measures the largest difference between the two length profiles,
+not the maximum storage of the whole run.
+
+### A single policy for every stopping time
+
+Keep full support and a fixed read cap $r$. The updater learns only
+whether the group just received is the last. The control is still
+unknown. Every history must work with either flag. The public update
+and decoding rules are fixed before data arrive. At a stop the updater
+may compute a different message from the previous state and the new
+group. The reader gets only this final message, the public parameters
+and the control, with no transcript or earlier states. We count carried
+bits, excluding working memory and public tables.
+
+To match the fresh optimum at **every** possible end, the
+minimum number of bits to carry forward after $t$ nonfinal groups is
+
+$$
+U_t=\max\{t,2t-r\}.
+$$
+
+For necessity, $2t-r$ follows by allowing one more group. If $r\ge2$
+and $t\le r$, consider a stream ending at $n=r+1$. Even with advance
+knowledge of that end the preceding bound requires $M_t=t$. The same
+prefix must work for this end as for every other. For $r=0,1$ or
+$t\ge r$, the first lower bound suffices.
+
+For sufficiency, append the first drop of every group and the second
+drop only for groups beyond the first $r$. This gives $U_t$ bits.
+On stopping at $n$, retain the first $L(n,2,r)$ bits of this string.
+For $n=1$ the answer is constant. For $2\le n\le r+1$ the fresh length
+is at most $n$, so every retained bit comes from a different group.
+If $L>0$, at least $L-1=2(n-1)-r$ retained bits survive removal of the
+control. If $L=0$, the cap covers all relevant bits. For $n>r+1$ the
+fresh length is $2n-r$, exactly the current length. Only $r$ bits are
+missing in the entire archive. No step needs to retrieve a discarded
+bit during an update.
+
+Compared with the cheapest continuing scheme, the extra space at time
+$t$ is $\max\{0,\min(t,r-t)\}$, peaking at $\lfloor r/2\rfloor$ bits.
+For example, at five reads the policy carries two bits after two groups
+even though stopping there would take zero. When the sixth group arrives,
+it sends six bits if the stream ends and carries seven if it continues.
+The same five-bit incoming state supports both decisions.
+
+### What information does an optimal message preserve?
+
+Fix $r\ge2$ and consider the possible end $n=r+1$. The final message
+has $n$ bits. Every earlier continuing message at time $t<n$ has $t$
+bits if the policy attains all the minima above. At each of these
+stages, **every message leaves exactly two possibilities per group, in
+every combination**. This statement concerns the set of compatible
+histories, even when their probabilities differ.
+
+**Final step.** For a nonempty message class $S$, take $X$ uniform on
+$S$. The projection excluding group $i$ has at most $2^{n-1}$ elements
+because the reader has only $n-1$ binary reads. The projection bound gives
+
+$$
+(n-1)\log_2 |S| \le \sum_i H(X_{-i}) \le n(n-1).
+$$
+
+Thus $|S|\le2^n$. Covering $4^n$ histories with $n$ bits forces equality
+in every class. In particular $H(X_i\mid X_{-i})=n-(n-1)=1$ for each
+$i$. Every term in the chain rule for $H(X)$ is at least one and the
+sum is exactly $n$. Putting each group first in turn gives $H(X_i)=1$.
+The joint entropy equals the sum of the marginal entropies, so the
+groups are independent in this counting distribution. Their joint
+support is a product. Uniformity on the product makes each factor
+uniform, hence it has exactly two elements.
+
+**Earlier steps.** Extend all histories in one prefix class by the
+same suffix. Updates cannot separate those histories, so the prefix
+class lies in the projection of one final class and has at most $2^t$
+members. Covering $4^t$ prefixes with $t$ bits requires equality. Each
+prefix class is therefore the entire projected product. In particular,
+the next message determines the preceding class. Given one preceding
+class, the new group must split into two pairs of values. Each pair
+can be resolved by reading a coordinate on which its members differ.
+
+**A field can depend on context.** With three groups and two reads,
+save the first drop of group 1. If it is zero, save the first drop of
+group 2, otherwise save the second. Save the first drop of group 3.
+One read per noncontrol group completes the answers. No fixed nonconstant
+Boolean function of group 2 alone can be obtained from every message,
+since it would have to be constant along both rows and columns
+of the two-by-two grid of drop values. The required two-way distinction
+can thus depend on the earlier message.
+
+The finite check enumerates all 216 maximal-size three-group classes
+under the projection bounds, using relabeling to reduce the search to
+27 containing the origin. It also checks the context-dependent example
+on all 64 histories and three controls, and all 14 nonconstant Boolean
+functions of the second group.
+
+### Which continuing records work at every stop?
+
+For full support, fixed $r\ge2$ and deterministic updates, the following
+criterion is necessary and sufficient. At each time the continuing state
+uses $U_t$ bits and admits an $L(t,2,r)$-bit answer message at every
+possible end **if and only if**, up to public bijections of state names,
+the update retains the parent state and appends
+
+* for $t\le r$, one label of a partition of the four incoming values
+  into two pairs, chosen as a function of the parent and time,
+* for $t>r$, both incoming bits.
+
+**Necessity.** Through time $r$ the product result above applies.
+Appending a fixed input to a whole parent class maps it into one
+child. The child's projection onto the old groups has exactly the
+parent's size, so that projection equals the parent. Its last factor
+has size two. Thus each child identifies one parent and two inputs.
+
+At every continuing time $t\ge r$, append one fixed future group and
+end with that group as control. All histories in a given current class
+then have the same final message and must be distinguished using at most
+$r$ reads. Each class has at most $2^r$ histories. Since $U_t=2t-r$,
+every class has exactly this size. For $t>r$ one parent with one fixed
+incoming value already fills an entire child. Two distinct such blocks
+cannot merge. In particular, at $r+1$ continuing keeps both new bits
+even though stopping needs only one of them.
+
+**Sufficiency.** Invert the public transitions to recover the labels
+in order, naming the branch containing 00 zero, followed by the raw
+pairs. Send just the first $L(n,2,r)$ bits at the end. For $n\le r+1$
+these are labels of successive groups, with the first raw bit serving
+as a label at $n=r+1$. Each retained label identifies two alternatives
+given the preceding labels. Even a control's label is available for
+interpreting later labels. For each other labelled group, read one
+coordinate on which the two alternatives differ. Read both coordinates
+of any unlabelled noncontrol group. For $L>0$ the cost is at most
+$2(n-1)-(L-1)=r$ and for $L=0$ it is at most $2(n-1)\le r$.
+For $n>r+1$ the whole record fits, leaving at most one read for each
+of the first $r$ groups. This constructs one optimal stopping rule.
+The criterion classifies continuing states only.
+
+**Direct check at two reads.** The [test](../test_pooled_message.py)
+enumerates all $16$ first and $4^8$ second transition tables, including
+unused states. With group 3 as control each second state can contain at
+most four histories. Thus all four states must contain four each and
+cannot share a terminal name. For each state the test partitions the
+four incoming values in every possible way. It checks each block by
+searching depth-two decision trees for each control, allowing even a
+read of the control. This computes the fewest terminal names without
+assuming the split criterion.
+
+| Minimum terminal names at group 3 | Pairs of transition tables |
+| ---: | ---: |
+| 8 | 1,296 |
+| 12 | 10,368 |
+| 16 | 20,352 |
+
+The remaining pairs fail the four-history bound. The 1,296 pairs
+that attain three bits agree exactly with the criterion, including
+state names. Counts refer to labelled tables, with no probability
+assigned to them. Separate checks reverse state names and test all
+27 split trees on every history and control through four groups.
+A four-read tree through six groups also exercises stopping with only
+a proper prefix of the labels.
+
 ## Reproduction
 
 The accompanying standard-library implementation computes the exact

@@ -1,8 +1,12 @@
 """Direct window checks and an exhaustive small-instance converse."""
 import unittest
+from collections import Counter
+from functools import lru_cache
 from itertools import combinations, product
 
-from asdn.pooled_message import ContinuingLayout, Layout, TerminalLayout
+from asdn.pooled_message import (AnyStopLayout, ContinuingLayout, Layout,
+                                 PlannedLayout, TerminalLayout, answer_splits,
+                                 inverse_step, stop_message)
 
 
 def histories(n, width):
@@ -28,6 +32,296 @@ def passes(x, second):
 def answers(world, control):
     return tuple(tuple(passes(x, i == control) for x in pair)
                  for i, pair in enumerate(world))
+
+
+class OptimalTransitions(unittest.TestCase):
+    def test_all_pairs_of_tables_against_decision_trees(self):
+        # Two reads, three groups. A six-bit history uses two bits per group.
+        # A constant answer means equality outside the control, whose two
+        # answers are fixed. Allow reads of the control too.
+        def readable(hist, control, left):
+            mask = 63 ^ (3 << (2 * control))
+            if len({h & mask for h in hist}) == 1:
+                return True
+            if left == 0:
+                return False
+            for bit in (1, 2, 4, 8, 16, 32):
+                a = [h for h in hist if h & bit]
+                b = [h for h in hist if not h & bit]
+                if a and b and readable(a, control, left-1) and readable(b, control, left-1):
+                    return True
+            return False
+
+        @lru_cache(None)
+        def cost(old):
+            # Minimum number of terminal names for this old class. Enumerate
+            # all subsets of new values and all partitions into valid subsets.
+            valid = []
+            best = [0] + [9] * 15
+            for subset in range(1, 16):
+                hist = [4*x + y for x in old for y in range(4) if subset & (1 << y)]
+                if all(readable(hist, c, 2) for c in range(3)):
+                    valid.append(subset)
+                for group in valid:
+                    if group & subset == group:
+                        best[subset] = min(best[subset], 1 + best[subset ^ group])
+            self.assertLessEqual(best[15], 4)
+            return best[15]
+
+        def accepted(t, rows):
+            try:
+                inverse_step(t, 2, rows)
+                return True
+            except ValueError:
+                return False
+
+        first = list(product(range(2), repeat=4))
+        second = list(product(range(4), repeat=8))
+        rows = [b for b in second if accepted(2, (b[:4], b[4:]))]
+        self.assertEqual(len(rows), 3**2 * 24)
+        predicted = {(a, b) for b in rows for a in first if accepted(1, (a,))}
+        counts = Counter()
+        feasible = set()
+        for a in first:
+            inputs = [4*i + j for i in a for j in range(4)]
+            for b in second:
+                cells = [[], [], [], []]
+                for h, i in enumerate(inputs):
+                    cells[b[i]].append(h)
+                # Last group as control requires all old histories in a
+                # cell to fit four leaves. Thus each of four cells has
+                # size four and different cells cannot share a final name.
+                if all(len(cell) == 4 for cell in cells):
+                    needed = sum(cost(tuple(cell)) for cell in cells)
+                    counts[needed] += 1
+                    if needed <= 8:
+                        feasible.add((a, b))
+        self.assertEqual(counts, {8: 1296, 12: 10368, 16: 20352})
+        self.assertEqual(len(feasible), 1296)
+        self.assertEqual(feasible, predicted)
+
+    def test_invalid_transitions(self):
+        for bad in (((0, 0, 0, 1), (2, 2, 3, 3)), ((0, 0, 1, 1), (1, 1, 2, 2))):
+            with self.assertRaises(ValueError):
+                inverse_step(2, 2, bad)
+        with self.assertRaises(ValueError):
+            inverse_step(3, 2, [range(4)] * 4)
+
+    def check_stops(self, r, depth, splits):
+        tables, inverses = [], []
+        parents = 1
+        for t in range(1, depth + 1):
+            # Reverse the numerical IDs at every step.
+            if t <= r:
+                table = [tuple(2*parents - 1 - 2*p - bit for bit in next(splits))
+                         for p in range(parents)]
+            else:
+                table = [tuple(4*parents - 1 - 4*p - i for i in range(4))
+                         for p in range(parents)]
+            tables.append(table)
+            inverses.append(inverse_step(t, r, table))
+            parents = len(inverses[-1])
+            for world in histories(t, 2):
+                state = 0
+                for step, (a, b) in zip(tables, world):
+                    state = step[state][2*(a == 5) + (b == 5)]
+                msg = stop_message(inverses, r, state)
+                self.assertEqual(len(msg), Layout(t, 2, r).bits)
+                for control in range(t):
+                    seen = set()
+
+                    def lookup(g, j):
+                        self.assertNotEqual(g, control)
+                        self.assertNotIn((g, j), seen)
+                        seen.add((g, j))
+                        return int(world[g][j] == 5)
+
+                    self.assertEqual(answer_splits(tables, r, msg, control, lookup),
+                                     answers(world, control))
+                    self.assertLessEqual(len(seen), r)
+
+    def test_all_causal_splits(self):
+        parts = ((0, 0, 1, 1), (0, 1, 0, 1), (0, 1, 1, 0))
+        for tree in product(parts, repeat=3):
+            self.check_stops(2, 4, iter(tree))
+        # Four groups with four reads retain only three labels on stopping.
+        self.check_stops(4, 6, iter(parts * 5))
+
+
+class OptimalClasses(unittest.TestCase):
+    def test_all_maximum_classes_at_three_groups(self):
+        # Each two-group projection has at most four values. Enumerate
+        # arbitrary subsets, pruning only when that limit would be exceeded.
+        space = tuple(product(range(4), repeat=3))
+
+        def search(prefix, pool, xy, xz, yz):
+            possible = [(a, b, c) for a, b, c in pool
+                        if (len(xy) < 4 or (a, b) in xy)
+                        and (len(xz) < 4 or (a, c) in xz)
+                        and (len(yz) < 4 or (b, c) in yz)]
+            if len(prefix) == 8:
+                self.assertFalse(possible)
+                yield prefix
+                return
+            for i, (a, b, c) in enumerate(possible):
+                if len(prefix) + len(possible) - i < 8:
+                    break
+                yield from search(prefix + ((a, b, c),), possible[i+1:],
+                                  xy | {(a, b)}, xz | {(a, c)}, yz | {(b, c)})
+
+        # Translate any nonempty subset to include the origin. Coordinate
+        # relabeling preserves all projection sizes.
+        root = {(0, 0)}
+        rooted = list(search((space[0],), space[1:], root, root, root))
+        self.assertEqual(len(rooted), 27)
+        classes = {frozenset((a ^ i, b ^ j, c ^ k) for a, b, c in cell)
+                   for cell in rooted for i, j, k in space}
+        self.assertEqual(len(classes), 216)
+        for cell in classes:
+            factors = [set(column) for column in zip(*cell)]
+            self.assertEqual(list(map(len, factors)), [2, 2, 2])
+            self.assertEqual(cell, set(product(*factors)))
+            for t in (1, 2):
+                self.assertEqual(len({x[:t] for x in cell}), 2**t)
+
+    def test_no_fixed_second_group_predicate_is_required(self):
+        # The first saved bit selects which member of group two to keep.
+        cells = {}
+        for x in product(range(4), repeat=3):
+            bits = tuple(divmod(v, 2) for v in x)
+            a = bits[0][0]
+            message = (a, bits[1][a], bits[2][0])
+            cells.setdefault(message, set()).add(x[1])
+            world = tuple(tuple(5 if d else 12 for d in group) for group in bits)
+            for control in range(3):
+                result = []
+                reads = 0
+                for i, saved_index in enumerate((0, message[0], 0)):
+                    if i == control:
+                        result.append((1, 1))
+                        continue
+                    other = bits[i][1-saved_index]
+                    reads += 1
+                    pair = (1-message[i], 1-other)
+                    result.append(pair[::-1] if saved_index else pair)
+                self.assertEqual(reads, 2)
+                self.assertEqual(tuple(result), answers(world, control))
+        self.assertEqual(len(cells), 8)
+        # Each of the 14 nonconstant Boolean functions varies in some cell.
+        for mask in range(1, 15):
+            self.assertTrue(any(len({(mask >> x) & 1 for x in values}) == 2
+                                for values in cells.values()))
+
+
+class AnyStopMessage(unittest.TestCase):
+    def test_all_stops_from_one_stream(self):
+        for world in histories(5, 2):
+            drops = [tuple(int(x == 5) for x in pair) for pair in world]
+            expected = [[answers(world[:t], c) for c in range(t)] for t in range(1, 6)]
+            for r in range(12):
+                previous = ()
+                for t, pair in enumerate(drops, 1):
+                    # Branch before deciding whether this group ends the stream.
+                    terminal = AnyStopLayout(t, 2, r, final=True)
+                    message = terminal.receive(previous, pair)
+                    ongoing = AnyStopLayout(t, 2, r).receive(previous, pair)
+                    self.assertEqual(len(message), Layout(t, 2, r).bits)
+                    self.assertEqual(message, ongoing[:len(message)])
+                    for c in range(t):
+                        seen = set()
+
+                        def lookup(g, j):
+                            self.assertTrue(0 <= g < t and g != c)
+                            self.assertNotIn((g, j), seen)
+                            seen.add((g, j))
+                            return drops[g][j]
+
+                        self.assertEqual(terminal.answer(message, c, lookup), expected[t-1][c])
+                        self.assertLessEqual(len(seen), r)
+                    previous = ongoing
+
+    def test_match_both_lower_bounds_and_peak(self):
+        for r in range(101):
+            extra = []
+            for t in range(1, r+12):
+                base = ContinuingLayout(t, 2, r).bits
+                lower = base
+                if r >= 2 and t <= r:
+                    lower = max(base, PlannedLayout(t, 2, r, r+1).bits)
+                plan = AnyStopLayout(t, 2, r)
+                self.assertEqual(plan.bits, lower)
+                extra.append(plan.bits - base)
+            self.assertEqual(max(extra), r//2)
+
+    def test_invalid_stream_input(self):
+        for args in ((1, 1, 5, False), (2, 2, 2, 1)):
+            with self.assertRaises(ValueError):
+                AnyStopLayout(*args)
+        plan = AnyStopLayout(3, 2, 2, final=True)
+        for old, pair in (((), (0, 0)), ((0, 0), (1,)), ((0, 1), (2, 0))):
+            with self.assertRaises(ValueError):
+                plan.receive(old, pair)
+
+
+class PlannedMessage(unittest.TestCase):
+    def test_all_histories_early_stops_and_restarts(self):
+        for n in range(3, 6):
+            for r in range(n-1, 2*n-3):
+                for world in histories(n, 2):
+                    drops = tuple(tuple(int(x == 5) for x in group) for group in world)
+                    plan = PlannedLayout(1, 2, r, n)
+                    msg = plan.encode(lambda g, j: drops[g][j])
+                    for t in range(1, n+1):
+                        if t > 1:
+                            msg = plan.append(msg, drops[t-1])
+                            plan = PlannedLayout(t, 2, r, n)
+                        self.assertEqual(len(msg), plan.bits)
+                        for c in range(t):
+                            seen = set()
+
+                            def read(g, j):
+                                self.assertTrue(0 <= g < t and g != c)
+                                self.assertNotIn((g, j), seen)
+                                seen.add((g, j))
+                                return drops[g][j]
+
+                            self.assertEqual(plan.answer(msg, c, read), answers(world[:t], c))
+                            self.assertLessEqual(len(seen), r)
+
+    def test_coordinate_optima_by_enumeration(self):
+        # Enumerate how many bits each group contributes, with no preference
+        # for a particular arrival order. The proof also covers nonlinear codes.
+        for n in range(3, 9):
+            for r in range(n-1, 2*n-3):
+                size = Layout(n, 2, r).bits
+                feasible = []
+                for allocation in product(range(3), repeat=n):
+                    if sum(allocation) != size:
+                        continue
+                    if all(sum(2-a for g, a in enumerate(allocation) if g != c) <= r
+                           for c in range(n)):
+                        feasible.append(allocation)
+                for t in range(1, n+1):
+                    least = min(sum(a[:t]) for a in feasible)
+                    self.assertEqual(PlannedLayout(t, 2, r, n).bits, least)
+
+    def test_peak_extra_storage(self):
+        for n in range(3, 51):
+            for r in range(n-1, 2*n-3):
+                k = 2*(n-1)-r
+                extra = [PlannedLayout(t, 2, r, n).bits - ContinuingLayout(t, 2, r).bits
+                         for t in range(1, n)]
+                self.assertEqual(max(extra), k//2)
+                self.assertEqual(extra[-1], 0)
+                self.assertEqual(PlannedLayout(n, 2, r, n).bits, Layout(n, 2, r).bits)
+                self.assertEqual(TerminalLayout(n, 2, r).bits, k+2)
+
+    def test_public_horizon_and_scope(self):
+        for args in ((2, 1, 2, 3), (1, 2, 1, 3), (4, 2, 2, 3), (1, 2, 3, 3)):
+            with self.assertRaises(ValueError):
+                PlannedLayout(*args)
+        with self.assertRaises(ValueError):
+            PlannedLayout(3, 2, 2, 3).append((0, 1, 0), (1, 1))
 
 
 class TerminalMessage(unittest.TestCase):

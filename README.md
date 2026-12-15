@@ -14,7 +14,7 @@ The 13 December manuscript compares decisions made with and without evidence fro
 
 ## How much evidence must a successor inherit?
 
-**[The cost of keeping a handoff up to date](asdn/POOLED_SPECTRA.md#how-many-bits-must-precede-the-question)** · In a three-group spectral example with two lookups, a sender with the full archive needs three bits. A sender who inherits only the shortest earlier summaries needs four. [The proof](asdn/POOLED_SPECTRA.md#the-exact-cost-of-stopping) gives the exact conditions for this extra bit. Run `python -m asdn.pooled_message` to compare the costs.
+**[What must a successor inherit if the study could end at any step?](asdn/POOLED_SPECTRA.md#a-single-policy-for-every-stopping-time)** · With five lookups, two groups of synthetic spectra need no message if the study ends there. If it might continue, two bits must already survive to guarantee the shortest final message at every stop. The [proof and executable check](asdn/POOLED_SPECTRA.md#which-continuing-records-work-at-every-stop) characterize every optimal continuing record for two free bits per group and at least two lookups. Run `python -m asdn.pooled_message` to compare the costs.
 
 **[When one lookup answers two questions](asdn/POOLED_SPECTRA.md)** · Consider six groups of two synthetic spectra. Once the control group is known, five lookups guarantee all twelve answers if the two spectra in each group always differ. If they differ with probability 99%, five lookups still give a 95.1% chance of getting everything right, but a guarantee takes ten. Run `python -m asdn.pooled_spectra` for the exact probabilities.
 
