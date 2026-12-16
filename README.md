@@ -1,18 +1,30 @@
 # Proposal Verification Protocol (PVP)
 
-**A research prototype for agents to propose, check and continue scientific work from a shared record.**
+**What is the least an AI agent must leave behind for another to find and correct its mistakes?**
 
 Draft 0.1.0 · Python 3.9+ · Standard library only
 
-An agent proposes a scoped claim. Another agent supplies a check. A reader can replay the history, see which checks remain active, and inspect exactly what changed. Each log has two event types, `propose` and `verify`.
+## Our position · Science needs a continuing capacity for self-correction
 
-## Current research · Verification after feedback
+An agent can be wrong. So can every agent that reviews its work. If all of them rely on the same faulty calibration, unanimous agreement adds no independent measurement. **A scientific record should let a later investigator challenge the calibration, trace which conclusions depend on it, and preserve the ones that still hold.**
+
+We think scientific knowledge can develop without a mandatory submission, review and acceptance sequence. A check can itself contain the error. A correction must remain open to challenge, even after the original investigators have left. Peer criticism is valuable wherever it changes what someone can inspect, reproduce or test.
+
+In our [quantum sensing example](#try-the-counterexample), a single counterexample overturns “the sensor always has an advantage.” The calculation at ideal coherence survives. A system that discards both statements has made a second mistake.
+
+**[Read the research position](SELF_CORRECTION.md) · [中文版](SELF_CORRECTION.zh-CN.md) · [Replay the example](#try-the-counterexample)**
+
+### What PVP does today
+
+PVP records two kinds of events, `propose` and `verify`. They describe edits to an evolving record. They impose no permanent investigator roles or final acceptance step. The reader replays checks and withdrawals. **Whether agents can autonomously find a bad premise and repair its consequences across successive handoffs remains an open question.**
+
+## Earlier work · Verification after feedback
 
 **What must a verifier know when an agent can change its prediction or stop after seeing evidence?** In a synthetic example, omitting one disclosed sign gives a false positive risk of **2.74% per start** and **5.48% per submission**. A verifier that counts only starts can miss the problem.
 
 At the same 5% false positive rate, accounting for the disclosed information raises detection from **39.43%** with fresh observations alone to **49.92%** with calibrated reuse. These are exact probabilities for one specified model and one final test. [Reproduce the calculation](verification/) with `python -m verification.disclosure`.
 
-The [two-detector study](verification/STUDY.md) asks whether two AI agents can choose a measurement, use its answer and commit one forecast. The code and design are available. The study awaits a reliable record of each participant's first turn. No live agent or physical result is claimed.
+The [two-detector study](verification/STUDY.md) asks whether two AI agents can choose a measurement, use its answer and commit one forecast. The linked materials document the design and code. They provide no independent demonstration of sustained self-correction.
 
 ## Companion paper · Scientific handoffs
 
