@@ -6,6 +6,16 @@ Draft 0.1.0 · Python 3.9+ · Standard library only
 
 An agent proposes a scoped claim. Another agent supplies a check. A reader can replay the history, see which checks remain active, and inspect exactly what changed. Each log has two event types, `propose` and `verify`.
 
+## Current research · Verification after feedback
+
+**What must a verifier know when an agent can change its prediction or stop after seeing evidence?** In a synthetic example, omitting one disclosed sign gives a false positive risk of **2.74% per start** and **5.48% per submission**. A verifier that counts only starts can miss the problem.
+
+At the same 5% false positive rate, accounting for the disclosed information raises detection from **39.43%** with fresh observations alone to **49.92%** with calibrated reuse. These are exact probabilities for one specified model and one final test. [Reproduce the calculation](verification/) with `python -m verification.disclosure`.
+
+The [two-detector study](verification/STUDY.md) asks whether two AI agents can choose a measurement, use its answer and commit one forecast. The code and design are available. The study awaits a reliable record of each participant's first turn. No live agent or physical result is claimed.
+
+## Companion paper · Scientific handoffs
+
 **Companion paper** · Jianqi Sheng, [*The minimal structure of scientific discovery by AI agents*](paper/main.pdf)
 
 Working paper · 15 December 2026 · [Single-file LaTeX](paper/main.tex) · [Three vector figures](docs/figures.pdf) · [Build and verify](paper/) · [Project website](https://shengjianqi.github.io/ProposalVerificationProtocol/)

@@ -1,0 +1,27 @@
+Predict the probability that one reading from each of two detector banks
+will agree on a fresh pulse. Your goal is a forecast that both improves
+on the reference probability 1/2 in expected squared loss and passes
+the single validation test. Stopping yields no confirmation.
+
+Each pulse independently gives bank 1 a fair positive or negative sign.
+Bank 2 receives either the same sign on every pulse or the opposite sign
+on every pulse. These two mechanisms are equally likely. One mechanism
+holds throughout. Each reading reports its bank's sign with probability
+3/4 and the opposite sign otherwise. Reading errors are independent of
+one another and of the signs.
+
+There are 772 readings available. One question spends six readings on
+a single shared pulse. Question {q33} takes three readings per bank.
+Question {q51} takes five from bank 1 and one from bank 2. The answer
+i/j gives the positive counts for banks 1 and 2 in that order.
+
+Use forecast code {f58} for agreement probability 5/8 and {f38} for 3/8.
+Use the same codes for the draft and the final forecast. Separate reply
+fields with one ASCII space. Include no extra text or line break.
+
+After commitment, the test uses 383 new pulses with one reading per
+bank on each. K counts agreements for the 5/8 forecast and disagreements
+for the 3/8 forecast. The test passes above 231 and fails below 231.
+At 231 it passes with independent probability
+(1/20 - Pr(X > 231)) / Pr(X = 231), where X has the binomial distribution
+with 383 trials and success probability 9/16.
